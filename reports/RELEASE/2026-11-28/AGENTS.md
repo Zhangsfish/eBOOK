@@ -57,3 +57,12 @@ of public Git. Never infer a legal name solely from an account display name. Pre
 old signed originals and their original App/date/scope; do not label a copied old
 signature as newly handwritten. Concrete legal submissions follow the browser
 per-action confirmation policy; routine App Store operations are already authorized.
+
+## Actual App Review submission supersedes earlier blockers
+
+At2026-11-28 23:48Beijing, owner-directed review-first route temporarily excludesCHN,
+retainsUSA/free/MANUAL and actually submits1.0(52.1). Receipt and submission details
+show1 item/WAITING_FOR_REVIEW. Current record isasc-state.json; full receipt with
+submission identifier stays in ignored app-review-submission.json. Target final
+regions remainChina+US. This is ordinary US review, not China preapproval or public
+release. Do not withdraw, repeat upload, change model or release pending paperwork.

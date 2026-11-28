@@ -1,7 +1,26 @@
 # First App Store release —2026-11-28
 
-State: **BLOCKED_CHINA_DECLARATIONS / READY_FOR_AUDIT / NOT_SUBMITTED / NOT_LIVE**.
+State: **SUBMITTED / WAITING_FOR_REVIEW / CHINA_PENDING / NOT_LIVE**.
 Owner authorizes free China mainland+US preparation/submission together. Existing PR12/branch; no merge or model change.
+
+## Latest actual submission —2026-11-28 23:48 Beijing
+
+Owner now directs proceeding with review before China paperwork completes.
+Temporarily excluded China mainland from the current availability selection,
+retained USA/free and **MANUAL release**. This cleared the actual Add for Review
+validation without changing the App, adding false declarations or inventing filings.
+Then clicked Submit for Review. Apple's receipt states1 item submitted; the actual
+iOS submission details show **1.0(52.1), Waiting for Review**, submission date
+2026-11-28 23:48 Asia/Shanghai. Full private receipt/identifier remains local.
+
+The App is **not approved or live**. Current review territory=USA; intended final
+regions=China+US, held for coordinated release readiness. China remains excluded
+pending app-specific applicability/real compliance documents and eligibility checks.
+Do not re-add China during pending review without checking effects, claim China
+approval, click Release This Version, withdraw review or upload a duplicate build.
+Previously recorded two-field blockers below describe the earlier China-selected
+attempt, not the new US review state.
+
 
 ## Saved App Store Connect configuration
 
@@ -10,11 +29,11 @@ Owner authorizes free China mainland+US preparation/submission together. Existin
 - Review contact saved privately with owner-provided phone. Original project-made EPUB/TXT ZIP attached; import instructions saved in review notes.
 - Age questionnaire saved/read back4+ in172 regions and legacy global4+. No age assurance/parental controls, public UGC/web/chat/ads or supplied objectionable content; no runtime age SDK/entitlement added.
 - Privacy **PUBLISHED / No data collected** after explicit owner confirmation; privacy URL saved. Third-party content-rights Yes saved after separate explicit owner confirmation; no claim to rights in private novels.
-- Free USD0.00; China mainland+USA only; future-country opt-in=false. Both planned region rows show availability on release. Mac/Apple-silicon and Vision Pro unchecked. **MANUAL release** preserves simultaneous-region intent, not proof of China eligibility.
+- Previous China-selected setup: free USD0.00; China mainland+USA only; future-country opt-in=false. Both planned region rows show availability on release. Mac/Apple-silicon and Vision Pro unchecked. **MANUAL release** preserves simultaneous-region intent, not proof of China eligibility.
 - Real iPhone1206×2622 second-chapter screenshot uploaded/processed1/10, original text only. Upload dialog states selected other iPhone sizes/locales inherit it. Real iPad2064×2752 second-chapter screenshot uploaded/processed1/10; inheritance dialog covers selected other iPad sizes/locales. Both privacy-policy locales saved.
 - Exact review build **1.0(52.1)** selected and saved. Old50.1 remains internal-only.
 
-Final actual Add for Review validation now reports **only two blockers**: China security-assessment proof/report and AIGC service declaration/filing. The initial missing iPad screenshot and en-US privacy URL errors are resolved. Apple did not add the version to review; no final review submission occurred. This is an observed blocker, not an inferred failure.
+Before temporarily excluding China, actual Add for Review validation reported **only two blockers**: China security-assessment proof/report and AIGC service declaration/filing. The initial missing iPad screenshot and en-US privacy URL errors are resolved. That earlier attempt did not enter review. The subsequent US-scoped attempt above actually submitted successfully.
 
 ## Actual build and test evidence
 
@@ -58,8 +77,9 @@ License permission, Apple processing, review submission/approval, China eligibil
 
 The owner authorizes ordinary release actions and reuse of prior confirmed
 materials. Current code signing/upload is already complete; no further owner click
-or duplicate build is needed for that. Actual ASC still blocks Add for Review on
-China security proof/report and AIGC declaration/filing. A previous signed ICP
+or duplicate build is needed for that. At that earlier owner-follow-up, ASC still blocked the China-selected attempt on
+security proof/report and AIGC declaration/filing; the latest US-scoped submission
+above now entered review. A previous signed ICP
 statement cannot replace either required record. No false No answer, old-case
 approval reuse, new signing upload or purported review submission was performed.
 The private declaration helper supports confirmed legal-name prefilling; any reused
@@ -71,3 +91,13 @@ were reused; unknown legal names remain blank. The refreshed unsigned PDF passed
 one-page identifier/text checks and visual rendering. No signature was extracted,
 copied or uploaded. No new owner input is needed merely to click ordinary release
 controls; missing China regulatory evidence remains the actual blocker.
+
+## New-requirement and review-path check
+
+[Apple release notes](https://developer.apple.com/help/app-store-connect/release-notes/)
+record the App Compliance page migration/China declaration management update on
+2026-11-16. This is a platform update date, not the effective date of Chinese law.
+[Current compliance help](https://developer.apple.com/help/app-store-connect/manage-compliance-information/view-china-mainland-compliance-information)
+requires applicable declarations/supporting records; no empty-declaration pre-review
+exception was found. The actual US-only route was verified in this task, not merely
+inferred from the help. Manual release keeps approval separate from public launch.

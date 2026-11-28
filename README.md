@@ -2,18 +2,16 @@
 
 A focused iOS ebook reader for user-imported EPUB/TXT books, with a calm, high-quality Mandarin text-to-speech experience.
 
-## First App Store release preparation
+## First App Store release — waiting for review
 
-Public candidate **1.0(52.1)** is Apple VALID/APP_STORE_ELIGIBLE, exact reader
-`59e68cf42d7e0b42eb637e59cc6049281c24577d`. It is selected on store version1.0;
-**BLOCKED_CHINA_DECLARATIONS / READY_FOR_AUDIT. App Review is not submitted and the App is not public.** China mainland+US are
-selected, free, MANUAL release pending China offline-TTS/AIGC/security/ICP
-classification. An app-specific Apple support request was filed; reply pending.
-Chinese/English metadata, original review samples and published no-data-collected
-privacy label are prepared. Author explicitly grants Suxin model/inference MIT
-permission; accessible notices and Eigen source links are bundled. No model rename.
+**1.0(52.1) was actually submitted to App Review at2026-11-28 23:48 Beijing**;
+Apple shows **Waiting for Review**. Exact reader source
+`59e68cf42d7e0b42eb637e59cc6049281c24577d`. The app is not approved or public.
+Current review territory is USA; China is temporarily excluded while its app-specific
+AIGC/security/ICP applicability request is pending. **MANUAL release** is retained
+for the intended China+US coordinated launch. No model/name change or false filing.
 [Release status](reports/RELEASE/2026-11-28/RELEASE_STATUS.md) ·
-[Actual build evidence](reports/RELEASE/2026-11-28/public-upload.json) ·
+[Actual ASC record](reports/RELEASE/2026-11-28/asc-state.json) ·
 [Support/privacy](https://zhangsfish.github.io/eBOOK/app/support.html).
 
 ## Retained delivery: EPUB compatibility repair

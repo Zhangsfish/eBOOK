@@ -3,8 +3,8 @@
   "app": "eBOOK Reader Lab",
   "store_version": "1.0",
   "selected_review_build": "52.1",
-  "version_state": "PREPARE_FOR_SUBMISSION_BLOCKED_BY_CHINA_DECLARATIONS",
-  "app_review": "ADD_FOR_REVIEW_BLOCKED_NOT_SUBMITTED",
+  "version_state": "WAITING_FOR_REVIEW",
+  "app_review": "SUBMITTED_WAITING_FOR_REVIEW",
   "public_availability": "NOT_LIVE",
   "privacy_label": "PUBLISHED_NO_DATA_COLLECTED_OWNER_CONFIRMED",
   "privacy_urls": {
@@ -19,7 +19,6 @@
     "ipad_13": "1_PROCESSED_ORIGINAL_2064x2752"
   },
   "territories": [
-    "CHN",
     "USA"
   ],
   "price": "FREE",
@@ -67,11 +66,8 @@
       "same": true
     }
   },
-  "final_submission_validation": [
-    "China security assessment proof/report missing",
-    "China AIGC service declaration/filing missing"
-  ],
-  "final_validation_only_these_two_items": true,
+  "final_submission_validation": [],
+  "final_validation_only_these_two_items": false,
   "english_privacy_url_and_ipad_missing_errors_resolved": true,
   "ipad_ci": {
     "run_id": 46159218467,
@@ -86,5 +82,18 @@
       "skipped": 0
     },
     "unsigned_arm64_archive": "PASS_6_PLUS_2"
-  }
+  },
+  "target_territories": [
+    "CHN",
+    "USA"
+  ],
+  "review_submission_date_beijing": "2026-11-28 23:48",
+  "submission_item_count": 1,
+  "china_availability": "TEMPORARILY_EXCLUDED_TO_SUBMIT_US_REVIEW_PENDING_CHINA_COMPLIANCE",
+  "pre_china_exclusion_validation": [
+    "China security assessment proof/report missing",
+    "China AIGC service declaration/filing missing"
+  ],
+  "review_submission_receipt": "ACTUAL_APPLE_UI_VERIFIED_PRIVATE_RECEIPT_STORED_LOCAL_ONLY",
+  "release_hold": "MANUAL_HOLD_PENDING_CHINA_AND_US_RELEASE_READINESS"
 }
