@@ -3,8 +3,8 @@
   "app": "eBOOK Reader Lab",
   "store_version": "1.0",
   "selected_review_build": "52.1",
-  "version_state": "PREPARE_FOR_SUBMISSION",
-  "app_review": "NOT_SUBMITTED",
+  "version_state": "PREPARE_FOR_SUBMISSION_BLOCKED_BY_CHINA_DECLARATIONS",
+  "app_review": "ADD_FOR_REVIEW_BLOCKED_NOT_SUBMITTED",
   "public_availability": "NOT_LIVE",
   "privacy_label": "PUBLISHED_NO_DATA_COLLECTED_OWNER_CONFIRMED",
   "privacy_urls": {
@@ -16,7 +16,7 @@
   "original_review_zip": "ATTACHED",
   "screenshots": {
     "iphone_medium": "1_PROCESSED_ORIGINAL_1206x2622",
-    "ipad_13": "PENDING_ACTUAL_CI"
+    "ipad_13": "1_PROCESSED_ORIGINAL_2064x2752"
   },
   "territories": [
     "CHN",
@@ -66,5 +66,25 @@
       "delivery_base_blob_or_tree": "bbe838f98cf2c48fa074f6093daeca81e0318aaf",
       "same": true
     }
+  },
+  "final_submission_validation": [
+    "China security assessment proof/report missing",
+    "China AIGC service declaration/filing missing"
+  ],
+  "final_validation_only_these_two_items": true,
+  "english_privacy_url_and_ipad_missing_errors_resolved": true,
+  "ipad_ci": {
+    "run_id": 46159218467,
+    "source_sha": "afc5fa887fff68bc1ceb18d8daeb092828489a80",
+    "same_shipping_source_as_compiled_reader": true,
+    "runtime": "iOS18.5",
+    "xcode": "16.4",
+    "device": "iPad Pro 13-inch (M4)",
+    "counts": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "unsigned_arm64_archive": "PASS_6_PLUS_2"
   }
 }

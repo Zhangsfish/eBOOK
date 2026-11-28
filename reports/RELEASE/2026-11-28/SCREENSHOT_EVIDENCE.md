@@ -46,3 +46,12 @@ PNG实际读取尺寸：iOS18四张均为1206×2622、RGB；iOS26四张均为132
 **两run均没有目录视口截图附件。** 第二章截图只表明实际目录跳转后的阅读结果，
 不能将其重命名为目录截图。是否采用这些候选、是否已上传和App Store媒体验收由
 发布主任务另记；本子任务没有执行上传。
+
+## 发布主任务实际上传回读
+
+ASC已实际接收中屏iPhone的02-original-second-chapter.png和iPad的
+original-html-void-second-chapter.png，各对应组显示1/10，均为CI原始PNG。
+上传对话明确复用选中的其他同平台尺寸和语言版本。未上传首章纯色插图或许可文本
+图；未制造目录截图。iPad来自afc5fa8/run46159218467，2064×2752 RGB，
+shipping Sources/runtime与59e68cf相同；完整实测见IPAD_CAPTURE_CI.md。
+最终送审校验不再报告截图或隐私网址缺失，只报告中国安全评估和AIGC两项。

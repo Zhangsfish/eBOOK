@@ -1,6 +1,6 @@
 # First App Store release —2026-11-28
 
-State: **IN_PROGRESS / CHINA_CLASSIFICATION_PENDING / NOT_SUBMITTED / NOT_LIVE**.
+State: **BLOCKED_CHINA_DECLARATIONS / READY_FOR_AUDIT / NOT_SUBMITTED / NOT_LIVE**.
 Owner authorizes free China mainland+US preparation/submission together. Existing PR12/branch; no merge or model change.
 
 ## Saved App Store Connect configuration
@@ -11,8 +11,10 @@ Owner authorizes free China mainland+US preparation/submission together. Existin
 - Age questionnaire saved/read back4+ in172 regions and legacy global4+. No age assurance/parental controls, public UGC/web/chat/ads or supplied objectionable content; no runtime age SDK/entitlement added.
 - Privacy **PUBLISHED / No data collected** after explicit owner confirmation; privacy URL saved. Third-party content-rights Yes saved after separate explicit owner confirmation; no claim to rights in private novels.
 - Free USD0.00; China mainland+USA only; future-country opt-in=false. Both planned region rows show availability on release. Mac/Apple-silicon and Vision Pro unchecked. **MANUAL release** preserves simultaneous-region intent, not proof of China eligibility.
-- Real iPhone1206×2622 second-chapter screenshot uploaded/processed1/10, original text only. Upload dialog states selected other iPhone sizes/locales inherit it. iPad capture/attachment in progress.
+- Real iPhone1206×2622 second-chapter screenshot uploaded/processed1/10, original text only. Upload dialog states selected other iPhone sizes/locales inherit it. Real iPad2064×2752 second-chapter screenshot uploaded/processed1/10; inheritance dialog covers selected other iPad sizes/locales. Both privacy-policy locales saved.
 - Exact review build **1.0(52.1)** selected and saved. Old50.1 remains internal-only.
+
+Final actual Add for Review validation now reports **only two blockers**: China security-assessment proof/report and AIGC service declaration/filing. The initial missing iPad screenshot and en-US privacy URL errors are resolved. Apple did not add the version to review; no final review submission occurred. This is an observed blocker, not an inferred failure.
 
 ## Actual build and test evidence
 
@@ -22,6 +24,7 @@ Compiled source **59e68cf42d7e0b42eb637e59cc6049281c24577d** adds accessible loc
 | --- | --- |
 | [iOS18.5/Xcode16.4/run46157221972](https://github.com/Zhangsfish/eBOOK/actions/runs/46157221972) | 2PASS/0FAIL/0SKIP; exact licensing+EPUB methods; unsigned arm64/6+2 PASS |
 | [iOS26.5/Xcode26.6/run46157218227](https://github.com/Zhangsfish/eBOOK/actions/runs/46157218227) | same2 methods PASS; unsigned arm64/6+2 and original device entry PASS |
+| [iPad13/M4/iOS18.5/run46159218467](https://github.com/Zhangsfish/eBOOK/actions/runs/46159218467) | 2PASS/0FAIL/0SKIP, unsigned arm64/6+2 PASS; afc5fa8 is CI/fixture-only with Sources/runtime identical to59e68cf |
 | [Public prepare51.1/run46158034911](https://github.com/Zhangsfish/lecture-asset/actions/runs/46158034911) | paired public1.0 unsigned archives/strict packaging PASS; no signing/upload |
 | [Public upload52.1/run46158631882](https://github.com/Zhangsfish/lecture-asset/actions/runs/46158631882) | signed export/Apple validate PASS; upload ACCEPTED; VALID/APP_STORE_ELIGIBLE at2026-11-28T15:21:07Z |
 

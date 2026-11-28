@@ -6,7 +6,7 @@ A focused iOS ebook reader for user-imported EPUB/TXT books, with a calm, high-q
 
 Public candidate **1.0(52.1)** is Apple VALID/APP_STORE_ELIGIBLE, exact reader
 `59e68cf42d7e0b42eb637e59cc6049281c24577d`. It is selected on store version1.0;
-**App Review is not submitted and the App is not public.** China mainland+US are
+**BLOCKED_CHINA_DECLARATIONS / READY_FOR_AUDIT. App Review is not submitted and the App is not public.** China mainland+US are
 selected, free, MANUAL release pending China offline-TTS/AIGC/security/ICP
 classification. An app-specific Apple support request was filed; reply pending.
 Chinese/English metadata, original review samples and published no-data-collected
