@@ -30,9 +30,10 @@ def main():
     def version(runtime):
         return tuple(int(value) for value in re.findall(r'\d+', runtime))
     runtimes = sorted(devices['devices'].items(), key=lambda row: version(row[0]), reverse=True)
-    choices = [(runtime, device) for runtime, rows in runtimes if '.iOS-' in runtime and version(runtime) <= sdk
-               for device in rows if device.get('isAvailable') and device['name'].startswith('iPhone')]
     requested_device = env.get('S02B_DEVICE_NAME', 'auto')
+    family = 'iPad' if requested_device.startswith('iPad') else 'iPhone'
+    choices = [(runtime, device) for runtime, rows in runtimes if '.iOS-' in runtime and version(runtime) <= sdk
+               for device in rows if device.get('isAvailable') and device['name'].startswith(family)]
     if requested_device != 'auto':
         choices = [(runtime, device) for runtime, device in choices if device['name'] == requested_device]
     if not choices:

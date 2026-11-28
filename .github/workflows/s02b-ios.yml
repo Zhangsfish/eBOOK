@@ -17,7 +17,7 @@ on:
         description: Standard free GitHub-hosted macOS runner only
       device:
         type: choice
-        options: [auto, iPhone 17 Pro Max, iPhone 16 Pro Max]
+        options: [auto, iPhone 17 Pro Max, iPhone 16 Pro Max, 'iPad Pro 13-inch (M4)']
         default: auto
         description: Match an installed available simulator exactly; auto keeps the existing selection
 permissions:

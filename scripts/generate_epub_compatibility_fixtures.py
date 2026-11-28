@@ -31,7 +31,7 @@ def package(first, *, metadata=None):
             if item.filename == 'OPS/Text/two.xhtml':
                 # Leave enough real text after the target for a live chapter
                 # anchor; a one-screen book cannot scroll its last row to top.
-                tail = ''.join(f'<p>原创尾段{i}。窗外的树影慢慢移动，书页上的故事仍在继续。</p>' for i in range(16))
+                tail = ''.join(f'<p>原创尾段{i}。窗外的树影慢慢移动，书页上的故事仍在继续。</p>' for i in range(64))
                 data = data.replace(b'</body>', tail.encode('utf-8') + b'</body>')
             if metadata is not None and item.filename == 'OPS/book.opf': data = metadata
             target.writestr(item, data)
