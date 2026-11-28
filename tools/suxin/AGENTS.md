@@ -1,5 +1,15 @@
 # S02B Suxin production integration support
 
+## First public release preparation (2026-11-28)
+Owner-authorized task: ../../tasks/APP_STORE_FIRST_RELEASE.md. This scoped release
+work supersedes the historical beta-only freeze below. NOTICE.md is the canonical
+user-facing source-availability text, shown by the App's local licence entry.
+inspect_runtime.py retains both exact-source runtime declarations and additionally
+hashes Integration-NOTICE.md, requiring the fixed Eigen archive and two upstream
+ORT patch links. These are source-acquisition links, not extra runtime resources;
+the archive validator must preserve the six model resources plus two source notices.
+Review and focused validation: ../../reports/RELEASE/2026-11-28/LICENSE_REVIEW.md.
+
 ## Current owner-authorized repair round (2026-11-26)
 READY: read repository-root `tasks/S02B_R1_REPAIR_AND_PHONE_BETA.md`.
 The owner has requested audit repairs and early internal-phone testing. R1–R3 fixes,

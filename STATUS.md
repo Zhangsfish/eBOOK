@@ -1,5 +1,12 @@
 # Project Status
 
+## Current release preparation — China mainland and US (2026-11-28)
+
+- **IN_PROGRESS** by explicit owner request: [task](tasks/APP_STORE_FIRST_RELEASE.md), [actual progress](reports/RELEASE/2026-11-28/RELEASE_STATUS.md). Preserve accepted reader/Suxin and existing PR12/branch; no merge.
+- Actual ASC has first version1.0 preparing for submission, no review build selected and empty store metadata. Age questionnaire saved/read back4+, with parental controls/age assurance absent. No age SDK added.
+- Internal50.1 remains available but cannot be submitted to App Review. A separate public signing path and notices/source-availability remedy are being prepared, with real APP_STORE_ELIGIBLE readback required.
+- China AIGC/security declarations show missing information; app-specific offline-TTS/ICP/publication applicability is being clarified. Do not claim China availability, reuse Lecture Asset's exception or submit false negative declarations. Preserve synchronized China+US intent with manual release until both eligible.
+
 ## Current delivery — TestFlight50.1, waiting for EPUB phone retry (2026-11-28)
 
 - **WAITING_OWNER_FEEDBACK — 0.1.0(50.1) available**. [Task](tasks/S02B_EPUB_COMPATIBILITY.md), existing PR12/branch. The EPUB import repair is delivered through the existing direct owner-internal path. [Phone update](reports/S02B/epub-compatibility/PHONE_DELIVERY.md).

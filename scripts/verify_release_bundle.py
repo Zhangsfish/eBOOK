@@ -31,6 +31,9 @@ def validate_resources(app, expected_root=None):
     required = {'ONNXRuntime-LICENSE.txt', 'ONNXRuntime-ThirdPartyNotices.txt'}
     if len(notices) != 2 or {f['bundle_file'] for f in notices} != required:
         raise ValueError('Both fixed-source runtime declarations are required')
+    integration = provenance.get('integration_notice', {})
+    if integration.get('bundle_file') != 'Integration-NOTICE.md':
+        raise ValueError('A verified source-availability notice is required')
     notice_names = required | {'runtime-provenance.json', 'Integration-NOTICE.md'}
     if {p.name for p in (app / 'NativeNotices').iterdir()} != notice_names:
         raise ValueError('Unexpected runtime notice resource set')
@@ -42,6 +45,9 @@ def validate_resources(app, expected_root=None):
         path = app / 'NativeNotices' / f['bundle_file']
         if path.stat().st_size != f['bytes'] or digest(path) != f['sha256']:
             raise ValueError('Bundled runtime declaration integrity failure')
+    source_notice = app / 'NativeNotices' / integration['bundle_file']
+    if source_notice.stat().st_size != integration['bytes'] or digest(source_notice) != integration['sha256']:
+        raise ValueError('Bundled source-availability notice integrity failure')
     allowed_txt = {app / 'Suxin/author-LICENSE.txt', app / 'Suxin/pypinyin-LICENSE.txt'}
     allowed_txt.update(app / 'NativeNotices' / name for name in required)
     if set(app.rglob('*.txt')) != allowed_txt:

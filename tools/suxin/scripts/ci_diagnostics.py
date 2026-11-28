@@ -25,6 +25,8 @@ def method_coverage(root, build, scope, summary):
             for name in re.findall(r'^\s*func\s+(test\w+)\s*\(', source, re.MULTILINE):
                 selected = (scope == 'all' or (scope == 'integration' and cls.startswith('Suxin'))
                             or (scope == 'frontend' and cls == 'SuxinFrontendTests')
+                            or (scope == 'licensing' and (cls == 'LicenseUITests'
+                                or (cls == 'ReaderUITests' and name == EPUB_UI_METHOD)))
                             or (scope == 'reading' and (cls in ['ReaderPaginationTests', 'ReadingModesUITests']
                                 or (cls == 'ReaderUITests' and name == 'testSuxinVoiceAndSeparateRatePersistWhileQuietReaderRemains')))
                             or (scope == 'epub' and (cls == 'EPUBCompatibilityTests'

@@ -7,7 +7,7 @@ on:
     inputs:
       scope:
         type: choice
-        options: [frontend, integration, picker, reading, epub, all]
+        options: [frontend, integration, picker, reading, epub, licensing, all]
         default: all
         description: Actual native frontend or complete App regression
       runner:
@@ -15,6 +15,11 @@ on:
         options: [macos-26, macos-15]
         default: macos-26
         description: Standard free GitHub-hosted macOS runner only
+      device:
+        type: choice
+        options: [auto, iPhone 17 Pro Max, iPhone 16 Pro Max]
+        default: auto
+        description: Match an installed available simulator exactly; auto keeps the existing selection
 permissions:
   contents: read
 concurrency:
@@ -39,6 +44,7 @@ jobs:
       - name: Real native App build and XCTest
         env:
           S02B_SCOPE: ${{ inputs.scope || 'all' }}
+          S02B_DEVICE_NAME: ${{ inputs.device || 'auto' }}
         run: python3 tools/suxin/scripts/ci_integration.py --scope "$S02B_SCOPE"
       - name: Upload original-test logs, metadata and bounded UI screenshots
         if: always()

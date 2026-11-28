@@ -29,8 +29,12 @@ class ReleaseResourceTests(unittest.TestCase):
             data = ('original notice validator fixture ' + name).encode()
             (notices / name).write_bytes(data)
             rows.append({'bundle_file': name, 'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()})
-        (notices / 'runtime-provenance.json').write_text(json.dumps({'supplemental_source_notices': rows}))
-        (notices / 'Integration-NOTICE.md').write_text('original integration fixture')
+        integration = b'original integration fixture with source-availability links'
+        (notices / 'Integration-NOTICE.md').write_bytes(integration)
+        (notices / 'runtime-provenance.json').write_text(json.dumps({
+            'supplemental_source_notices': rows,
+            'integration_notice': {'bundle_file': 'Integration-NOTICE.md', 'bytes': len(integration),
+                                   'sha256': hashlib.sha256(integration).hexdigest()}}))
         shutil.copytree(self.expected, self.app)
 
     def tearDown(self):
@@ -45,6 +49,18 @@ class ReleaseResourceTests(unittest.TestCase):
 
     def test_model_byte_change_is_rejected(self):
         (self.app / 'Suxin/model.onnx').write_bytes(b'bad model')
+        with self.assertRaises(ValueError): validate_resources(self.app, self.expected)
+
+    def test_modified_source_availability_notice_is_rejected(self):
+        (self.app / 'NativeNotices/Integration-NOTICE.md').write_bytes(b'missing source links')
+        with self.assertRaises(ValueError): validate_resources(self.app, self.expected)
+
+    def test_missing_source_availability_hash_is_rejected(self):
+        for root in [self.expected, self.app]:
+            path = root / 'NativeNotices/runtime-provenance.json'
+            value = json.loads(path.read_text())
+            del value['integration_notice']
+            path.write_text(json.dumps(value))
         with self.assertRaises(ValueError): validate_resources(self.app, self.expected)
 
     def test_unlisted_text_audio_books_and_keys_are_rejected(self):

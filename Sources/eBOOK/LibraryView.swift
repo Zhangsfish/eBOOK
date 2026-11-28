@@ -10,6 +10,7 @@ struct LibraryView: View {
     @State private var removing: BookRecord?
     @State private var showingTutorial = false
     @State private var showingFeedback = false
+    @State private var showingLicenses = false
     @AppStorage("ebook.tutorial.v1.seen") private var tutorialSeen = false
 
     var body: some View {
@@ -71,6 +72,9 @@ struct LibraryView: View {
                             Button { showingFeedback = true } label: {
                                 Label("意见反馈", systemImage: "envelope")
                             }.accessibilityIdentifier("library.feedback")
+                            Button { showingLicenses = true } label: {
+                                Label("开源许可", systemImage: "doc.text")
+                            }.accessibilityIdentifier("library.licenses")
                         }
                     } label: { Label("书架设置", systemImage: "slider.horizontal.3") }
                     .accessibilityIdentifier("library.preferences")
@@ -105,6 +109,7 @@ struct LibraryView: View {
                 }
             }
             .sheet(isPresented: $showingFeedback) { ReaderFeedbackView() }
+            .sheet(isPresented: $showingLicenses) { ReaderLicensesView() }
             .fullScreenCover(isPresented: $showingTutorial) { ReaderTutorialView() }
             .task {
                 #if DEBUG
