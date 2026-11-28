@@ -3,12 +3,14 @@
     "file": "original-reader-sample.epub",
     "bytes": 1999,
     "sha256": "fe563a1a8da03a0e9103f0123058e7651bfd42be87fadf31be029d8af8247a4e",
-    "source": "Tests/Fixtures/synthetic.epub"
+    "source": "Tests/Fixtures/synthetic.epub",
+    "representation": "Git/Pages canonical bytes; TXT uses LF (Windows working copies may use CRLF)"
   },
   {
     "file": "original-reader-sample.txt",
-    "bytes": 249,
-    "sha256": "986f1c66c524aec00fa615f0434a8450cfe9f1f5c46c6ee1067aa9a9a5863d3d",
-    "source": "Tests/Fixtures/sample_utf8.txt"
+    "bytes": 234,
+    "sha256": "8e4fa48bd575723f48cbb34e37be497e1a3c51284de142968bdedeea3b3e42d7",
+    "source": "Tests/Fixtures/sample_utf8.txt",
+    "representation": "Git/Pages canonical bytes; TXT uses LF (Windows working copies may use CRLF)"
   }
 ]
