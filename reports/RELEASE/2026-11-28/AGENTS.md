@@ -27,3 +27,16 @@ owner fields/signatures; CHINA_SUPPORT_REQUEST.md drafts the per-App clarificati
 RELEASE_STATUS.md separates saved metadata, builds, submission and availability.
 Signed documents must not be committed. Model MIT permission and ORT notice/source
 obligations are separate; precise source availability must accompany release.
+
+## Actual public upload evidence
+
+`public-upload.json` is the sanitized canonical record for actual bridge run
+46158631882, version1.0(52.1), reader59e68cf42d7e0b42eb637e59cc6049281c24577d,
+bridge79b4a4f12b720a96f9a5df137d2538d2d5e9e5b9. Apple validation passed, the
+upload was accepted, and at2026-11-28T15:21:07Z Apple returned VALID /
+APP_STORE_ELIGIBLE. The69,154,423-byte signed IPA has SHA256
+058bf3dd53b2b8f480245176718e891465abad45d5be5a47302b6ec4f0c1ca5b; all three
+digest checks agree. Original upload/prepare logs and API job metadata remain
+only in ignored `.local-test-data/release-20261128/bridge/`.
+No review submission or China/US public availability is established by this run.
+Do not re-upload52.1 merely to select it or read its existing status again.

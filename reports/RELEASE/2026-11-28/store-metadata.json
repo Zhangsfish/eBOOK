@@ -1,12 +1,15 @@
 {
   "app_name": "eBOOK Reader Lab",
   "store_version": "1.0",
-  "countries": ["CHN", "USA"],
+  "countries": [
+    "CHN",
+    "USA"
+  ],
   "price": "FREE",
   "release": "MANUAL_UNTIL_BOTH_REGIONS_ELIGIBLE",
   "privacy_url": "https://zhangsfish.github.io/eBOOK/app/privacy.html",
   "support_url": "https://zhangsfish.github.io/eBOOK/app/support.html",
-  "url_state": "DRAFT_NOT_YET_PUBLISHED",
+  "url_state": "PUBLISHED_HTTP_200",
   "copyright": "2026 Shuo Zhang",
   "zh-Hans": {
     "subtitle": "导入电子书，安静阅读与听书",
@@ -20,5 +23,5 @@
     "description": "eBOOK Reader Lab is a focused reader for your own EPUB and TXT files.\n\nImport books from Files, browse chapters, and return to your saved reading position. Adjust font size, line spacing, and reading themes. Choose vertical scrolling or horizontal pages; horizontal reading also supports taps on the sides of the screen. Bookshelf appearance and reading themes are independent.\n\nTap the quiet corner menu when you need speech, chapters, typography, or progress controls. Listen with on-device Suxin Mandarin speech or available system voices, adjust playback speed, and keep listening in the background.\n\nNo account, advertisements, or subscriptions. This app does not offer a bookstore or book downloads. You provide the books you want to read.",
     "keywords": "ebook,reader,epub,txt,books,mandarin,chinese,speech,offline,reading,tts"
   },
-  "review_notes": "This is a local file reader, not a bookstore or content service. No account or login is required. Import an EPUB or TXT through the + button and Files. Original synthetic review samples will be attached. In a book, tap the bottom-right ellipsis for speech, chapters, font settings and progress. On-device Suxin Mandarin speech and Apple system speech are available; playback speed and background spoken audio are supported. Background audio is used only for user-started listening. There is no public UGC feed, in-app browser, chat, advertising or age-verification mechanism. Feedback opens the user's mail app and the optional personal homepage opens externally. China mainland applicability of offline TTS/ICP/AIGC/security-assessment declarations is being clarified separately; no exemption or filing is claimed in this draft."
+  "review_notes": "This app reads user-imported EPUB/TXT files locally. No account or login is required. Original, project-created EPUB and TXT samples are attached in eBOOK-original-review-samples.zip. Save one to Files, then tap + on the bookshelf to import it. In a book, tap the bottom-right ellipsis for speech, chapters, text settings and progress. Suxin Mandarin speech runs on-device; Apple system voices are also available. Background audio is used for user-started listening. There is no bookstore, content download service, public UGC feed, chat, advertising, in-app web browser or age-verification mechanism. Feedback email and the optional personal website open externally at the user's request."
 }

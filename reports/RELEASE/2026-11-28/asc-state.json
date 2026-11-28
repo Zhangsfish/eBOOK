@@ -1,0 +1,70 @@
+{
+  "evidence_source": "Observed App Store Connect UI; public upload GET-only readback separately recorded",
+  "app": "eBOOK Reader Lab",
+  "store_version": "1.0",
+  "selected_review_build": "52.1",
+  "version_state": "PREPARE_FOR_SUBMISSION",
+  "app_review": "NOT_SUBMITTED",
+  "public_availability": "NOT_LIVE",
+  "privacy_label": "PUBLISHED_NO_DATA_COLLECTED_OWNER_CONFIRMED",
+  "privacy_urls": {
+    "zh-Hans": "https://zhangsfish.github.io/eBOOK/app/privacy.html",
+    "en-US": "https://zhangsfish.github.io/eBOOK/app/privacy.html"
+  },
+  "content_rights": "YES_SAVED_OWNER_CONFIRMED",
+  "review_contacts": "SAVED_PRIVATELY_OWNER_PROVIDED_NO_VALUES_IN_REPORT",
+  "original_review_zip": "ATTACHED",
+  "screenshots": {
+    "iphone_medium": "1_PROCESSED_ORIGINAL_1206x2622",
+    "ipad_13": "PENDING_ACTUAL_CI"
+  },
+  "territories": [
+    "CHN",
+    "USA"
+  ],
+  "price": "FREE",
+  "release_mode": "MANUAL",
+  "age_rating": "4+",
+  "age_runtime": "ABSENT",
+  "china_support": "SUBMITTED_REPLY_PENDING_CASE_ID_LOCAL_ONLY",
+  "aigc_declaration": "NOT_SAVED_PENDING_CLASSIFICATION",
+  "security_assessment": "NOT_SAVED_PENDING_CLASSIFICATION",
+  "initial_submission_validation": [
+    "iPad13 screenshot missing",
+    "China security assessment proof/report missing",
+    "China AIGC declaration/filing missing",
+    "en-US privacy URL missing; subsequently filled"
+  ],
+  "source_parity_after_ipad_ci_only_commit": {
+    "Sources": {
+      "compiled_blob_or_tree": "ec6fcef6f9466baf2bf3e25e92fc18bec3d6bb05",
+      "delivery_base_blob_or_tree": "ec6fcef6f9466baf2bf3e25e92fc18bec3d6bb05",
+      "same": true
+    },
+    "eBOOK.xcodeproj": {
+      "compiled_blob_or_tree": "bb3273607b4b43ab9d9f312d84cd87ee396499d0",
+      "delivery_base_blob_or_tree": "bb3273607b4b43ab9d9f312d84cd87ee396499d0",
+      "same": true
+    },
+    "tools/suxin/NOTICE.md": {
+      "compiled_blob_or_tree": "d0bf9dfe4ac6f977da0a315f40feb0caebe2891b",
+      "delivery_base_blob_or_tree": "d0bf9dfe4ac6f977da0a315f40feb0caebe2891b",
+      "same": true
+    },
+    "tools/suxin/scripts/prepare_resources.py": {
+      "compiled_blob_or_tree": "992eb5aab84fafbb3777eff98cab9e064d1ebcd7",
+      "delivery_base_blob_or_tree": "992eb5aab84fafbb3777eff98cab9e064d1ebcd7",
+      "same": true
+    },
+    "tools/suxin/scripts/inspect_runtime.py": {
+      "compiled_blob_or_tree": "517bd3636db19aa43697cf1073457f48e8604399",
+      "delivery_base_blob_or_tree": "517bd3636db19aa43697cf1073457f48e8604399",
+      "same": true
+    },
+    "scripts/verify_release_bundle.py": {
+      "compiled_blob_or_tree": "bbe838f98cf2c48fa074f6093daeca81e0318aaf",
+      "delivery_base_blob_or_tree": "bbe838f98cf2c48fa074f6093daeca81e0318aaf",
+      "same": true
+    }
+  }
+}

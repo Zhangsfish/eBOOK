@@ -2,10 +2,12 @@
 
 ## Current release preparation — China mainland and US (2026-11-28)
 
-- **IN_PROGRESS** by explicit owner request: [task](tasks/APP_STORE_FIRST_RELEASE.md), [actual progress](reports/RELEASE/2026-11-28/RELEASE_STATUS.md). Preserve accepted reader/Suxin and existing PR12/branch; no merge.
-- Actual ASC has first version1.0 preparing for submission, no review build selected and empty store metadata. Age questionnaire saved/read back4+, with parental controls/age assurance absent. No age SDK added.
-- Internal50.1 remains available but cannot be submitted to App Review. A separate public signing path and notices/source-availability remedy are being prepared, with real APP_STORE_ELIGIBLE readback required.
-- China AIGC/security declarations show missing information; app-specific offline-TTS/ICP/publication applicability is being clarified. Do not claim China availability, reuse Lecture Asset's exception or submit false negative declarations. Preserve synchronized China+US intent with manual release until both eligible.
+- **IN_PROGRESS / CHINA_CLASSIFICATION_PENDING / NOT_SUBMITTED / NOT_LIVE**. [Task](tasks/APP_STORE_FIRST_RELEASE.md), [actual status](reports/RELEASE/2026-11-28/RELEASE_STATUS.md). Owner authorizes free first public submission; preserve PR12/branch and Suxin, no merge.
+- Exact signed reader **59e68cf42d7e0b42eb637e59cc6049281c24577d**, public **1.0(52.1)** accepted and read back VALID/APP_STORE_ELIGIBLE; bridge79b4a4f/run46158631882. Exact52.1 selected/saved on store version1.0. Old internal50.1 remains available.
+- Real licensing+EPUB native regression:18.5 and26.5 each2/2,0fail/0skip; unsigned arm64/strict6+2 PASS. Signed public archive/validate/same-IPA-upload separately PASS. No new full-suite or physical-device claim.
+- Chinese/English metadata, review contact/original sample attachment, category, free China+USA-only availability and MANUAL release saved. Privacy No data collected PUBLISHED after owner confirmation; content-rights Yes saved after separate owner confirmation. Age4+, no runtime age mechanism.
+- Public support/privacy/license pages HTTP200. Author explicitly grants Suxin weight+inference MIT permission; copyright/notice/Eigen-source obligations retained and native UI tested. Keep the accurate SuXin name; no rename-as-license workaround.
+- China AIGC/security/ICP/publication applicability remains unresolved; per-App Apple support case actually submitted/reply pending. No false declarations or inherited exemption. Private unsigned owner declaration ready; signature/name/date remain owner actions if requested. Hold simultaneous-region release pending classification.
 
 ## Current delivery — TestFlight50.1, waiting for EPUB phone retry (2026-11-28)
 

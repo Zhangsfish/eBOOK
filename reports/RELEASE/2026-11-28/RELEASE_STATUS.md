@@ -1,51 +1,52 @@
 # First App Store release —2026-11-28
 
-State: **IN_PROGRESS / NOT_SUBMITTED / NOT_LIVE**. Owner now explicitly authorizes
-public release preparation and submission in China mainland and US together.
+State: **IN_PROGRESS / CHINA_CLASSIFICATION_PENDING / NOT_SUBMITTED / NOT_LIVE**.
+Owner authorizes free China mainland+US preparation/submission together. Existing PR12/branch; no merge or model change.
 
-## Actual Apple readback
+## Saved App Store Connect configuration
 
-- Existing app eBOOK Reader Lab, Apple ID6838578846, bundlecom.zhangsfish.ebook.
-- Primary localezh-Hans, inflight version1.0, preparing for submission. No review
-  build selected. Existing50.1 isVALID/INTERNAL_ONLY and is not a review build.
-- Age questionnaire completed and saved; page readback4+ in172 regions and legacy
-  global4+. Parental Controls/age assurance, public UGC/social/chat/web/ads absent.
-  No runtime age SDK or entitlement is in the App. Other descriptors answered from
-  the supplied App features/content, not from private books users may import.
-- Most store metadata, review contacts, screenshots and public privacy/support URL
-  are initially empty. App Review checkbox defaults to login required despite no
-  login feature; this needs correction before submission. Release defaults auto;
-  switch to manual to preserve owner's simultaneous-region intent while China is
-  unresolved.
-- New App Compliance page shows AIGC and security-assessment missing information.
-  AIGC modal explicitly includes generated human voice. Inspected Yes reveals
-  LLM/algorithm and third-party technology questions; no answer was saved. Do not
-  infer offline processing automatically exempts the App or claim an approval.
+- Existing eBOOK Reader Lab / Apple ID6838578846 / com.zhangsfish.ebook; store version1.0 preparing for submission.
+- Books category; Chinese/US-English descriptions, promotional text, keywords, subtitles and support URL saved; copyright2026 Shuo Zhang. Login required=false.
+- Review contact saved privately with owner-provided phone. Original project-made EPUB/TXT ZIP attached; import instructions saved in review notes.
+- Age questionnaire saved/read back4+ in172 regions and legacy global4+. No age assurance/parental controls, public UGC/web/chat/ads or supplied objectionable content; no runtime age SDK/entitlement added.
+- Privacy **PUBLISHED / No data collected** after explicit owner confirmation; privacy URL saved. Third-party content-rights Yes saved after separate explicit owner confirmation; no claim to rights in private novels.
+- Free USD0.00; China mainland+USA only; future-country opt-in=false. Both planned region rows show availability on release. Mac/Apple-silicon and Vision Pro unchecked. **MANUAL release** preserves simultaneous-region intent, not proof of China eligibility.
+- Real iPhone1206×2622 second-chapter screenshot uploaded/processed1/10, original text only. Upload dialog states selected other iPhone sizes/locales inherit it. iPad capture/attachment in progress.
+- Exact review build **1.0(52.1)** selected and saved. Old50.1 remains internal-only.
 
-## Work in progress
+## Actual build and test evidence
 
-- Public bilingual metadata: store-metadata.json. Pages underdocs/app/ are draft,
-  not yet hosted/verified. Do not put their URLs in ASC until actually reachable.
-- Suxin author explicitly licenses weights/inference MIT; Swift frontend does not
-  bundle Piper/eSpeak. LICENSE_REVIEW.md records exact sources and boundaries.
-  Add accessible Eigen/MPL source-availability notice before public candidate.
-- New public build/export/verifier/readback path is isolated from the internal
-  bridge. Keep static-ORT pairing/unchanged executable, strict6+2 and actual signing
-  validation. Actual public build/test/upload are pending.
-- Private unsigned one-page technical declaration is generated locally with App
-  identifiers and blanks for legal names, signature and date. No private signed
-  material is committed. It requests assessment, not a false exemption certificate.
-- CHINA_SUPPORT_REQUEST.md is the concrete per-App clarification/ICP application
-  draft; no support case has yet been filed. Lecture Asset's case is precedent only.
+Compiled source **59e68cf42d7e0b42eb637e59cc6049281c24577d** adds accessible local licenses/Eigen source notice; reader/model preserved. Model SHA2565dbe3500…e7aa.
 
-## References checked2026-11-28
+| Evidence | Actual result |
+| --- | --- |
+| [iOS18.5/Xcode16.4/run46157221972](https://github.com/Zhangsfish/eBOOK/actions/runs/46157221972) | 2PASS/0FAIL/0SKIP; exact licensing+EPUB methods; unsigned arm64/6+2 PASS |
+| [iOS26.5/Xcode26.6/run46157218227](https://github.com/Zhangsfish/eBOOK/actions/runs/46157218227) | same2 methods PASS; unsigned arm64/6+2 and original device entry PASS |
+| [Public prepare51.1/run46158034911](https://github.com/Zhangsfish/lecture-asset/actions/runs/46158034911) | paired public1.0 unsigned archives/strict packaging PASS; no signing/upload |
+| [Public upload52.1/run46158631882](https://github.com/Zhangsfish/lecture-asset/actions/runs/46158631882) | signed export/Apple validate PASS; upload ACCEPTED; VALID/APP_STORE_ELIGIBLE at2026-11-28T15:21:07Z |
 
-- [Apple age questionnaire](https://developer.apple.com/help/app-store-connect/manage-app-information/set-an-app-age-rating/)
+Bridge79b4a4f12b720a96f9a5df137d2538d2d5e9e5b9. IPA69,154,423bytes/SHA256058bf3dd53b2b8f480245176718e891465abad45d5be5a47302b6ec4f0c1ca5b; three digest checks match. Paired no-map/map executables match; only proven-unused33798byte framework removed; executable unchanged/active static OrtGetApiBase verified. Actual Swift typecheck/8 negative selftests and6 Python contracts PASS. Raw signing logs/IPA remain private.
+
+See public-upload.json, native-ios18.json, native-ios26.json, SCREENSHOT_EVIDENCE.md. These are focused licensing/import regressions, not a new full suite/neural/physical-device test. Unsigned UI archive version0.1.0 is recorded honestly, separately from actual signed marketing1.0.
+
+Standalone workflow dispatch initially404 (not registered on main), no run. Narrow fallback in existing registered workflow preserves internal path; no merge. Auto all runs46157181330/46159179355 cancelled in favor of focused scopes, not PASS.
+
+## Public pages and China application
+
+GitHub Pages source=this branch/docs. support.html/privacy.html/open-source.html under https://zhangsfish.github.io/eBOOK/app/ anonymously HTTP200 before ASC use. Canonical metadata: store-metadata.json.
+
+App-specific clarification/application **actually submitted** through Apple Developer Support, receipt verified, reply **PENDING**. Private case ID stays local. It asks ICP/publication-permit applicability and whether fixed on-device speech needs AIGC/algorithm filing/security assessment. No exemption, invented filing or cross-App approval claimed.
+
+App Compliance still shows missing AIGC/security information. AIGC question explicitly includes generated human voices; no false No saved. Lecture Asset approval is precedent only. Simultaneous-region release remains on hold pending truthful classification.
+
+Private unsigned one-page declaration is ready with App identifiers; owner Chinese/English legal names, handwritten signature/date remain blank. It requests assessment, not an exemption certificate; not submitted as signed and never public Git.
+
+## Sources
+
+- [Age questionnaire](https://developer.apple.com/help/app-store-connect/manage-app-information/set-an-app-age-rating/)
 - [Feature definitions](https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions/)
-- [Internal-only builds](https://developer.apple.com/tutorials/develop-in-swift/test-your-beta-app)
 - [China compliance](https://developer.apple.com/help/app-store-connect/manage-compliance-information/view-china-mainland-compliance-information)
 - [ICP/content permits](https://developer.apple.com/help/app-store-connect/reference/app-information/app-and-compliance-information)
+- [Component license review](LICENSE_REVIEW.md)
 
-China's newer declarations apply to new apps now. Apple states other regions may
-release while China is unverified; this is why review approval must not be confused
-with simultaneous US+China availability. No legal exemption is inferred here.
+License permission, Apple processing, review submission/approval, China eligibility and public availability are separate evidence states.
