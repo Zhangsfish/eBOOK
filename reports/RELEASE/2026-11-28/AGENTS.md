@@ -40,3 +40,20 @@ digest checks agree. Original upload/prepare logs and API job metadata remain
 only in ignored `.local-test-data/release-20261128/bridge/`.
 No review submission or China/US public availability is established by this run.
 Do not re-upload52.1 merely to select it or read its existing status again.
+
+## Owner follow-up on existing declaration materials
+
+Owner2026-11-28 authorizes reusing previously confirmed identity/technical materials
+and having the agent perform ordinary release steps. Do not ask again for generic
+permission or duplicate signing/uploads. This does not create a China AIGC filing,
+passed security assessment or App-specific exemption. Actual ASC still shows only
+those two declaration blockers. The existing Apple support case remains submitted;
+no applicability reply is available in the evidence collected this turn. Connected
+Gmail returned no matching case mail; do not infer anything about an unread account.
+
+The private declaration generator can now consume previously verified Chinese and
+English legal names from ignored owner-private.json. Keep names/signature files out
+of public Git. Never infer a legal name solely from an account display name. Preserve
+old signed originals and their original App/date/scope; do not label a copied old
+signature as newly handwritten. Concrete legal submissions follow the browser
+per-action confirmation policy; routine App Store operations are already authorized.

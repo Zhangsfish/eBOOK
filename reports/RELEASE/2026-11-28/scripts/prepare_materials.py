@@ -36,7 +36,11 @@ def main():
     (ROOT / 'docs/index.html').write_text('<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>eBOOK Reader Lab</title><meta http-equiv="refresh" content="0;url=app/support.html"><a href="app/support.html">eBOOK Reader Lab support</a></html>', encoding='utf-8')
     PRIVATE.mkdir(parents=True, exist_ok=True)
     owner_file = PRIVATE / 'owner-private.json'
-    team_id = json.loads(owner_file.read_text()).get('team_id', '________________') if owner_file.exists() else '________________'
+    owner = json.loads(owner_file.read_text(encoding='utf-8')) if owner_file.exists() else {}
+    team_id = owner.get('team_id', '________________')
+    def printed_name(key):
+        value = owner.get(key, '')
+        return escape(value) if value and value != 'OWNER_TO_CONFIRM' else '________________________'
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.ttfonts import TTFont
     from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
@@ -53,13 +57,13 @@ def main():
             ('normal', '请贵方根据本 App 的实际功能，独立确认 ICP、图书出版许可、AIGC 服务声明及安全评估的适用性和申请路径。本声明不代表已经获得备案或豁免，也不套用其他 App 的批准结果。'),
             ('normal', '本人确认上述技术和功能描述真实准确；如有变更，将及时告知并补充资料。本人愿对虚假陈述承担相应责任。'),
             ('normal', 'I confirm that this app reads user-imported files and synthesizes fixed-voice speech entirely on-device, without cloud TTS, uploads of books, a bookstore or public content distribution. I request an app-specific assessment of China mainland requirements. This declaration does not claim any filing approval or exemption.'),
-            ('normal', '账户持有人中文法定姓名（请清楚印刷）：________________________'),
-            ('normal', 'English legal name (print): __________________________________'),
+            ('normal', '账户持有人中文法定姓名（清楚印刷）：' + printed_name('legal_name_zh')),
+            ('normal', 'English legal name (print): ' + printed_name('legal_name_en')),
             ('normal', '本人亲笔签名 / Handwritten signature: __________________________'),
             ('normal', '日期 / Date: ____________________')]
     story = [Paragraph(t, title if k == 'title' else normal) for k,t in rows]
     SimpleDocTemplate(str(PRIVATE / 'eBOOK_中国区技术声明_待本人填写签名.pdf'), pagesize=A4, rightMargin=46, leftMargin=46, topMargin=40, bottomMargin=40).build(story)
-    print('Prepared3 public static pages and1 private unsigned declaration PDF; not yet published/submitted.')
+    print('Generated3 static pages and1 private unsigned declaration PDF; generation does not publish or submit anything.')
 
 
 if __name__ == '__main__':

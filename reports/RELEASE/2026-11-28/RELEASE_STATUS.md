@@ -53,3 +53,21 @@ Private unsigned one-page declaration is ready with App identifiers; owner Chine
 - [Component license review](LICENSE_REVIEW.md)
 
 License permission, Apple processing, review submission/approval, China eligibility and public availability are separate evidence states.
+
+## Owner follow-up: reuse existing materials
+
+The owner authorizes ordinary release actions and reuse of prior confirmed
+materials. Current code signing/upload is already complete; no further owner click
+or duplicate build is needed for that. Actual ASC still blocks Add for Review on
+China security proof/report and AIGC declaration/filing. A previous signed ICP
+statement cannot replace either required record. No false No answer, old-case
+approval reuse, new signing upload or purported review submission was performed.
+The private declaration helper supports confirmed legal-name prefilling; any reused
+material must retain accurate origin, App scope and signing status.
+
+Read-only bounded lookup did not find the previous signed Apple declaration or
+verified printed legal names. Only non-signature technical/App identifier materials
+were reused; unknown legal names remain blank. The refreshed unsigned PDF passed
+one-page identifier/text checks and visual rendering. No signature was extracted,
+copied or uploaded. No new owner input is needed merely to click ordinary release
+controls; missing China regulatory evidence remains the actual blocker.
