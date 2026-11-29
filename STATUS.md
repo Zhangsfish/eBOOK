@@ -2,15 +2,16 @@
 
 ## Expanded imports branch
 
-- Kindle follow-up in progress. MOBI/AZW/AZW3 implementation is part of the same
-  format PR. [Current Kindle evidence](reports/S02B/expanded-formats/KINDLE_DELIVERY.md).
-- **READY_FOR_AUDIT**. [Owner task](tasks/OWNER_EXPANDED_FORMATS.md) on
+- **READY_FOR_AUDIT**. MOBI/AZW/AZW3 tested at
+  `f13754ce4cf2703f141851ef7566354a3b94fc17`. iOS 18.5 and 26.5 each passed
+  56/56, including actual AZW3 and PDF selection in Files and unsigned Release
+  archive verification. [Current evidence](reports/S02B/expanded-formats/KINDLE_DELIVERY.md).
+- [Owner task](tasks/OWNER_EXPANDED_FORMATS.md) on
   `codex/expanded-book-formats` and [draft PR14](https://github.com/Zhangsfish/eBOOK/pull/14).
   Adds local ebook/document imports from the 53.1 reader source line. The
   TestFlight and App Store status below still describes the 53.1 delivery.
-  Tested `e4610b7981a1de1d85bb327a9ffb9f6d4d986ddd` on iOS 18.5 and 26.5.
-  Each passed 49/49, including Files PDF selection, and unsigned Release archive.
-  See [format scope and verification](reports/S02B/expanded-formats/DELIVERY.md).
+  The pre-Kindle 49/49 proof remains in
+  [initial format delivery](reports/S02B/expanded-formats/DELIVERY.md).
 
 ## Current owner task — phone candidate available (2026-11-29)
 
