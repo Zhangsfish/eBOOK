@@ -300,16 +300,19 @@ def main():
     icc = ICC_FILE.read_bytes(); rows = []; medium = []
     for locale in args.locales:
         for device, config in captures['devices'].items():
+            native_config = config.get('localizations', {}).get(locale, config)
             selected = []
             for frame, scene in zip(copy['frames'], SCENES):
-                source = Path(config['screens'][scene])
+                source = Path(native_config['screens'][scene])
                 if not source.is_absolute(): source = args.captures.parent/source
-                verified = config.get('verified_screens', {}).get(scene)
+                verified = native_config.get('verified_screens', {}).get(scene)
                 if captures.get('source', {}).get('configuration') == 'Release':
                     assert verified, 'Release inputs need the original CI capture hash/bytes'
                 if verified:
                     assert digest(source) == verified['sha256'] and source.stat().st_size == verified['bytes']
                 row = render(frame, locale, device, source, out/'masters'/device/locale/f'{frame["index"]:02d}-{frame["id"]}.png', icc)
+                row['native_ui_language'] = native_config.get('ui_language', captures.get('source', {}).get('native_ui_language', 'zh-Hans'))
+                row['reader_sha'] = native_config.get('reader_sha', captures.get('source', {}).get('reader_sha'))
                 if verified:
                     row['verified_capture'] = verified
                 rows.append(row); selected.append(row)
@@ -320,7 +323,8 @@ def main():
         (out/f'FREEZE-{locale}.json').write_text(json.dumps(freeze, indent=2)+'\n', encoding='utf-8')
     for row in rows:
         assert digest(row['file']) == row['sha256'], 'Another locale changed an already rendered PNG'
-    manifest = {'status': 'OWNER_REVIEW_DRAFT_NOT_UPLOADED', 'native_ui_language': 'zh-Hans',
+    manifest = {'status': 'OWNER_REVIEW_DRAFT_NOT_UPLOADED',
+                'native_ui_language': captures.get('source', {}).get('native_ui_language', 'zh-Hans'),
                 'capture_source': captures.get('source', {}), 'icc_sha256': digest(ICC_FILE),
                 'capture_inputs_file': args.captures.resolve().as_posix(),
                 'capture_inputs_sha256': digest(args.captures),

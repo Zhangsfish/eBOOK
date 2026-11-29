@@ -1,0 +1,29 @@
+{
+  "origin": "New original English fiction written for eBOOK localization/store capture; no external or commercial book input",
+  "language": "en",
+  "main_book_title": "Letters by the Lighthouse",
+  "main_book_chapters": 8,
+  "main_book_characters": 9259,
+  "files": [
+    {
+      "file": "A Sunday by the River.txt",
+      "bytes": 1003,
+      "sha256": "bf4473d4941cbe83c0b6d138ae8a9072b3c51f81e84b9863188e386174c2b2a7"
+    },
+    {
+      "file": "lighthouse.epub",
+      "bytes": 7760,
+      "sha256": "9ccc9c343bf002bdbe920bc19783fba7eb36e280b8f42f47978bcd566daa1328"
+    },
+    {
+      "file": "slow-train.epub",
+      "bytes": 2141,
+      "sha256": "8d7cd56544cdc7bc0a1dd80c624fdb50b1d1e08364284af8d2b9423bbdb08625"
+    },
+    {
+      "file": "The Bookshop After Rain.txt",
+      "bytes": 985,
+      "sha256": "a8692a91480e3a9068cc52667ce391a38f0d3ef8208611d3b81737c75e00ca29"
+    }
+  ]
+}

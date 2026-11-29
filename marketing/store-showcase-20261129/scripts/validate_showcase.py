@@ -61,6 +61,8 @@ def main():
                 if not args.allow_draft:
                     assert row['capture_sha256'] == row['verified_capture']['sha256']
                     assert Path(row['capture']).stat().st_size == row['verified_capture']['bytes']
+                    if source.get('require_matching_ui_language'):
+                        assert row['native_ui_language'] == row['locale'], 'Promotional/native UI languages differ'
                 changed = screen_difference(row, im)
                 assert changed == 0, ('Native screen was repainted', path, changed)
                 for text in row['external_text_bounds']:
@@ -90,7 +92,8 @@ def main():
         en = groups.get((device, 'en')); zh = groups.get((device, 'zh-Hans'))
         if en and zh:
             for a, b in zip(en, zh):
-                assert a['capture_sha256'] == b['capture_sha256']
+                if a.get('native_ui_language', 'zh-Hans') == b.get('native_ui_language', 'zh-Hans'):
+                    assert a['capture_sha256'] == b['capture_sha256']
                 assert a['screen_rect'] == b['screen_rect']
     negative = 'NOT_RUN'
     if args.negative_check:
@@ -124,8 +127,9 @@ def main():
     readme = ('eBOOK bilingual promotional display cards - owner review draft.\n'
               'iphone-medium:1206x2622 RGB/sRGB; ipad-13:2064x2752 when included.\n'
               'Open preview.html after extracting the entire ZIP. No network required.\n'
-              'Each language has6 individual PNGs per device, ordered01-06.\n'
-              'English promotional text shows the actual current Chinese app UI.\n'
+              'Each language has6 individual PNGs per device, ordered01-06.\n' +
+              ('Promotional and actual native UI languages match.\n' if source.get('require_matching_ui_language') else
+               'English promotional text shows the actual current Chinese app UI.\n') +
               'Not uploaded to App Store Connect; pending owner visual approval.\n').encode('utf-8')
     archive = out/'eBOOK-bilingual-store-preview.zip'
     with ZipFile(archive, 'w', ZIP_DEFLATED) as z:

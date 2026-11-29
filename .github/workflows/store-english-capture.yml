@@ -1,0 +1,44 @@
+name: Actual English Release store capture
+on:
+  push:
+    branches: [codex/s02b-suxin-ios-integration]
+    paths: ['.github/workflows/store-english-capture.yml']
+permissions:
+  contents: read
+concurrency:
+  group: ebook-english-store-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  capture:
+    if: github.event.repository.private == false
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: capture-tools
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: Zhangsfish/eBOOK
+          ref: c0c0a3aab58d0e7021b9a97a34c863ca9310ead9
+          path: frozen-reader
+          persist-credentials: false
+      - name: Rebuild real bilingual App and capture actual English UI through Files
+        run: |
+          python3 capture-tools/marketing/store-english-20261129/scripts/capture_english.py \
+            --reader "$GITHUB_WORKSPACE/frozen-reader" \
+            --reader-sha c0c0a3aab58d0e7021b9a97a34c863ca9310ead9 \
+            --output "$GITHUB_WORKSPACE/english-showcase"
+      - name: Publish selected original-English PNGs and safe provenance only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ebook-english-native-${{ github.sha }}
+          path: |
+            english-showcase/iphone16pro/*.png
+            english-showcase/iphone16pro/CAPTURES.json
+            english-showcase/PROVENANCE.json
+            english-showcase/FAILURE.json
+          if-no-files-found: error
+          retention-days: 7
