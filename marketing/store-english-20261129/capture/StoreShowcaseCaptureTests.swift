@@ -30,6 +30,35 @@ final class StoreShowcaseCaptureTests: XCTestCase {
         ready(app.buttons["reader.settings"])
     }
 
+    private func selectionState(_ step: String, app: XCUIApplication, file: XCUIElement,
+                                cell: XCUIElement, open: XCUIElement, book: XCUIElement,
+                                cellTapped: Bool, filenameTapped: Bool, openTapped: Bool,
+                                outcomeObserved: Bool) {
+        // Only authored step names and booleans enter the public failure summary.
+        // Never print labels, original text, file paths, IDs or an accessibility tree.
+        let foreground = app.state == .runningForeground
+        var values: [String: Any] = ["step": step, "app_foreground": foreground,
+            "cell_tapped": cellTapped, "filename_tapped": filenameTapped,
+            "open_tapped": openTapped, "known_outcome_observed": outcomeObserved]
+        if foreground {
+            values["file_label_exists"] = file.exists
+            values["file_cell_exists"] = cell.exists
+            values["file_cell_hittable"] = cell.exists && cell.isHittable
+            values["open_exists"] = open.exists
+            values["open_hittable"] = open.exists && open.isHittable
+            values["book_exists"] = book.exists
+            values["picker_file_view_exists"] = app.collectionViews["File View"].exists
+            values["alert_exists"] = app.alerts.firstMatch.exists
+            let importing = app.buttons["library.import"].firstMatch
+            values["library_import_hittable"] = importing.exists && importing.isHittable
+            values["importing_label_exists"] = app.staticTexts["Importing…"].exists
+        }
+        if let data = try? JSONSerialization.data(withJSONObject: values, options: [.sortedKeys]),
+           let summary = String(data: data, encoding: .utf8) {
+            print("ENGLISH_CAPTURE_STATE " + summary)
+        }
+    }
+
     private func chooseFile(_ filename: String, title: String, app: XCUIApplication) {
         let importButton = app.buttons["library.import"].firstMatch
         ready(importButton, 30); importButton.tap()
@@ -82,10 +111,45 @@ final class StoreShowcaseCaptureTests: XCTestCase {
         scene("files-original-book")
         ready(file, 20, context: "files-original-book"); XCTAssertTrue(file.isEnabled)
         let fileCell = app.collectionViews["File View"].cells.containing(.staticText, identifier: file.label).firstMatch
-        if fileCell.exists { ready(fileCell); fileCell.tap() } else { file.tap() }
         let open = app.buttons.matching(NSPredicate(format: "label == '打开' OR label == 'Open'")).firstMatch
-        if open.waitForExistence(timeout: 2), open.isHittable { open.tap() }
-        ready(app.buttons["library.book.\(title)"], 40)
+        let book = app.buttons["library.book.\(title)"]
+        selectionState("before-file-activation", app: app, file: file, cell: fileCell,
+                       open: open, book: book, cellTapped: false, filenameTapped: false,
+                       openTapped: false, outcomeObserved: false)
+        var cellTapped = false
+        var filenameTapped = false
+        if fileCell.exists {
+            scene("files-ready-original-cell")
+            ready(fileCell, context: "files-original-cell")
+            scene("files-activate-original-cell")
+            fileCell.tap(); cellTapped = true
+        } else {
+            scene("files-activate-filename")
+            file.tap(); filenameTapped = true
+        }
+        // Wait for an actual observable outcome. The native picker can activate
+        // directly or expose Open asynchronously; a fixed 2-second probe loses
+        // the latter state. No blind second tap or synthetic import is used.
+        scene("files-await-native-outcome")
+        let outcome = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            book.exists || app.alerts.firstMatch.exists || (open.exists && open.isHittable)
+        }, object: app)
+        let observed = XCTWaiter.wait(for: [outcome], timeout: 12) == .completed
+        selectionState("after-file-activation", app: app, file: file, cell: fileCell,
+                       open: open, book: book, cellTapped: cellTapped, filenameTapped: filenameTapped,
+                       openTapped: false, outcomeObserved: observed)
+        var openTapped = false
+        if !book.exists, !app.alerts.firstMatch.exists, open.exists, open.isHittable {
+            scene("files-open-selected-book")
+            open.tap(); openTapped = true
+        }
+        scene("files-await-library-book")
+        let imported = book.waitForExistence(timeout: 40)
+        selectionState("after-import-wait", app: app, file: file, cell: fileCell,
+                       open: open, book: book, cellTapped: cellTapped, filenameTapped: filenameTapped,
+                       openTapped: openTapped, outcomeObserved: observed)
+        XCTAssertTrue(imported, "library-import-completion")
+        ready(book, context: "library-import-visible")
     }
 
     func testCaptureSixAuthenticReleaseScenes() {

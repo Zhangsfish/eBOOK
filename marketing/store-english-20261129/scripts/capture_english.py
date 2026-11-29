@@ -49,6 +49,33 @@ def safe_diagnostics(text):
     return records
 
 
+def safe_selection_states(text):
+    """Bounded authored states/booleans; no UI labels, IDs, paths or book text."""
+    allowed_steps = {'before-file-activation', 'after-file-activation', 'after-import-wait'}
+    boolean_keys = {'app_foreground', 'cell_tapped', 'filename_tapped', 'open_tapped',
+                    'known_outcome_observed', 'file_label_exists', 'file_cell_exists',
+                    'file_cell_hittable', 'open_exists', 'open_hittable', 'book_exists',
+                    'picker_file_view_exists', 'alert_exists', 'library_import_hittable',
+                    'importing_label_exists'}
+    records = []
+    for line in text.splitlines():
+        match = re.search(r'ENGLISH_CAPTURE_STATE (\{[^\n]*\})\s*$', line)
+        if not match:
+            continue
+        try:
+            row = json.loads(match[1])
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(row, dict) or row.get('step') not in allowed_steps:
+            continue
+        if set(row)-({'step'} | boolean_keys):
+            continue
+        if any(type(value) is not bool for key, value in row.items() if key != 'step'):
+            continue
+        records.append(row)
+    return records[-6:]
+
+
 def png_size(raw):
     require(raw[:8] == b'\x89PNG\r\n\x1a\n', 'NOT_PNG')
     pos = 8; compressed = b''; size = None; channels = None
@@ -148,6 +175,7 @@ def main():
                         'reader_sha':reader_sha,'configuration':'Release',
                         'bounded_messages':safe_diagnostics(log_path.read_text(errors='replace')),
                         'last_capture_scene':(re.findall(r'ENGLISH_CAPTURE_SCENE ([a-z0-9-]+)',log_path.read_text(errors='replace')) or [None])[-1],
+                        'selection_states':safe_selection_states(log_path.read_text(errors='replace')),
                         'raw_logs_published':False,'ui_trees_published':False}
             (output/'FAILURE.json').write_text(json.dumps(diagnostic,indent=2)+'\n')
             print('SHOWCASE_SAFE_DIAGNOSTIC '+json.dumps(diagnostic),flush=True)
