@@ -30,6 +30,38 @@ final class StoreShowcaseCaptureTests: XCTestCase {
         ready(app.buttons["reader.settings"])
     }
 
+    private func fixtureRole(_ filename: String) -> String {
+        switch filename {
+        case "lighthouse.epub": return "lighthouse"
+        case "slow-train.epub": return "train"
+        case "The Bookshop After Rain.txt": return "bookshop"
+        case "A Sunday by the River.txt": return "river"
+        default: XCTFail("Only the four original fixtures may be captured"); return "unknown"
+        }
+    }
+
+    private func filesMenuDiagnostic(_ phase: String, fixture: String) {
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = "store-files-diagnostic-" + fixture + "-" + phase
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    private func listViewControl(_ app: XCUIApplication) -> (element: XCUIElement, role: String)? {
+        let label = NSPredicate(format: "label == '列表' OR label == 'List'")
+        // Preserve the proven button query first. Native menu roles differ on
+        // iPad; every fallback must have the same exact label and be hittable.
+        let roles: [(String, XCUIElementQuery)] = [("button", app.buttons),
+            ("menu-item", app.menuItems), ("static-text", app.staticTexts),
+            ("other", app.otherElements)]
+        for (role, query) in roles {
+            for element in query.matching(label).allElementsBoundByIndex.prefix(8) {
+                if element.exists && element.isHittable { return (element, role) }
+            }
+        }
+        return nil
+    }
+
     private func selectionState(_ step: String, app: XCUIApplication, file: XCUIElement,
                                 cell: XCUIElement, open: XCUIElement, book: XCUIElement,
                                 cellTapped: Bool, filenameTapped: Bool, openTapped: Bool,
@@ -60,6 +92,8 @@ final class StoreShowcaseCaptureTests: XCTestCase {
     }
 
     private func chooseFile(_ filename: String, title: String, app: XCUIApplication) {
+        let originalFixture = fixtureRole(filename)
+        print("ENGLISH_CAPTURE_FIXTURE " + originalFixture)
         let importButton = app.buttons["library.import"].firstMatch
         ready(importButton, 30); importButton.tap()
         let folderName = "eBOOK Stories"
@@ -103,9 +137,21 @@ final class StoreShowcaseCaptureTests: XCTestCase {
         if #available(iOS 26.0, *) { more = app.buttons["OverflowBarButtonItem"] }
         else { more = app.buttons.matching(NSPredicate(format: "label == '更多' OR label == 'More'")).firstMatch }
         scene("files-view-menu")
+        filesMenuDiagnostic("before", fixture: originalFixture)
         ready(more, context: "files-view-menu"); more.tap()
-        let list = app.buttons.matching(NSPredicate(format: "label == '列表' OR label == 'List'")).firstMatch
-        ready(list, context: "files-required-list-view"); list.tap()
+        scene("files-required-list-view")
+        let listVisible = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            self.listViewControl(app) != nil
+        }, object: app)
+        let listResult = XCTWaiter.wait(for: [listVisible], timeout: 20)
+        // Persist the actual open-menu state before an assertion can stop XCTest.
+        filesMenuDiagnostic("after", fixture: originalFixture)
+        XCTAssertEqual(listResult, .completed, "files-required-list-view")
+        guard let list = listViewControl(app) else {
+            XCTFail("files-required-list-view"); return
+        }
+        print("ENGLISH_CAPTURE_LIST_ROLE " + list.role)
+        ready(list.element, context: "files-required-list-control"); list.element.tap()
         let basename = (filename as NSString).deletingPathExtension
         let file = app.staticTexts.matching(NSPredicate(format: "label == %@ OR label == %@", filename, basename)).firstMatch
         scene("files-original-book")
@@ -128,7 +174,7 @@ final class StoreShowcaseCaptureTests: XCTestCase {
             file.tap(); filenameTapped = true
         }
         // Wait for an actual observable outcome. The native picker can activate
-        // directly or expose Open asynchronously; a fixed 2-second probe loses
+        // directly or expose Open asynchronously; a fixed 2-second probe can miss
         // the latter state. No blind second tap or synthetic import is used.
         scene("files-await-native-outcome")
         let outcome = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in

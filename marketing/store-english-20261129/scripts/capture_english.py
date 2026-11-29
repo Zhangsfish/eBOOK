@@ -19,6 +19,8 @@ NAMES = ['01-bookshelf', '02-quiet-reading', '03-suxin-rate', '04-current-chapte
          '05-reading-settings', '06-shelf-modes', '07-speech-panel']
 DEVICES = [('iphone16pro', 'iPhone 16 Pro', (1206, 2622)),
            ('ipad13m4', 'iPad Pro 13-inch (M4)', (2064, 2752))]
+DIAGNOSTIC_FIXTURES = ('lighthouse', 'train', 'bookshop', 'river')
+DIAGNOSTIC_PREFIX = 'store-files-diagnostic-'
 
 
 def require(ok, reason):
@@ -76,6 +78,16 @@ def safe_selection_states(text):
     return records[-6:]
 
 
+def last_original_fixture(text):
+    roles = re.findall(r'ENGLISH_CAPTURE_FIXTURE ([a-z]+)\s*$', text, re.M)
+    return next((role for role in reversed(roles) if role in DIAGNOSTIC_FIXTURES), None)
+
+
+def safe_list_roles(text):
+    roles = re.findall(r'ENGLISH_CAPTURE_LIST_ROLE ([a-z-]+)\s*$', text, re.M)
+    return list(dict.fromkeys(role for role in roles if role in {'button', 'menu-item', 'static-text', 'other'}))
+
+
 def png_size(raw):
     require(raw[:8] == b'\x89PNG\r\n\x1a\n', 'NOT_PNG')
     pos = 8; compressed = b''; size = None; channels = None
@@ -95,6 +107,49 @@ def png_size(raw):
     decoded=zlib.decompress(compressed)
     require(len(decoded) == size[1]*(1+size[0]*channels), 'PNG_DECODE_SIZE')
     return size
+
+
+def export_menu_diagnostics(attachments, output, dimensions, fixture):
+    """Export only the selected original fixture's actual before/after screenshots."""
+    require(fixture in DIAGNOSTIC_FIXTURES, 'DIAGNOSTIC_FIXTURE_UNKNOWN')
+    attachments = Path(attachments).resolve(); output = Path(output)
+    phases = ('before', 'after')
+    found = {(role, phase): [] for role in DIAGNOSTIC_FIXTURES for phase in phases}
+    def walk(node):
+        if isinstance(node, list):
+            for value in node: walk(value)
+        elif isinstance(node, dict):
+            label = node.get('suggestedHumanReadableName', node.get('name', ''))
+            if isinstance(label, str) and label.startswith(DIAGNOSTIC_PREFIX):
+                matches = [(role, phase) for role, phase in found
+                           if re.fullmatch(re.escape(DIAGNOSTIC_PREFIX+role+'-'+phase)+r'(?:[_. -].*)?', label)]
+                require(len(matches) == 1, 'UNEXPECTED_DIAGNOSTIC_NAME')
+                filename = node.get('exportedFileName', node.get('fileName', node.get('filename')))
+                require(isinstance(filename, str) and not Path(filename).is_absolute()
+                        and '..' not in Path(filename).parts, 'DIAGNOSTIC_PATH_INVALID')
+                source = attachments/filename
+                require(not source.is_symlink(), 'DIAGNOSTIC_PATH_INVALID')
+                path = source.resolve()
+                require(path.is_relative_to(attachments) and path.is_file(), 'DIAGNOSTIC_PATH_INVALID')
+                found[matches[0]].append(path)
+            for value in node.values(): walk(value)
+    walk(json.loads((attachments/'manifest.json').read_text()))
+    require(all(len(paths) <= 1 for paths in found.values()), 'DUPLICATE_DIAGNOSTIC_SCREENSHOT')
+    require(all(len(found[(fixture, phase)]) == 1 for phase in phases), 'MISSING_DIAGNOSTIC_PAIR')
+    selected = [(phase, found[(fixture, phase)][0]) for phase in phases]
+    for _, source in selected:
+        require(png_size(source.read_bytes()) == dimensions, 'DIAGNOSTIC_DIMENSIONS_MISMATCH')
+    output.mkdir(parents=True, exist_ok=True)
+    require(all(not (output/('diagnostic-files-menu-'+phase+'.png')).exists() for phase in phases),
+            'DIAGNOSTIC_OUTPUT_ALREADY_EXISTS')
+    records = []
+    for phase, source in selected:
+        target = output/('diagnostic-files-menu-'+phase+'.png')
+        shutil.copyfile(source, target)
+        records.append({'file': target.name, 'attachment': DIAGNOSTIC_PREFIX+fixture+'-'+phase,
+                        'purpose': 'DIAGNOSTIC_ONLY_NOT_A_SUCCESSFUL_CORE_CAPTURE',
+                        'pixels': list(dimensions), 'bytes': target.stat().st_size, 'sha256': sha(target)})
+    return records
 
 
 def export_named(attachments, output, dimensions):
@@ -170,17 +225,43 @@ def main():
                 print('SHOWCASE_STAGE_RETRY '+stage+' attempt='+str(attempt+2),flush=True)
         if not passed:
             output.mkdir(parents=True,exist_ok=True)
+            log_text = log_path.read_text(errors='replace')
             diagnostic={'status':'FAIL','stage':stage,'timeout':timed_out,
                         'exit_code':None if timed_out else result.returncode,
                         'reader_sha':reader_sha,'configuration':'Release',
-                        'bounded_messages':safe_diagnostics(log_path.read_text(errors='replace')),
-                        'last_capture_scene':(re.findall(r'ENGLISH_CAPTURE_SCENE ([a-z0-9-]+)',log_path.read_text(errors='replace')) or [None])[-1],
-                        'selection_states':safe_selection_states(log_path.read_text(errors='replace')),
+                        'bounded_messages':safe_diagnostics(log_text),
+                        'last_capture_scene':(re.findall(r'ENGLISH_CAPTURE_SCENE ([a-z0-9-]+)',log_text) or [None])[-1],
+                        'last_original_fixture':last_original_fixture(log_text),
+                        'native_files_list_roles_observed':safe_list_roles(log_text),
+                        'selection_states':safe_selection_states(log_text),
                         'raw_logs_published':False,'ui_trees_published':False}
             (output/'FAILURE.json').write_text(json.dumps(diagnostic,indent=2)+'\n')
             print('SHOWCASE_SAFE_DIAGNOSTIC '+json.dumps(diagnostic),flush=True)
             raise RuntimeError('STAGE_FAILED_'+stage)
         print('SHOWCASE_STAGE_PASS '+stage,flush=True)
+    def preserve_failed_menu_diagnostics(key, xcresult, dimensions):
+        # Preserve the original failure. Export attachments privately, then copy
+        # only two fixed-name original-fixture PNGs into the artifact whitelist.
+        failure_path = output/'FAILURE.json'
+        failure = json.loads(failure_path.read_text())
+        status = {'status': 'NOT_AVAILABLE', 'screenshots': [], 'successful_core_capture': False}
+        try:
+            require(xcresult.is_dir(), 'FAILED_XCRESULT_MISSING')
+            attachments = private/(key+'-failed-menu-attachments')
+            with (private/(key+'-failed-menu-export.log')).open('w') as log:
+                exported = subprocess.run(['xcrun','xcresulttool','export','attachments',
+                    '--path',str(xcresult),'--output-path',str(attachments)],
+                    cwd=reader,env=env,stdout=log,stderr=subprocess.STDOUT,timeout=180)
+            require(exported.returncode == 0, 'FAILED_DIAGNOSTIC_ATTACHMENT_EXPORT')
+            status['screenshots'] = export_menu_diagnostics(attachments, output/key,
+                dimensions, failure.get('last_original_fixture'))
+            status['status'] = 'EXPORTED_ACTUAL_MENU_DIAGNOSTICS_ONLY'
+        except Exception as error:
+            code = str(error)
+            status['error'] = code if re.fullmatch('[A-Z0-9_]+', code) else 'DIAGNOSTIC_EXPORT_UNAVAILABLE'
+        failure['diagnostic_capture'] = status
+        failure_path.write_text(json.dumps(failure,indent=2)+'\n')
+        print('SHOWCASE_MENU_DIAGNOSTICS '+json.dumps(status),flush=True)
     require(get(['git','rev-parse','HEAD'])==reader_sha,'FROZEN_READER_SHA_MISMATCH')
     require(not get(['git','status','--porcelain']),'FROZEN_READER_NOT_CLEAN')
     original=source_map(reader)
@@ -255,8 +336,12 @@ def main():
                 if fixture.suffix in {'.epub','.txt'}: shutil.copyfile(fixture,external/fixture.name)
             execute(['xcrun','simctl','launch',device,'com.apple.DocumentsApp'],key+'-files-refresh',60)
             xcresult=private/(key+'.xcresult')
-            execute(common+['-only-testing:EBookUITests/StoreShowcaseCaptureTests/testCaptureSixAuthenticReleaseScenes',
-                            '-resultBundlePath',str(xcresult),'test-without-building'],key+'-release-uitest',1200)
+            try:
+                execute(common+['-only-testing:EBookUITests/StoreShowcaseCaptureTests/testCaptureSixAuthenticReleaseScenes',
+                                '-resultBundlePath',str(xcresult),'test-without-building'],key+'-release-uitest',1200)
+            except RuntimeError:
+                preserve_failed_menu_diagnostics(key, xcresult, pixels)
+                raise
             summary=json.loads(get(['xcrun','xcresulttool','get','test-results','summary','--path',str(xcresult),'--format','json']))
             require(summary.get('totalTestCount')==1 and summary.get('passedTests')==1
                     and summary.get('failedTests')==0 and summary.get('skippedTests')==0,'TEST_COUNT_OR_RESULT_MISMATCH')
@@ -268,6 +353,7 @@ def main():
                     'capture_is_unsigned_simulator_rebuild':True,
                     'shipping_sources_git_tree':source_tree,'shipping_sources_unchanged':True,
                     'tool_sha':tool_sha,'runtime_version':runtime['version'],'sdk':sdk,'xcode':xcode,
+                    'native_files_list_roles_observed':safe_list_roles((private/(key+'-release-uitest.log')).read_text(errors='replace')),
                     'test_count':1,'passed':1,'failed':0,'skipped':0,'screenshots':records,
                     'testability_enabled':True,'debug_compilation_conditions':[],
                     'fixture_import':'User interface of the actual system Files picker from observed external LocalStorage',
