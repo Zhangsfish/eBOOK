@@ -1,0 +1,15 @@
+{
+  "checked_on": "2026-11-29",
+  "method": "Anonymous HTTPS via existing Python 3.11 standard library; no account cookies",
+  "pages": [
+    {"url": "https://zhangsfish.github.io/eBOOK/app/privacy.html", "http_status": 200, "bytes": 3200, "sha256": "390e2e335cb04632913bd6f639fde78a82eaca4ebd6c708fc0b7f69dc7fcb427", "english_section": true, "inaccurate_cache_management_instruction": true},
+    {"url": "https://zhangsfish.github.io/eBOOK/app/support.html", "http_status": 200, "bytes": 2816, "sha256": "c97ae00aa6089ca763e346595e5b343b0e69307ac64b0f584cab70be5a3ab2ab", "english_section": true},
+    {"url": "https://zhangsfish.github.io/eBOOK/app/open-source.html", "http_status": 200, "bytes": 2693, "sha256": "d94efaeac607d827b70e372e9ce449d70cbf28c318233e982c1182eab8633707", "english_section": false}
+  ],
+  "apple_required_reason_documentation": {
+    "url": "https://developer.apple.com/tutorials/data/documentation/bundleresources/app-privacy-configuration/nsprivacyaccessedapitypes/nsprivacyaccessedapitype.json",
+    "actual_fields_observed": ["systemUptime", "NSPrivacyAccessedAPICategorySystemBootTime", "35F9.1"],
+    "paraphrased_reason": "Measure elapsed time between events within the app or enable timers",
+    "implementation_change_this_turn": false
+  }
+}

@@ -1,5 +1,21 @@
 # Project Status
 
+## Current release — withdrawn for readiness audit (2026-11-29)
+
+- **WITHDRAWN / AUDIT_COMPLETE / REMEDIATION_PENDING / NOT_RESUBMITTED / NOT_LIVE**.
+  Owner explicitly requested withdrawal before checking both prior release handoffs.
+  Actual1.0(52.1) submission now **已移除**; App navigation **DeveloperRejected**.
+  This is owner withdrawal, not Apple review rejection. [Audit and roles](reports/RELEASE/2026-11-29/RELEASE_READINESS_AUDIT.md) · [Actual sanitized readback](reports/RELEASE/2026-11-29/asc-readback.json).
+- Current settings read back: USA only/USD0/MANUAL; age4+, SharedLocationNo and
+  DatingNo; publishedNoData label and both locale privacy URLs. China AIGC/security
+  still缺少信息. Current notes/attachment remain old52.1 and original samples ZIP;
+  no demo video. China/US coordinated launch remains a target, not achieved.
+- Confirmed App SystemBootTime/35F9.1 manifest omission and inaccurate cache-management
+  policy statement need repair. New English signed candidate, SDK privacy audit,
+  English iPad and exact-build phone/demo evidence remain open. No code changes,
+  CI, signature/upload, resubmission or release in this audit. Future release skill
+  is deferred until actual public release and region verification.
+
 ## Owner English app follow-up —2026-11-29
 
 - READY_FOR_AUDIT / UNSIGNED_BUILD_VERIFIED / NOT_UPLOADED: [task](tasks/OWNER_ENGLISH_LOCALIZATION.md), existing PR12/branch.
@@ -8,13 +24,14 @@
   iOS18.5/26.5 each21PASS/0FAIL/0SKIP, unsigned arm64/4 localized tables PASS;
   actual English Release capture1/1/7PNGs PASS. [Delivery](reports/S02B/english-localization/DELIVERY.md).
   English store art now uses real English UI; Chinese art hashes preserved.
-  Existing52.1 review is untouched; no signed upload, withdrawal, merge or release.
+  That implementation step left52.1 untouched; the later withdrawal is above.
+  No English signed upload, merge or release.
 
-## Current first release — App Review submitted, China pending (2026-11-28)
+## Historical first release — submitted2026-11-28, withdrawn2026-11-29
 
-- **SUBMITTED / WAITING_FOR_REVIEW / CHINA_PENDING / NOT_LIVE**. [Task](tasks/APP_STORE_FIRST_RELEASE.md), [actual record](reports/RELEASE/2026-11-28/RELEASE_STATUS.md). Owner requests review first while China paperwork proceeds. No App/model changes or merge.
+- **Historical SUBMITTED / WAITING_FOR_REVIEW / CHINA_PENDING / NOT_LIVE**. [Task](tasks/APP_STORE_FIRST_RELEASE.md), [actual record](reports/RELEASE/2026-11-28/RELEASE_STATUS.md). Later owner-authorized withdrawal is now current above. No App/model changes or merge.
 - Actual Apple receipt and submission details verify **1.0(52.1), Waiting for Review**, submitted2026-11-28 23:48 Asia/Shanghai,1 item. Exact compiled source59e68cf42d7e0b42eb637e59cc6049281c24577d; existing public signed/upload evidence preserved.
-- To enter review, China was temporarily excluded and USA retained. **MANUAL release** remains. Target final regions remainChina+US; no public release or China eligibility claimed. Do not withdraw, duplicate-upload or click release while awaiting review/compliance readiness.
+- To enter review, China was temporarily excluded and USA retained. **MANUAL release** remains. Target final regions remainChina+US; no public release or China eligibility claimed. The old no-withdraw instruction was superseded only for the explicitNov29 withdrawal; no duplicate upload or release.
 - Earlier China-selected Add for Review attempt was blocked by security proof/report andAIGC declaration/filing; removing China cleared validation and actual Submit for Review completed. No false declarations or invented numbers. Per-App Apple support case remains submitted/reply pending.
 - Both phone/tablet original screenshots, Chinese/English metadata/privacy URLs, review contacts/original samples are saved; age4+ without runtime age mechanism. Suxin MIT weight/inference permission and accessible notices/source links preserved. Focused18.5/26.5/iPad each2/2 and strict6+2 archive evidence retained; no new full-suite/physical test claim.
 

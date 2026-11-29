@@ -13,18 +13,20 @@ Candidate **1.0(53.1)** at App sourcec0c0a3a passed21/21 focused tests on each o
 iOS18.5/26.5, unsigned arm64 Release archives and compiled bilingual resources.
 Seven actual English Release captures now drive the English six-card store preview.
 This candidate is **READY_FOR_AUDIT**, unsigned and not uploaded; it has not replaced
-the submitted52.1 build. [Delivery and exact evidence](reports/S02B/english-localization/DELIVERY.md).
+the old52.1 build. [Delivery and exact evidence](reports/S02B/english-localization/DELIVERY.md).
 
-## First App Store release — waiting for review
+## First App Store release — withdrawn for readiness audit
 
-**1.0(52.1) was actually submitted to App Review at2026-11-28 23:48 Beijing**;
-Apple shows **Waiting for Review**. Exact reader source
-`59e68cf42d7e0b42eb637e59cc6049281c24577d`. The app is not approved or public.
-Current review territory is USA; China is temporarily excluded while its app-specific
-AIGC/security/ICP applicability request is pending. **MANUAL release** is retained
-for the intended China+US coordinated launch. No model/name change or false filing.
-[Release status](reports/RELEASE/2026-11-28/RELEASE_STATUS.md) ·
-[Actual ASC record](reports/RELEASE/2026-11-28/asc-state.json) ·
+**The owner-requested withdrawal of1.0(52.1) completed on2026-11-29**;
+Apple shows **Removed / DeveloperRejected**. The previousNov28 submission remains
+historical evidence. No new submission or public release has occurred.
+Current availability selection is USA only, free, with **MANUAL release** retained
+for the intended China+US launch. China compliance remains unresolved.
+The readiness audit found a required-reason API manifest omission and inaccurate
+cache-management policy text; final English signing, SDK privacy materials,
+iPad English and exact-build phone/demo evidence still need completion.
+[Current audit and roles](reports/RELEASE/2026-11-29/RELEASE_READINESS_AUDIT.md) ·
+[Actual withdrawal/settings](reports/RELEASE/2026-11-29/asc-readback.json) ·
 [Support/privacy](https://zhangsfish.github.io/eBOOK/app/support.html).
 
 ## Retained delivery: EPUB compatibility repair
