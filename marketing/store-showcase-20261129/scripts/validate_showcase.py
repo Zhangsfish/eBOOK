@@ -75,7 +75,10 @@ def main():
                             'native_screen_changed_pixels': changed})
             groups[(row['device'], row['locale'])].append(row)
     if not args.allow_draft:
-        assert set(groups) == {(device, locale) for device in expected_sizes for locale in ['en', 'zh-Hans']}
+        selected = set(source.get('requested_devices', ['iphone', 'ipad']))
+        assert selected and selected <= {'iphone', 'ipad'}
+        required = selected | ({'iphone-medium'} if 'iphone' in selected else set())
+        assert set(groups) == {(device, locale) for device in required for locale in ['en', 'zh-Hans']}
     for key, rows in groups.items():
         assert sorted(row['index'] for row in rows) == [1, 2, 3, 4, 5, 6], key
         if key[0] != 'iphone-medium':
@@ -99,6 +102,9 @@ def main():
         negative = 'PASS_REJECTS_ONE_CHANGED_NATIVE_PIXEL_EVEN_WITH_NEW_FILE_HASH'
     report = {'status': 'PASS_FORMAT_LAYOUT_PIXEL_CHECKS', 'owner_visual_approval': 'PENDING',
               'app_store_upload': 'NOT_RUN', 'capture_configuration': configuration,
+              'device_scope': source.get('requested_devices', ['iphone', 'ipad']),
+              'capture_workflow_conclusion': source.get('workflow_conclusion', 'UNKNOWN'),
+              'capture_evidence_scope': source.get('evidence_scope', 'UNKNOWN'),
               'native_ui_language': manifest['native_ui_language'], 'image_count': len(details),
               'negative_check': negative, 'groups': {f'{a}/{b}': len(v) for (a,b),v in groups.items()},
               'files': details}

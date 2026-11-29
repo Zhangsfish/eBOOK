@@ -33,8 +33,11 @@ controls, pasted fake text over a real UI, unavailable feature or already-live c
 Keep raw/private CI indexes and any simulator IDs out of public assets/reports.
 
 ## Status
-IN_PROGRESS: inspect authentic source options, derive layout/copy, render bilingual
-sets and visually inspect before delivering. Existing local images never overwritten.
+OWNER_REVIEW_PENDING: Chinese/English iPhone six-card sets completed from actual
+Release captures.24 PNGs plus2 contact sheets repeat-render identically; format,
+native pixels, ZIP and both real Chrome preview flows pass. No store upload.
+Extra iPad capture failed; it is excluded explicitly, never treated as passed.
+See DELIVERY.md and captures/CAPTURE_PROVENANCE.json for actual CI evidence.
 
 ## User-supplied production references read in full
 
@@ -45,8 +48,9 @@ Selected workflow: six actual core-use scenes, one shared light/paper visual sys
 authentic Release captures from frozen59e reader through real Files import, no
 shipping source changes, separate native UI and external artwork. Native language
 remainsChinese in both promotional-language sets. New original fiction only.
-Master iPhone1320x2868, derived upload1206x2622 with one edge row each side;
-iPad native2064x2752 uses its own full tablet captures/layout. Font glyph bbox
+Master iPhone1320x2868, derived upload1206x2622 with one edge row each side.
+Optional iPad2064x2752 profile exists but no completed tablet export is delivered.
+Font glyph bbox
 centering, sRGB/RGB checks, zero opaque-native-screen pixel changes, freezes,
 deterministic repeat render and ZIP CRC are technical acceptance. Owner visual
 approval and ASC upload remain pending and are separate.

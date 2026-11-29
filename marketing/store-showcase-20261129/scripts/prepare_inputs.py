@@ -24,12 +24,29 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('artifact', type=Path)
     parser.add_argument('--output', type=Path, default=ROOT/'captures')
+    parser.add_argument('--devices', nargs='+', choices=['iphone', 'ipad'], default=['iphone', 'ipad'])
+    parser.add_argument('--run-metadata', type=Path,
+                        help='Actual gh run JSON needed for a completed device in a later-failed workflow')
     args = parser.parse_args(); artifact = args.artifact.resolve(); out = args.output.resolve()
     manifests = list(artifact.rglob('CAPTURES.json'))
-    assert len(manifests) == 2, 'Need exactly two actual device capture manifests'
+    selected = set(args.devices)
+    manifests = [p for p in manifests if EXPECTED[json.loads(p.read_text(encoding='utf-8'))['device']][0] in selected]
+    assert len(manifests) == len(selected), 'Need one actual successful capture manifest per selected device'
     provenance_files = list(artifact.rglob('PROVENANCE.json'))
-    assert len(provenance_files) == 1
-    provenance = json.loads(provenance_files[0].read_text(encoding='utf-8'))
+    if len(provenance_files) == 1:
+        provenance = json.loads(provenance_files[0].read_text(encoding='utf-8'))
+    else:
+        assert not provenance_files and args.run_metadata
+        run = json.loads(args.run_metadata.read_text(encoding='utf-8'))
+        assert run['status'] == 'completed' and run['conclusion'] == 'failure'
+        failures = list(artifact.rglob('FAILURE.json')); assert len(failures) == 1
+        failure = json.loads(failures[0].read_text(encoding='utf-8'))
+        assert selected == {'iphone'} and failure['stage'] == 'ipad13m4-release-uitest'
+        assert failure['reader_sha'] == READER and failure['configuration'] == 'Release'
+        provenance = {'reader_sha': READER, 'configuration': 'Release', 'run_id': run['databaseId'],
+                      'tool_sha': run['headSha'], 'workflow_conclusion': 'failure',
+                      'evidence_scope': 'Completed iPhone capture method only; later iPad method failed',
+                      'later_device_failure': failure}
     assert provenance['reader_sha'] == READER and provenance['configuration'] == 'Release'
     run_id = str(provenance['run_id']); assert run_id.isdigit()
     out.mkdir(parents=True, exist_ok=True)
@@ -37,6 +54,9 @@ def main():
         'sources_git_tree': SOURCES_TREE, 'native_ui_language': 'zh-Hans',
         'run_url': 'https://github.com/Zhangsfish/eBOOK/actions/runs/'+run_id,
         'capture_tool_sha': provenance['tool_sha'], 'testability_enabled_for_capture_test': True,
+        'requested_devices': sorted(selected),
+        'workflow_conclusion': provenance.get('workflow_conclusion', 'success'),
+        'evidence_scope': provenance.get('evidence_scope', 'Both actual device methods passed'),
         'signed_binary_byte_equivalence': 'NOT_CLAIMED', 'app_store_upload': 'NOT_RUN'}, 'devices': {}}
     details = []
     for manifest_path in manifests:
@@ -69,10 +89,10 @@ def main():
             'screens': {k: images[v] for k, v in MAPPING.items()},
             'verified_screens': {k: verified[v] for k, v in MAPPING.items()}}
         details.append(data)
-    assert set(input_manifest['devices']) == {'iphone', 'ipad'}
+    assert set(input_manifest['devices']) == selected
     (out/'INPUTS.json').write_text(json.dumps(input_manifest, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
     (out/'CAPTURE_PROVENANCE.json').write_text(json.dumps({'source': provenance, 'devices': details}, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
-    print('Verified2 actual Release device methods/14 original PNGs; six core scenes per device mapped without re-encoding.')
+    print(f'Verified{len(selected)} successful Release device method(s); six core scenes each mapped without re-encoding.')
 
 
 if __name__ == '__main__':
