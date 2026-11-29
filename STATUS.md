@@ -2,6 +2,10 @@
 
 ## Expanded imports branch
 
+- **TESTFLIGHT_AVAILABLE / WAITING_OWNER_FEEDBACK**. eBOOK **1.0 (54.1)** is
+  available in the existing Owner iPhone internal group and displays
+  “正在测试”. Physical iPhone testing is pending.
+  [Phone delivery](reports/S02B/expanded-formats/PHONE_DELIVERY.md).
 - **READY_FOR_AUDIT**. MOBI/AZW/AZW3 tested at
   `f13754ce4cf2703f141851ef7566354a3b94fc17`. iOS 18.5 and 26.5 each passed
   56/56, including actual AZW3 and PDF selection in Files and unsigned Release
@@ -9,7 +13,7 @@
 - [Owner task](tasks/OWNER_EXPANDED_FORMATS.md) on
   `codex/expanded-book-formats` and [draft PR14](https://github.com/Zhangsfish/eBOOK/pull/14).
   Adds local ebook/document imports from the 53.1 reader source line. The
-  TestFlight and App Store status below still describes the 53.1 delivery.
+  App Store draft described below remains on 53.1.
   The pre-Kindle 49/49 proof remains in
   [initial format delivery](reports/S02B/expanded-formats/DELIVERY.md).
 

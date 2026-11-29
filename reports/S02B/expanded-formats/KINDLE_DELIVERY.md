@@ -58,6 +58,6 @@ Release archive.
 - Both jobs passed the existing PDF Files method and TXT/EPUB regressions.
   [Actual native evidence](KINDLE_NATIVE_EVIDENCE.json) contains safe summaries
   from both artifacts and their verified digests.
-- The new code was verified on simulators and in unsigned archives. The
-  phone package remains the earlier TestFlight 1.0 (53.1). Physical iPhone
-  Kindle testing and signing the new build are still pending.
+- A separate signing run delivered this source to the owner as TestFlight
+  **1.0 (54.1)**. Physical iPhone testing is pending.
+  [Phone delivery and signing evidence](PHONE_DELIVERY.md).

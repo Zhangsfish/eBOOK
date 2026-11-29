@@ -21,3 +21,11 @@ same format branch and PR #14. Support unprotected reflowable MOBI6/7 and KF8,
 including dual-format files. Restore readable text, chapter navigation and local
 speech. Preserve all previously added formats. Validate only original Kindle
 fixtures and keep the existing phone build and release process separate.
+
+## Owner phone trial
+
+The owner requested a TestFlight update for the expanded formats. Sign the
+tested source `f13754ce4cf2703f141851ef7566354a3b94fc17` using the existing bridge
+and make it available to the existing internal phone group. Keep the App Store
+draft on 53.1 and leave PR #14 open. Record the actual build and group status in
+`reports/S02B/expanded-formats/PHONE_DELIVERY.md`, then wait for phone feedback.

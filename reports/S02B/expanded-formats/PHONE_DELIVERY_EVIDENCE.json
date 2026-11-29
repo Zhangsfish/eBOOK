@@ -1,0 +1,44 @@
+{
+  "App": "eBOOK Reader Lab",
+  "signed_contract": {
+    "appReview": "NOT_SUBMITTED_BY_THIS_WORKFLOW",
+    "app_store_profile": true,
+    "build": "54.1",
+    "compiled_age_runtime_absent": true,
+    "ipa_bytes": 69234500,
+    "ipa_sha256": "579561391dcf92c5ce8bbfdc8d38501deb7347039ebd6eec6feff4ef3b3d57af",
+    "metadata_verified": true,
+    "profile_not_expired": true,
+    "signed_age_key_absent": true,
+    "signed_distribution_verified": true,
+    "source_sha": "f13754ce4cf2703f141851ef7566354a3b94fc17",
+    "version": "1.0"
+  },
+  "bridge_sha": "34a57fdf9a3e2a1234ae6f37a334e3168c4db0f6",
+  "run_url": "https://github.com/Zhangsfish/lecture-asset/actions/runs/46277970711",
+  "job_id": 141393447469,
+  "job_conclusion": "success",
+  "stage_checks": [
+    "archive-NO",
+    "archive-YES",
+    "packaging",
+    "export",
+    "signed-audit",
+    "validate",
+    "upload"
+  ],
+  "same_ipa_digest_checks": 3,
+  "apple_processing_state": "VALID",
+  "apple_build_audience": "APP_STORE_ELIGIBLE",
+  "apple_state_observed_at_utc": "2026-11-29T15:39:56Z",
+  "existing_internal_group": {
+    "name": "Owner iPhone",
+    "tester_count": 1,
+    "build_row": "1.0 (54.1)",
+    "status": "正在测试",
+    "expiry_days_displayed": 90,
+    "observed_local_date": "2026-11-29"
+  },
+  "physical_iPhone_test": "NOT_RUN",
+  "new_app_review_submission": "NOT_RUN"
+}
