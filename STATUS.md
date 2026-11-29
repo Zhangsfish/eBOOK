@@ -2,9 +2,12 @@
 
 ## Expanded imports branch
 
-- [Owner task](tasks/OWNER_EXPANDED_FORMATS.md) on `codex/expanded-book-formats`.
+- **READY_FOR_AUDIT**. [Owner task](tasks/OWNER_EXPANDED_FORMATS.md) on
+  `codex/expanded-book-formats` and [draft PR14](https://github.com/Zhangsfish/eBOOK/pull/14).
   Adds local ebook/document imports from the 53.1 reader source line. The
   TestFlight and App Store status below still describes the 53.1 delivery.
+  Tested `e4610b7981a1de1d85bb327a9ffb9f6d4d986ddd` on iOS 18.5 and 26.5.
+  Each passed 49/49, including Files PDF selection, and unsigned Release archive.
   See [format scope and verification](reports/S02B/expanded-formats/DELIVERY.md).
 
 ## Current owner task — phone candidate available (2026-11-29)

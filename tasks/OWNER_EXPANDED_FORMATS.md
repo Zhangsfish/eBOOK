@@ -1,6 +1,6 @@
 # Owner format expansion
 
-READY. Support direct local imports where the existing reader and bounded
+READY_FOR_AUDIT. Support direct local imports where the existing reader and bounded
 platform APIs can handle the files. Preserve 53.1 in the release branch and
 work in `codex/expanded-book-formats` from the existing reader candidate.
 

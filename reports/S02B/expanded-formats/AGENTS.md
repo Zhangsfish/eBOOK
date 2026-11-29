@@ -7,5 +7,8 @@ records are outside this task. `tasks/OWNER_EXPANDED_FORMATS.md` defines scope.
 
 - `translations.json` is the bilingual source catalog for new reader messages.
 - `DELIVERY.md` records format boundaries, CI evidence and the next review gate.
+- `NATIVE_EVIDENCE.json` records safe actual CI outputs from both verified job
+  artifacts. The tested App source is `e4610b7981a1de1d85bb327a9ffb9f6d4d986ddd`.
+  The draft PR is #14. Phone and release states remain in the previous worktree.
 - Test inputs are original in-memory documents or `Tests/Fixtures/format_text_layer.pdf`.
   The owner's PDF is for local verification only and never enters the repo or CI.
