@@ -2,6 +2,19 @@
 
 A focused iOS ebook reader for user-imported EPUB/TXT books, with a calm, high-quality Mandarin text-to-speech experience.
 
+## English interface candidate — built, not uploaded
+
+The native interface now supports English and Simplified Chinese, including
+settings, chapters, tutorial, feedback, errors and accessibility labels. Existing
+book contents and saved positions retain their original language and identity.
+English TXT Chapter headings are supported; Suxin remains a Chinese voice.
+
+Candidate **1.0(53.1)** at App sourcec0c0a3a passed21/21 focused tests on each of
+iOS18.5/26.5, unsigned arm64 Release archives and compiled bilingual resources.
+Seven actual English Release captures now drive the English six-card store preview.
+This candidate is **READY_FOR_AUDIT**, unsigned and not uploaded; it has not replaced
+the submitted52.1 build. [Delivery and exact evidence](reports/S02B/english-localization/DELIVERY.md).
+
 ## First App Store release — waiting for review
 
 **1.0(52.1) was actually submitted to App Review at2026-11-28 23:48 Beijing**;

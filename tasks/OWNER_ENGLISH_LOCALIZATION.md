@@ -1,6 +1,8 @@
 # Owner-requested English app and store preview
 
-READY — explicit owner request2026-11-29 after the bilingual poster preview.
+READY_FOR_AUDIT — owner request2026-11-29 completed; actual evidence and remaining
+unsigned/physical limits in reports/S02B/english-localization/DELIVERY.md.
+Original scope follows.
 The English poster currently shows Chinese native UI. Complete real English app
 localization, rebuild it, and replace the English poster's native captures with
 actual English UI. Preserve Simplified Chinese, imported book content, identifiers,

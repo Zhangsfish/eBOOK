@@ -11,19 +11,19 @@
       "sha256": "bf4473d4941cbe83c0b6d138ae8a9072b3c51f81e84b9863188e386174c2b2a7"
     },
     {
+      "file": "The Bookshop After Rain.txt",
+      "bytes": 985,
+      "sha256": "a8692a91480e3a9068cc52667ce391a38f0d3ef8208611d3b81737c75e00ca29"
+    },
+    {
       "file": "lighthouse.epub",
       "bytes": 7760,
-      "sha256": "9ccc9c343bf002bdbe920bc19783fba7eb36e280b8f42f47978bcd566daa1328"
+      "sha256": "c9b9019ee9495addac7f95c28f7bbbaaec24994925169e54a241c91a34002f99"
     },
     {
       "file": "slow-train.epub",
       "bytes": 2141,
-      "sha256": "8d7cd56544cdc7bc0a1dd80c624fdb50b1d1e08364284af8d2b9423bbdb08625"
-    },
-    {
-      "file": "The Bookshop After Rain.txt",
-      "bytes": 985,
-      "sha256": "a8692a91480e3a9068cc52667ce391a38f0d3ef8208611d3b81737c75e00ca29"
+      "sha256": "4cdc0733e1c7501f92a426ebfe289fb38ab9cafe423141ae9f1db631efaa8f63"
     }
   ]
 }

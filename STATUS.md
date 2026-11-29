@@ -2,11 +2,13 @@
 
 ## Owner English app follow-up —2026-11-29
 
-- READY/IMPLEMENTING: [task](tasks/OWNER_ENGLISH_LOCALIZATION.md), existing PR12/branch.
+- READY_FOR_AUDIT / UNSIGNED_BUILD_VERIFIED / NOT_UPLOADED: [task](tasks/OWNER_ENGLISH_LOCALIZATION.md), existing PR12/branch.
   Owner requests actual English UI, rebuild and English-native store screenshots.
-  Preserve Chinese and current book/model/state behavior. New Xcode evidence and
-  English capture are NOT_RUN until recorded. Existing52.1 review is untouched;
-  this task does not authorize withdrawal, upload, merge or release.
+  Preserve Chinese and current book/model/state behavior. Actual c0c0a3a/1.0(53.1):
+  iOS18.5/26.5 each21PASS/0FAIL/0SKIP, unsigned arm64/4 localized tables PASS;
+  actual English Release capture1/1/7PNGs PASS. [Delivery](reports/S02B/english-localization/DELIVERY.md).
+  English store art now uses real English UI; Chinese art hashes preserved.
+  Existing52.1 review is untouched; no signed upload, withdrawal, merge or release.
 
 ## Current first release — App Review submitted, China pending (2026-11-28)
 

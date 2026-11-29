@@ -41,6 +41,15 @@ def main():
     assert data['reader_sha'] == proof['reader_sha'] == args.reader_sha
     assert data['tool_sha'] == proof['tool_sha']
     assert data['configuration'] == proof['configuration'] == 'Release'
+    assert data['app_version'] == proof['app_version'] == '1.0'
+    assert data['build'] == proof['build'] == '53.1'
+    assert proof['ui_language'] == 'en'
+    tested = json.loads((REPO/'reports/S02B/english-localization/ACTUAL_RESULTS.json').read_text(encoding='utf-8'))
+    assert tested['app_source_sha'] == args.reader_sha and tested['candidate'] == '1.0(53.1)'
+    assert tested['status'] == 'PASS_ACTUAL_FOCUSED_BILINGUAL_REGRESSION'
+    assert data['shipping_sources_git_tree'] == tested['sources_git_tree']
+    assert proof['source_fixture_manifest'] == json.loads((ROOT/'capture/fixtures/FIXTURES.json').read_text(encoding='utf-8'))
+    assert proof['no_app_model_audio_artifacts'] is True
     assert data['device'] == 'iPhone 16 Pro' and data['ui_language'] == 'en'
     assert data['shipping_sources_unchanged'] is True and data['debug_compilation_conditions'] == []
     assert data['testability_enabled'] is True and data['speech_synthesis_started'] is False

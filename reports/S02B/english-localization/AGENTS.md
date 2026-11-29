@@ -11,4 +11,10 @@ UI agent owns five SwiftUI view files; core agent owns errors/speech metadata;
 build agent owns generator/Info.plist/focused XCTest and CI. Preserve identifiers,
 enum raw values, stored books and models. No local tool installation or paid CI.
 
-Current state: IMPLEMENTING; actual Xcode tests/new captures NOT_RUN until recorded.
+Current state: READY_FOR_AUDIT / UNSIGNED_BUILD_VERIFIED / NOT_UPLOADED.
+Actual Appc0c0a3a:18.5/26.5 each21/21,0fail/0skip, unsigned arm64 Release and4
+localized compiled tables pass. English Release1/1 capture/7PNG also pass.
+DELIVERY.md / ACTUAL_RESULTS.json / evidence/ are current; IMPLEMENTATION.md
+explains the implementation and exact method scope. Physical/signing/upload remain
+NOT_RUN. New marketing/store-english-20261129/output has actual English native UI;
+Chinese art remains its separate52.1 original with identical hashes.

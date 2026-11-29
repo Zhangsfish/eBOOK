@@ -61,6 +61,7 @@ CHAPTERS = [
 def write_epub(path, title, chapters):
     def entry(archive, name, content, stored=False):
         item = ZipInfo(name, (2026, 1, 1, 0, 0, 0))
+        item.create_system = 3  # Match the actual macOS CI archive on every host.
         item.compress_type = ZIP_STORED if stored else ZIP_DEFLATED
         archive.writestr(item, content.encode('utf8'))
     items = ''.join(f'<item id="c{i}" href="Text/c{i}.xhtml" media-type="application/xhtml+xml"/>' for i in range(len(chapters)))
@@ -105,7 +106,7 @@ def main():
         'She placed it inside the book in her bag. Nothing remarkable had happened that morning, yet she knew she would remember it. When she reached her street, the last piece of bread was gone and the afternoon was still ahead of her.\n',
         encoding='utf8', newline='\n')
     records = [{'file': p.name, 'bytes': p.stat().st_size, 'sha256': hashlib.sha256(p.read_bytes()).hexdigest()}
-               for p in sorted(folder.iterdir()) if p.suffix in {'.epub', '.txt'}]
+               for p in sorted(folder.iterdir(), key=lambda p: p.name) if p.suffix in {'.epub', '.txt'}]
     assert len(records) == 4 and len(CHAPTERS) >= 6
     (folder/'FIXTURES.json').write_text(json.dumps({
         'origin': 'New original English fiction written for eBOOK localization/store capture; no external or commercial book input',
