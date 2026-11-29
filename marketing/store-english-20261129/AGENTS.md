@@ -35,3 +35,20 @@ The actual App regression46233559212 is21/21 on18.5 and26.5 plus arm64 archives.
 Status: OWNER_REVIEW_PENDING / READY_FOR_AUDIT / NOT_UPLOADED. See
 reports/S02B/english-localization/DELIVERY.md. Earlier TOOLING_VALIDATION.json
 is the retained local pre-CI snapshot, not current Xcode evidence.
+
+## Release remediation preparation
+
+tasks/OWNER_RELEASE_REMEDIATION.md now authorizes the agent-side fixes and phone
+delivery. The runner accepts exact --reader-sha plus --device iphone16pro,
+ipad13m4 or both. It records the actual requested simulator/runtime, source tree,
+English method result and7 original captures per device. No earlier success is
+inherited by a new source/device. Its default53.1 is an unsigned simulator label,
+not the eventual signed upload number.
+
+The existing capture workflow adds dispatch and retains its own-file-only branch
+push entry. Empty reader_sha pins the actual workflow github.sha, with strong
+checkout/clean-source checks. Root alone commits/triggers/downloads/accepts actual
+results. New iPad preparation is NOT_RUN until that execution is recorded.
+Review sample generator and short phone/recording card are under
+reports/RELEASE/2026-11-29/remediation/; generated media remains local or, for the
+explicitly authorized original-book ZIP only, under docs/app/review/.

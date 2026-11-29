@@ -1,6 +1,7 @@
 """Offline fault injection; actual device archive remains a separate CI check."""
 import hashlib
 import json
+import plistlib
 from pathlib import Path
 import shutil
 import sys
@@ -36,6 +37,8 @@ class ReleaseResourceTests(unittest.TestCase):
             'integration_notice': {'bundle_file': 'Integration-NOTICE.md', 'bytes': len(integration),
                                    'sha256': hashlib.sha256(integration).hexdigest()}}))
         shutil.copytree(self.expected, self.app)
+        privacy = Path(__file__).resolve().parents[2] / 'Sources/eBOOK/PrivacyInfo.xcprivacy'
+        shutil.copyfile(privacy, self.app / 'PrivacyInfo.xcprivacy')
 
     def tearDown(self):
         self.temp.cleanup()
@@ -73,3 +76,29 @@ class ReleaseResourceTests(unittest.TestCase):
     def test_unlisted_model_resource_is_rejected(self):
         (self.app / 'Suxin/extra.json').write_text('{}')
         with self.assertRaises(ValueError): validate_resources(self.app, self.expected)
+
+    def test_missing_manifest_or_boot_time_declaration_is_rejected(self):
+        path = self.app / 'PrivacyInfo.xcprivacy'
+        original = path.read_bytes()
+        path.unlink()
+        with self.assertRaises(ValueError): validate_resources(self.app, self.expected)
+        value = plistlib.loads(original)
+        value['NSPrivacyAccessedAPITypes'] = [entry for entry in value['NSPrivacyAccessedAPITypes']
+                                            if entry['NSPrivacyAccessedAPIType'] != 'NSPrivacyAccessedAPICategorySystemBootTime']
+        path.write_bytes(plistlib.dumps(value))
+        with self.assertRaises(ValueError): validate_resources(self.app, self.expected)
+
+    def test_wrong_boot_time_reason_and_tracking_declarations_are_rejected(self):
+        path = self.app / 'PrivacyInfo.xcprivacy'
+        original = path.read_bytes()
+        for change in ['wrong_reason', 'tracking']:
+            with self.subTest(change=change):
+                value = plistlib.loads(original)
+                if change == 'wrong_reason':
+                    for entry in value['NSPrivacyAccessedAPITypes']:
+                        if entry['NSPrivacyAccessedAPIType'] == 'NSPrivacyAccessedAPICategorySystemBootTime':
+                            entry['NSPrivacyAccessedAPITypeReasons'] = ['8FFB.1']
+                else:
+                    value['NSPrivacyTracking'] = True
+                path.write_bytes(plistlib.dumps(value))
+                with self.assertRaises(ValueError): validate_resources(self.app, self.expected)

@@ -35,11 +35,18 @@ jobs:
           python3 scripts/generate_localizations.py --check
           python3 scripts/verify_localization_bundle.py
           python3 -m unittest discover -s Tests/Packaging -v
+          python3 tools/suxin/scripts/test_sdk_privacy.py
       - name: Real bilingual UI, focused reader regression and unsigned arm64 archive
         env:
           S02B_EXPECTED_RUNTIME: ${{ matrix.runtime }}
           S02B_DEVICE_NAME: auto
         run: python3 tools/suxin/scripts/ci_integration.py --scope localization
+      - name: Inspect actual archive SDK manifests without claiming public clearance
+        run: |
+          python3 tools/suxin/scripts/audit_sdk_privacy.py \
+            --app build/S02B-device.xcarchive/Products/Applications/eBOOK.app \
+            --runtime-archive .local-test-data/s02b/downloads/onnxruntime-ios-1.28.2.zip \
+            --output build/s02b-sdk-privacy.json
       - name: Retain original-fixture evidence only
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

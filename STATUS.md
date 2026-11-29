@@ -1,5 +1,14 @@
 # Project Status
 
+## Current owner task — release remedies and phone handoff (2026-11-29)
+
+- **READY / IN_PROGRESS**: [Owner task](tasks/OWNER_RELEASE_REMEDIATION.md).
+  Owner requests all agent-side audit remedies and installable phone candidate;
+  owner will test and record real video. Existing PR12/branch, no merge/release or
+  resubmission before feedback. Focused code/material/SDK/archive checks and existing
+  bridge are authorized. Evidence under reports/RELEASE/2026-11-29/remediation/.
+  Old withdrawal/audit below remains historical; no new build claimed yet.
+
 ## Current release — withdrawn for readiness audit (2026-11-29)
 
 - **WITHDRAWN / AUDIT_COMPLETE / REMEDIATION_PENDING / NOT_RESUBMITTED / NOT_LIVE**.

@@ -1,58 +1,54 @@
-# 第三方运行库隐私材料：有界检查
+# ORT 第三方隐私材料：有界只读检查
 
-2026-11-29。**PARTIAL_EVIDENCE / FINAL_PACKAGE_CHECK_PENDING**。
-这是本轮发行审查的一部分，不是重新构建、签名核验或 Apple 审批。
-未下载模型、安装工具、触发 CI、上传或修改 App。
+检查日：2026-11-29。此文件保留修复前的检查结果；后续处置见
+[SDK_PRIVACY.md](E:/myself/eBOOK-s02b/reports/RELEASE/2026-11-29/remediation/SDK_PRIVACY.md)。
 
-## 实际可复核的结果
+结论：**不能签发第三方 SDK 隐私合规通过结论，也不能仅因 notices 提到库名就判违规。**
+本轮实际解析固定二进制，已证明 ORT 供应包含 Abseil/Protobuf 的代码符号；
+最终52.1具体保留的组件符号、SDK用途声明及供应方签名尚未闭环。
 
-现有固定文件为
-`.local-test-data/s02b/downloads/onnxruntime-ios-1.28.2.zip`。
-用既有 Python 标准库 `hashlib.file_digest` 和 `zipfile` 只读核对：
+## 官方要求
 
-| 项目 | 本轮结果 |
-| --- | --- |
-| ZIP 字节 | 33,821,118 |
-| SHA-256 | `2c2299acbb461d26d4bac4bc85985d40e7c7177ed6072703ae0846d88b0b4599`，与 `tools/suxin/scripts/inspect_runtime.py` 固定值相同 |
-| ZIP 成员数 | 46 |
-| `.xcprivacy` 成员 | 0 |
-| `_CodeSignature` 目录成员 | 0 |
+Apple 当前清单列出 Abseil、Protobuf，未直接列 ONNX Runtime；要求也覆盖重新打包
+清单内 SDK 的 SDK，以及二进制依赖的签名。因此不能仅凭“ORT没有直接列名”排除要求。
+这是适用规则，不等同于本 App 已被判定违规。
+[Apple SDK requirements](https://developer.apple.com/support/third-party-SDK-requirements/)。
 
-固定发布来源为
-[onnxruntime-libs 1.28.2](https://github.com/csukuangfj/onnxruntime-libs/releases/download/v1.28.2/onnxruntime-ios-static-xcframework-1.28.2.xcframework.zip)。
-固定嵌入源码版本、通知来源和可复现构建限制在既有检查脚本中保留。
-ZIP 内没有签名目录不等于已执行 macOS `codesign` 对最终二进制的检查。
+隐私清单还要说明实际 required-reason API 用途；SDK 不能用宿主 App 或其他 SDK 的清单
+代替自己的用途声明。静态库的资源分发需特别核对，Apple 文档提供静态 framework 方案。
+[Required-reason API](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api)、
+[静态库/清单位置](https://developer.apple.com/documentation/bundleresources/adding-a-privacy-manifest-to-your-app-or-third-party-sdk)。
 
-并行只读检查还在 arm64 预链接对象符号表观察到 Abseil／Protobuf 的已定义符号。
-这比通知中列出名称更强，但本轮尚未将这些符号与最终 App 的保留／裁剪结果对应，
-不将其提升为完整分发材料验收或所有符号均被链接的结论。
+## 实查证据
 
-既有脱敏发行记录 `../2026-11-28/public-upload.json` 真实记录了：
+| 对象 | 实际结果 | 结论边界 |
+|---|---|---|
+| 固定 ORT ZIP | 33,821,118字节；SHA-256 `2c2299acbb461d26d4bac4bc85985d40e7c7177ed6072703ae0846d88b0b4599`；46个ZIP成员；0个PrivacyInfo.xcprivacy；0个_CodeSignature成员 | 缺少供应包清单和可见签名材料已证实；不是完整macOS签名验证 |
+| arm64 slice | SHA-256 `45f514c9eeb397c1047af5e00050c8e84ecd37c75c7db12854bdef48e86b2be4`；FAT容器内静态ar含索引及prelinked_objects.o | 未运行SDK、未读取模型 |
+| 组件符号 | 排除STAB调试记录后，Mach-O符号表中已定义名字分别有2876个匹配Absl、5339个匹配Protobuf；示例`_AbslInternalMutexYield_lts_20250814`、`__ZN6google8protobuf…` | 已超出notices名称证据；统计为符号名字匹配，不是完整BOM或调用链 |
+| API引用 | 同一预链接对象有未定义`_stat`、`_fstat`；另有`_sysctl`、`_sysctlbyname`、`_clock_gettime` | 后三者需实查用途/参数，不能自动推定为启动时间API或跟踪 |
+| 52.1既有safe合同 | 59e68cf源码；1.0(52.1)；`ACTIVE_STATIC_ARCHIVE_LINK_MAP`证明活跃_OrtGetApiBase来自ORT静态归档；配对exe SHA相同 | 未保存组件级活跃符号摘录，不能证明上述全部符号在最终dead-strip后保留 |
+| 本次检索位置 | 在eBOOK-s02b/.local-test-data内按IPA、map、LinkMap及eBOOK二进制文件名检索未找到最终52.1产物 | 仅表示本次检索位置未找到，不断言其他私有目录不存在IPA |
+| 主App清单 | 检查时当前文件与59e68cf字节相同，SHA `171965a46dd33a6ba8198de138b178648639e503083d80fc78642c80842d1a2b`；无收集/跟踪；FileTimestamp C617.1、UserDefaults CA92.1 | 不是SDK自己的API/收集用途验收；后续App修复不回写本历史结论 |
 
-- `_OrtGetApiBase` 已定义且有活动静态 archive 的 link-map 证明；
-- 最终 App 无动态 ORT 依赖；
-- 带 map／不带 map 的可执行文件 SHA 一致；
-- 52.1 同一个签名、验证、上传 IPA 的 SHA 为
-  `058bf3dd53b2b8f480245176718e891465abad45d5be5a47302b6ec4f0c1ca5b`。
+私有实查路径（内容不复制进公开报告）：
 
-这些是历史 ORT 静态链接和包身份的证据，**没有逐个证明 Abseil／Protobuf 等
-具体 SDK 的最终链接范围、隐私清单或 SDK 签名材料已经满足要求**。
-不能仅凭旧 Apple VALID 或开源通知存在就关闭本项。
+- `E:/myself/eBOOK-s02b/.local-test-data/s02b/downloads/onnxruntime-ios-1.28.2.zip`
+- `E:/myself/eBOOK-s02b/.local-test-data/s02b/bundle/NativeNotices/runtime-provenance.json`
+- `E:/myself/eBOOK-s02b/.local-test-data/s02b/bundle/NativeNotices/ONNXRuntime-ThirdPartyNotices.txt`
+- `E:/myself/eBOOK-s02b/.local-test-data/release-20261128/bridge/upload-46158631882.log`
 
-## 官方规则及剩余工作
+安全历史证据：[public-upload.json](E:/myself/eBOOK-s02b/reports/RELEASE/2026-11-28/public-upload.json)。
+Apple validate/upload/VALID/APP_STORE_ELIGIBLE 是已发生的处理结果，不证明SDK清单/签名完备。
+App自身Distribution签名通过也不能替代供应方XCFramework签名验证。
+[Apple XCFramework来源验证](https://developer.apple.com/documentation/xcode/verifying-the-origin-of-your-xcframeworks)。
 
-Apple 当前列名 SDK 包含 Abseil 和 Protobuf，并说明重新打包所列 SDK 也在范围内；
-ORT 本身未直接列名。根据当前材料，应保留为需要工程核验的问题，不能无依据写成
-“ORT 不在列表，所以全部不适用”，也不能只从 ZIP 没有文件推导最终 App 已违法。
-[Apple 第三方 SDK 要求](https://developer.apple.com/support/third-party-SDK-requirements/)。
+## 剩余验收
 
-下一次准备最终包时，agent 可以完成：
+用新候选真实最终归档和IPA，核对活跃map/最终符号、组件所用API及其来源/用途，
+核对每份清单的包内实际位置和内容、Xcode隐私报告识别、供应方签名来源。
+无法证明的条目标UNKNOWN/BLOCKED；不可从主App复制理由制造SDK声明。
 
-1. 定位与签名 IPA 同一可执行文件的完整 link map 和实际 symbols，列出保留的组件。
-2. 盘点这些组件的 required-reason API 使用、上游 manifest／signature 材料及版本绑定。
-3. 依据实际包含范围处理缺项；若上游材料不足，准确记录，不用复制主 App 的声明冒充 SDK 材料。
-4. 检查修复后最终归档／IPA 中实际随包文件及签名，分别记录 App 与 SDK 结论。
-
-本轮未重跑新最终包的上述验收，没有新增用户填表、密钥或签字需求。
-App 自身 `systemUptime` 漏声明是另一个已确认缺项，见
-[总审查](RELEASE_READINESS_AUDIT.md) 与 [法律／隐私审查](review-legal.md)。
+本只读阶段使用既有Python标准库ZIP/ar/Mach-O/plist解析；无安装、CI、SDK修改或上传。
+账户现状由Root实际观察：52.1已撤回，DeveloperRejected/Removed；NoData标签和中国
+AIGC/security缺材料属于另外的证据层，不被本检查变成通过。

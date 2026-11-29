@@ -56,6 +56,7 @@ def generate():
         return obj('resources:' + name, 'PBXResourcesBuildPhase', buildActionMask='2147483647', files=builds, runOnlyForDeploymentPostprocessing='0')
     app_resources = resources('app', [('Sources/eBOOK/PrivacyInfo.xcprivacy', 'text.xml'),
                                       ('Sources/eBOOK/Assets.xcassets', 'folder.assetcatalog'),
+                                      ('tools/suxin/privacy/AbseilPrivacy.bundle', 'wrapper.cfbundle'),
                                       ('.local-test-data/s02b/bundle/Suxin', 'folder'),
                                       ('.local-test-data/s02b/bundle/NativeNotices', 'folder')],
                               localized=['Localizable.strings', 'InfoPlist.strings'])

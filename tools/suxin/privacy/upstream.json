@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "runtime_archive_sha256": "2c2299acbb461d26d4bac4bc85985d40e7c7177ed6072703ae0846d88b0b4599",
+  "ort_source_commit": "33ca9628233dc8f002435e868d4c2e9f82766ca1",
+  "sources": {
+    "abseil-manifest": {
+      "url": "https://raw.githubusercontent.com/abseil/abseil-cpp/987c57f325f7fa8472fa84e1f885f7534d391b0d/PrivacyInfo.xcprivacy",
+      "bytes": 381,
+      "sha256": "f232217ae9edf2ab6a541a28eff50cfe05303c2b4756fff95cca72eccbc3b898"
+    },
+    "ort-deps": {
+      "url": "https://raw.githubusercontent.com/csukuangfj/onnxruntime/33ca9628233dc8f002435e868d4c2e9f82766ca1/cmake/deps.txt",
+      "bytes": 7279,
+      "sha256": "894bd3f342b9fa570301f1a62830751e50657ec98a22b210d176b7dbb354ccc2"
+    }
+  },
+  "components": {
+    "Abseil": {
+      "version": "20250814.0",
+      "commit": "987c57f325f7fa8472fa84e1f885f7534d391b0d",
+      "resource": "AbseilPrivacy.bundle/PrivacyInfo.xcprivacy",
+      "manifest_status": "EXACT_VERSION_UPSTREAM_BYTES"
+    },
+    "Protobuf": {
+      "version": "v21.12",
+      "commit": "f0dc78d7e6e331b8c6bb2d5283e06aa26883ca7c",
+      "manifest_status": "BLOCKED_NO_EXACT_VERSION_UPSTREAM_MANIFEST",
+      "checked_url": "https://raw.githubusercontent.com/protocolbuffers/protobuf/v21.12/PrivacyInfo.xcprivacy",
+      "http_status": 404
+    }
+  },
+  "limits": [
+    "Source deps and embedded build stamp are provenance, not a reproduced binary build.",
+    "Abseil resource is supplemental; final package/Xcode recognition remains to verify.",
+    "No ORT/Protobuf manifest or SDK supplier signature is invented."
+  ]
+}

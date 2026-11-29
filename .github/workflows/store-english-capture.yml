@@ -1,5 +1,20 @@
-name: Actual English Release store capture
+name: Actual English iPhone and iPad Release capture
 on:
+  workflow_dispatch:
+    inputs:
+      reader_sha:
+        description: Exact final eBOOK implementation SHA; empty uses this workflow commit
+        type: string
+        required: false
+      device:
+        description: Exact simulator scope, no device/runtime fallback or installation
+        type: choice
+        options: [both, ipad13m4, iphone16pro]
+        default: both
+      unsigned_build:
+        description: Unsigned simulator label only; signed upload uses the bridge run counter
+        type: string
+        default: '53.1'
   push:
     branches: [codex/s02b-suxin-ios-integration]
     paths: ['.github/workflows/store-english-capture.yml']
@@ -12,8 +27,18 @@ jobs:
   capture:
     if: github.event.repository.private == false
     runs-on: macos-15
-    timeout-minutes: 40
+    timeout-minutes: 60
+    env:
+      EBOOK_CAPTURE_READER_SHA: ${{ inputs.reader_sha || github.sha }}
+      EBOOK_CAPTURE_DEVICE: ${{ inputs.device || 'both' }}
+      EBOOK_CAPTURE_UNSIGNED_BUILD: ${{ inputs.unsigned_build || '53.1' }}
     steps:
+      - name: Require exact source and allowlisted scope before checkout
+        shell: bash
+        run: |
+          [[ "$EBOOK_CAPTURE_READER_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 2
+          [[ "$EBOOK_CAPTURE_DEVICE" =~ ^(both|ipad13m4|iphone16pro)$ ]] || exit 2
+          [[ "$EBOOK_CAPTURE_UNSIGNED_BUILD" =~ ^[1-9][0-9]*\.[1-9][0-9]*$ ]] || exit 2
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           path: capture-tools
@@ -21,14 +46,16 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: Zhangsfish/eBOOK
-          ref: c0c0a3aab58d0e7021b9a97a34c863ca9310ead9
+          ref: ${{ env.EBOOK_CAPTURE_READER_SHA }}
           path: frozen-reader
           persist-credentials: false
       - name: Rebuild real bilingual App and capture actual English UI through Files
         run: |
           python3 capture-tools/marketing/store-english-20261129/scripts/capture_english.py \
             --reader "$GITHUB_WORKSPACE/frozen-reader" \
-            --reader-sha c0c0a3aab58d0e7021b9a97a34c863ca9310ead9 \
+            --reader-sha "$EBOOK_CAPTURE_READER_SHA" \
+            --device "$EBOOK_CAPTURE_DEVICE" \
+            --unsigned-build "$EBOOK_CAPTURE_UNSIGNED_BUILD" \
             --output "$GITHUB_WORKSPACE/english-showcase"
       - name: Publish selected original-English PNGs and safe provenance only
         if: always()
@@ -38,6 +65,8 @@ jobs:
           path: |
             english-showcase/iphone16pro/*.png
             english-showcase/iphone16pro/CAPTURES.json
+            english-showcase/ipad13m4/*.png
+            english-showcase/ipad13m4/CAPTURES.json
             english-showcase/PROVENANCE.json
             english-showcase/FAILURE.json
           if-no-files-found: error

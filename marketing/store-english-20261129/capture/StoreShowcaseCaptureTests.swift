@@ -6,12 +6,12 @@ final class StoreShowcaseCaptureTests: XCTestCase {
 
     private func scene(_ name: String) { print("ENGLISH_CAPTURE_SCENE " + name) }
 
-    private func ready(_ element: XCUIElement, _ timeout: TimeInterval = 20) {
-        XCTAssertTrue(element.waitForExistence(timeout: timeout))
+    private func ready(_ element: XCUIElement, _ timeout: TimeInterval = 20, context: String = "native-control") {
+        XCTAssertTrue(element.waitForExistence(timeout: timeout), context)
         let visible = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
             element.exists && element.isHittable && !element.frame.isEmpty
         }, object: element)
-        XCTAssertEqual(XCTWaiter.wait(for: [visible], timeout: timeout), .completed)
+        XCTAssertEqual(XCTWaiter.wait(for: [visible], timeout: timeout), .completed, context)
     }
 
     private func capture(_ logical: String, app: XCUIApplication) {
@@ -57,9 +57,11 @@ final class StoreShowcaseCaptureTests: XCTestCase {
                     if sidebar.waitForExistence(timeout: 3), sidebar.isHittable { sidebar.tap() }
                     local = app.staticTexts.matching(locationPredicate).firstMatch
                 }
-                ready(local, 20); local.tap()
+                scene("files-local-location")
+                ready(local, 20, context: "files-local-location"); local.tap()
             }
-            ready(folder, 20)
+            scene("files-original-folder")
+            ready(folder, 20, context: "files-original-folder")
             let cell = app.collectionViews["File View"].cells.containing(.staticText, identifier: folderName).firstMatch
             if cell.exists { ready(cell); cell.tap() } else { folder.tap() }
         }
@@ -71,12 +73,14 @@ final class StoreShowcaseCaptureTests: XCTestCase {
         let more: XCUIElement
         if #available(iOS 26.0, *) { more = app.buttons["OverflowBarButtonItem"] }
         else { more = app.buttons.matching(NSPredicate(format: "label == '更多' OR label == 'More'")).firstMatch }
-        ready(more); more.tap()
+        scene("files-view-menu")
+        ready(more, context: "files-view-menu"); more.tap()
         let list = app.buttons.matching(NSPredicate(format: "label == '列表' OR label == 'List'")).firstMatch
-        ready(list); list.tap()
+        ready(list, context: "files-required-list-view"); list.tap()
         let basename = (filename as NSString).deletingPathExtension
         let file = app.staticTexts.matching(NSPredicate(format: "label == %@ OR label == %@", filename, basename)).firstMatch
-        ready(file, 20); XCTAssertTrue(file.isEnabled)
+        scene("files-original-book")
+        ready(file, 20, context: "files-original-book"); XCTAssertTrue(file.isEnabled)
         let fileCell = app.collectionViews["File View"].cells.containing(.staticText, identifier: file.label).firstMatch
         if fileCell.exists { ready(fileCell); fileCell.tap() } else { file.tap() }
         let open = app.buttons.matching(NSPredicate(format: "label == '打开' OR label == 'Open'")).firstMatch

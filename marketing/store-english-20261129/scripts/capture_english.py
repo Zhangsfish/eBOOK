@@ -17,7 +17,8 @@ HERE = Path(__file__).resolve().parents[3]
 CAPTURE = HERE / 'marketing/store-english-20261129/capture'
 NAMES = ['01-bookshelf', '02-quiet-reading', '03-suxin-rate', '04-current-chapter',
          '05-reading-settings', '06-shelf-modes', '07-speech-panel']
-DEVICES = [('iphone16pro', 'iPhone 16 Pro', (1206, 2622))]
+DEVICES = [('iphone16pro', 'iPhone 16 Pro', (1206, 2622)),
+           ('ipad13m4', 'iPad Pro 13-inch (M4)', (2064, 2752))]
 
 
 def require(ok, reason):
@@ -105,10 +106,17 @@ def export_named(attachments, output, dimensions):
 def main():
     parser=argparse.ArgumentParser(); parser.add_argument('--reader',type=Path,required=True)
     parser.add_argument('--output',type=Path,required=True)
-    parser.add_argument('--reader-sha',required=True); args=parser.parse_args()
+    parser.add_argument('--reader-sha',required=True)
+    parser.add_argument('--device', choices=['iphone16pro','ipad13m4','both'], default='iphone16pro')
+    parser.add_argument('--unsigned-build', default='53.1',
+                        help='Unsigned simulator label, not a promised signed/uploaded build number')
+    args=parser.parse_args()
     reader_sha = args.reader_sha.lower()
     require(re.fullmatch(r'[0-9a-f]{40}',reader_sha) is not None,'EXPLICIT_40HEX_READER_SHA_REQUIRED')
     require(reader_sha != '59e68cf42d7e0b42eb637e59cc6049281c24577d','OLD_CHINESE_READER_NOT_ALLOWED')
+    require(re.fullmatch(r'[1-9][0-9]*\.[1-9][0-9]*',args.unsigned_build) is not None,'UNSIGNED_BUILD_FORMAT_INVALID')
+    selected=[profile for profile in DEVICES if args.device=='both' or profile[0]==args.device]
+    require(len(selected)==(2 if args.device=='both' else 1),'REQUESTED_DEVICE_SCOPE_MISMATCH')
     require(sys.platform=='darwin','ACTUAL_MACOS_XCODE_REQUIRED')
     reader=args.reader.resolve(); output=args.output.resolve()
     private=Path(os.environ['RUNNER_TEMP']).resolve()/'ebook-english-showcase-private'
@@ -170,7 +178,7 @@ def main():
     types=json.loads(get(['xcrun','simctl','list','devicetypes','--json']))['devicetypes']
     xcode=get(['xcodebuild','-version']); derived=private/'DerivedData'; created=[]; results=[]
     try:
-        for ordinal,(key,name,pixels) in enumerate(DEVICES):
+        for ordinal,(key,name,pixels) in enumerate(selected):
             matches=[d for d in types if d['name']==name]
             require(len(matches)==1,'REQUESTED_DEVICE_TYPE_MISSING_'+key)
             device=get(['xcrun','simctl','create','eBOOK Showcase '+key,matches[0]['identifier'],runtime['identifier']])
@@ -180,13 +188,13 @@ def main():
             common=['xcodebuild','-project','eBOOK.xcodeproj','-scheme','eBOOK','-configuration','Release',
                     '-destination','platform=iOS Simulator,id='+device,'-derivedDataPath',str(derived),
                     '-parallel-testing-enabled','NO','CODE_SIGNING_ALLOWED=NO','ENABLE_TESTABILITY=YES',
-                    'SWIFT_ACTIVE_COMPILATION_CONDITIONS=','MARKETING_VERSION=1.0','CURRENT_PROJECT_VERSION=53.1']
+                    'SWIFT_ACTIVE_COMPILATION_CONDITIONS=','MARKETING_VERSION=1.0','CURRENT_PROJECT_VERSION='+args.unsigned_build]
             if ordinal==0:
                 execute(common+['build-for-testing'],'release-build',1800)
                 app=derived/'Build/Products/Release-iphonesimulator/eBOOK.app'
                 require(app.is_dir(),'RELEASE_APP_MISSING')
                 info=plistlib.loads((app/'Info.plist').read_bytes())
-                require(info['CFBundleShortVersionString']=='1.0' and info['CFBundleVersion']=='53.1','APP_VERSION_MISMATCH')
+                require(info['CFBundleShortVersionString']=='1.0' and info['CFBundleVersion']==args.unsigned_build,'APP_VERSION_MISMATCH')
                 binary=(app/'eBOOK').read_bytes()
                 require(all(token not in binary for token in (b'--test-import',b'--reset-library',b'.ui-test-library')),
                         'DEBUG_IMPORT_HOOK_IN_RELEASE_BINARY')
@@ -228,7 +236,7 @@ def main():
             execute(['xcrun','xcresulttool','export','attachments','--path',str(xcresult),'--output-path',str(attachments)],key+'-attachments',180)
             require(source_map(reader)==original,'SHIPPING_SOURCES_CHANGED_AFTER_CAPTURE')
             records=export_named(attachments,output/key,pixels)
-            result={'device':name,'configuration':'Release','ui_language':'en','app_version':'1.0','build':'53.1','reader_sha':reader_sha,
+            result={'device':name,'device_key':key,'configuration':'Release','ui_language':'en','app_version':'1.0','build':args.unsigned_build,'reader_sha':reader_sha,
                     'capture_is_unsigned_simulator_rebuild':True,
                     'shipping_sources_git_tree':source_tree,'shipping_sources_unchanged':True,
                     'tool_sha':tool_sha,'runtime_version':runtime['version'],'sdk':sdk,'xcode':xcode,
@@ -239,13 +247,15 @@ def main():
             (output/key/'CAPTURES.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
             results.append(result)
             execute(['xcrun','simctl','shutdown',device],key+'-shutdown',120)
-        require(len(results)==1,'MISSING_DEVICE_CAPTURE')
+        require(len(results)==len(selected),'MISSING_DEVICE_CAPTURE')
         (output/'PROVENANCE.json').write_text(json.dumps({'reader_sha':reader_sha,'tool_sha':tool_sha,
             'source_fixture_manifest':json.loads((CAPTURE/'fixtures/FIXTURES.json').read_text(encoding='utf8')),
             'test_source_sha256':sha(CAPTURE/'StoreShowcaseCaptureTests.swift'),
             'devices':[{'device':r['device'],'screenshot_count':len(r['screenshots'])} for r in results],
-            'run_id':os.environ.get('GITHUB_RUN_ID'),'configuration':'Release','ui_language':'en','app_version':'1.0','build':'53.1','no_app_model_audio_artifacts':True},ensure_ascii=False,indent=2)+'\n',encoding='utf8')
-        print('SHOWCASE_CAPTURE_PASS devices=1 core_scenes_per_device=6 additional_references_per_device=1')
+            'run_id':os.environ.get('GITHUB_RUN_ID'),'configuration':'Release','ui_language':'en','app_version':'1.0','build':args.unsigned_build,
+            'requested_device_keys':[profile[0] for profile in selected],
+            'signed_or_uploaded_binary':'NOT_CLAIMED_UNSIGNED_SIMULATOR_ONLY','no_app_model_audio_artifacts':True},ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+        print('SHOWCASE_CAPTURE_PASS devices='+str(len(results))+' core_scenes_per_device=6 additional_references_per_device=1')
     finally:
         require(source_map(reader)==original,'SHIPPING_SOURCES_CHANGED_FINAL')
         for device in created:

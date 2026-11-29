@@ -2,6 +2,7 @@
 from pathlib import Path
 import hashlib
 import json
+import plistlib
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -11,8 +12,44 @@ def digest(path):
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
+def validate_privacy_manifest(app):
+    """Inspect the actual App resource, not just the source plist or its presence."""
+    path = Path(app) / 'PrivacyInfo.xcprivacy'
+    if path.is_symlink() or not path.is_file():
+        raise ValueError('App privacy manifest is missing or is a symbolic link')
+    try:
+        manifest = plistlib.loads(path.read_bytes())
+    except (plistlib.InvalidFileException, ValueError) as error:
+        raise ValueError('App privacy manifest cannot be parsed') from error
+    if not isinstance(manifest, dict) or manifest.get('NSPrivacyTracking') is not False:
+        raise ValueError('App privacy tracking declaration does not match the local reader')
+    if manifest.get('NSPrivacyTrackingDomains') != [] or manifest.get('NSPrivacyCollectedDataTypes') != []:
+        raise ValueError('App privacy collection declaration does not match the local reader')
+    expected = {
+        'NSPrivacyAccessedAPICategoryFileTimestamp': ['C617.1'],
+        'NSPrivacyAccessedAPICategoryUserDefaults': ['CA92.1'],
+        'NSPrivacyAccessedAPICategorySystemBootTime': ['35F9.1'],
+    }
+    entries = manifest.get('NSPrivacyAccessedAPITypes')
+    if not isinstance(entries, list) or len(entries) != len(expected):
+        raise ValueError('App privacy required-reason categories are missing or unexpected')
+    actual = {}
+    for entry in entries:
+        if not isinstance(entry, dict) or set(entry) != {'NSPrivacyAccessedAPIType', 'NSPrivacyAccessedAPITypeReasons'}:
+            raise ValueError('App privacy required-reason entry is malformed')
+        category = entry['NSPrivacyAccessedAPIType']
+        if not isinstance(category, str) or category in actual:
+            raise ValueError('App privacy required-reason category is invalid or duplicated')
+        actual[category] = entry['NSPrivacyAccessedAPITypeReasons']
+    if actual != expected:
+        raise ValueError('App privacy required-reason declarations do not match the actual uses')
+    return {'privacy_manifest_sha256': digest(path), 'privacy_required_reason_categories_verified': len(expected),
+            'privacy_required_reasons': actual}
+
+
 def validate_resources(app, expected_root=None):
     app = Path(app)
+    privacy = validate_privacy_manifest(app)
     expected = Path(expected_root) if expected_root else ROOT / '.local-test-data/s02b/bundle'
     manifest = json.loads((expected / 'Suxin/manifest.json').read_text())
     provenance = json.loads((expected / 'NativeNotices/runtime-provenance.json').read_text())
@@ -55,5 +92,5 @@ def validate_resources(app, expected_root=None):
     forbidden = {'.epub', '.wav', '.mp3', '.pcm', '.p8', '.p12', '.pem', '.key', '.dpapi'}
     if any(p.suffix.lower() in forbidden for p in app.rglob('*') if p.is_file()):
         raise ValueError('Unexpected book/audio/key in App bundle')
-    return {'resource_files_verified': 6, 'runtime_source_notice_files_verified': 2,
+    return {**privacy, 'resource_files_verified': 6, 'runtime_source_notice_files_verified': 2,
             'model_sha256': next(f['sha256'] for f in manifest['files'] if f['path'] == 'model.onnx')}
