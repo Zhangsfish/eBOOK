@@ -142,5 +142,29 @@
   "CBZ 文件无效或不受支持。": {
     "en": "The CBZ file is invalid or unsupported.",
     "zh-Hans": "CBZ 文件无效或不受支持。"
+  },
+  "无法加载 Kindle 解析器。": {
+    "en": "Unable to load the Kindle importer.",
+    "zh-Hans": "无法加载 Kindle 解析器。"
+  },
+  "这本 Kindle 电子书受保护，请选择无 DRM 的文件。": {
+    "en": "This Kindle book is protected. Choose a DRM-free file.",
+    "zh-Hans": "这本 Kindle 电子书受保护，请选择无 DRM 的文件。"
+  },
+  "这个 Kindle 文件的版本或排版暂不支持。": {
+    "en": "This Kindle version or layout is unsupported.",
+    "zh-Hans": "这个 Kindle 文件的版本或排版暂不支持。"
+  },
+  "Kindle 电子书超过导入上限，请分卷后重试。": {
+    "en": "The Kindle book exceeds the import limit. Try a smaller volume.",
+    "zh-Hans": "Kindle 电子书超过导入上限，请分卷后重试。"
+  },
+  "无法读取 Kindle 电子书的文字编码。": {
+    "en": "Unable to decode the text in this Kindle book.",
+    "zh-Hans": "无法读取 Kindle 电子书的文字编码。"
+  },
+  "Kindle 电子书格式损坏，无法导入。": {
+    "en": "The Kindle book is damaged and could not be imported.",
+    "zh-Hans": "Kindle 电子书格式损坏，无法导入。"
   }
 }

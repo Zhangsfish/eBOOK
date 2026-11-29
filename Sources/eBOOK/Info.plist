@@ -27,6 +27,33 @@
   </dict></array>
   <key>UTImportedTypeDeclarations</key><array>
     <dict>
+      <key>UTTypeIdentifier</key><string>org.mobipocket.ebook</string>
+      <key>UTTypeDescription</key><string>Mobipocket eBook</string>
+      <key>UTTypeConformsTo</key><array><string>public.data</string><string>public.content</string></array>
+      <key>UTTypeTagSpecification</key><dict>
+        <key>public.filename-extension</key><array><string>mobi</string></array>
+        <key>public.mime-type</key><string>application/x-mobipocket-ebook</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>UTTypeIdentifier</key><string>com.amazon.azw</string>
+      <key>UTTypeDescription</key><string>Kindle eBook</string>
+      <key>UTTypeConformsTo</key><array><string>public.data</string><string>public.content</string></array>
+      <key>UTTypeTagSpecification</key><dict>
+        <key>public.filename-extension</key><array><string>azw</string></array>
+        <key>public.mime-type</key><string>application/vnd.amazon.ebook</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>UTTypeIdentifier</key><string>com.amazon.azw3</string>
+      <key>UTTypeDescription</key><string>Kindle Format 8 eBook</string>
+      <key>UTTypeConformsTo</key><array><string>public.data</string><string>public.content</string></array>
+      <key>UTTypeTagSpecification</key><dict>
+        <key>public.filename-extension</key><array><string>azw3</string></array>
+        <key>public.mime-type</key><string>application/vnd.amazon.mobi8-ebook</string>
+      </dict>
+    </dict>
+    <dict>
       <key>UTTypeIdentifier</key><string>org.fictionbook.fb2</string>
       <key>UTTypeDescription</key><string>FictionBook</string>
       <key>UTTypeConformsTo</key><array><string>public.xml</string></array>

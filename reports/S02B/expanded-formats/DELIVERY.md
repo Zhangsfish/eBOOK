@@ -1,5 +1,8 @@
 # Local import format expansion
 
+The Kindle follow-up is documented separately in [KINDLE_DELIVERY.md](KINDLE_DELIVERY.md).
+The entries below preserve the initial format delivery and its evidence.
+
 **READY_FOR_AUDIT.** Real iOS 18.5 and 26.5 tests each passed **49/49**, with
 zero failures or skips. Both arm64 Release archives passed. The tested source
 was `e4610b7981a1de1d85bb327a9ffb9f6d4d986ddd`. The archive label 1.0 (54.0)

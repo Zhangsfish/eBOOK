@@ -44,6 +44,8 @@
 "FBZ 必须只包含一个 FB2 文档。" = "An FBZ must contain exactly one FB2 document.";
 "GB18030 四字节序列不完整。" = "A GB18030 four-byte sequence is incomplete.";
 "GBK 字节序列无效。" = "A GBK byte sequence is invalid.";
+"Kindle 电子书格式损坏，无法导入。" = "The Kindle book is damaged and could not be imported.";
+"Kindle 电子书超过导入上限，请分卷后重试。" = "The Kindle book exceeds the import limit. Try a smaller volume.";
 "ONNX Runtime 第三方声明" = "ONNX Runtime third-party notices";
 "PDF 已锁定，请导入无需密码的版本。" = "This PDF is locked. Import a password-free copy.";
 "PDF 文字过多，请分卷后导入。" = "Too much PDF text. Split the file before importing.";
@@ -142,9 +144,11 @@
 "无法准备本地语音播放。" = "Audio playback could not be prepared.";
 "无法创建正文文件。" = "The book's text file could not be created.";
 "无法初始化 EPUB 解压器。" = "The EPUB decompressor could not be started.";
+"无法加载 Kindle 解析器。" = "Unable to load the Kindle importer.";
 "无法完成操作" = "Couldn’t complete the action";
 "无法打开书籍" = "Couldn’t open the book";
 "无法识别 TXT 编码，请另存为 UTF-8 后重新导入。" = "The TXT encoding could not be detected. Save it as UTF-8 and import it again.";
+"无法读取 Kindle 电子书的文字编码。" = "Unable to decode the text in this Kindle book.";
 "无法读取 PDF，请检查文件是否完整。" = "Unable to read the PDF. Check that the file is complete.";
 "无法读取 TXT 文字，请另存为 UTF-8 后重新导入。" = "The TXT text could not be read. Save it as UTF-8 and import it again.";
 "无法读取随 App 提供的许可文本。" = "Couldn’t open the included license text.";
@@ -208,9 +212,11 @@
 "跟随系统" = "System";
 "跳过" = "Skip";
 "返回书架" = "Back to Library";
+"这个 Kindle 文件的版本或排版暂不支持。" = "This Kindle version or layout is unsupported.";
 "这份 PDF 不允许提取文字。" = "This PDF does not permit text extraction.";
 "这份文件使用 GB18030 编码，请另存为 UTF-8 后重新导入。" = "This file uses GB18030. Save it as UTF-8 and import it again.";
 "这本 EPUB 含有加密内容，无法导入。" = "This EPUB contains encrypted content and cannot be imported.";
+"这本 Kindle 电子书受保护，请选择无 DRM 的文件。" = "This Kindle book is protected. Choose a DRM-free file.";
 "阅读" = "Reading";
 "阅读控制" = "Reading controls";
 "阅读设置" = "Reading Settings";

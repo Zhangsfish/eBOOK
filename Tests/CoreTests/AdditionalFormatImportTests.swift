@@ -56,7 +56,7 @@ final class AdditionalFormatImportTests: XCTestCase {
         let pickerTypes = BookDocumentPicker.supportedContentTypes
         XCTAssertFalse(pickerTypes.contains(.data))
         XCTAssertTrue(pickerTypes.contains(.pdf))
-        for ext in ["epub", "rtf", "docx", "odt", "fb2", "fbz", "cbz", "xhtml", "md"] {
+        for ext in ["epub", "rtf", "docx", "odt", "fb2", "fbz", "cbz", "xhtml", "md", "mobi", "azw", "azw3"] {
             let type = try XCTUnwrap(UTType(filenameExtension: ext), ext)
             XCTAssertTrue(pickerTypes.contains(type), ext)
         }

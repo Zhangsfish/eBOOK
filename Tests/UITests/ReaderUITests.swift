@@ -371,4 +371,16 @@ final class ReaderUITests: XCTestCase {
         app.buttons["reader.toc"].tap()
         XCTAssertTrue(app.buttons["toc.entry.0"].waitForExistence(timeout: 10))
     }
+
+    func testFilesPickerImportsKF8AndOpensReader() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["--uitesting", "--reset-library", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+        app.launch()
+        chooseExternalBook("kindle_original_kf8.azw3", expectedTitle: "Original Kindle Walks", in: app)
+        open(app, title: "Original Kindle Walks")
+        showControls(app)
+        XCTAssertTrue(app.buttons["reader.speech"].exists)
+        app.buttons["reader.toc"].tap()
+        XCTAssertTrue(app.buttons["toc.entry.0"].waitForExistence(timeout: 10))
+    }
 }

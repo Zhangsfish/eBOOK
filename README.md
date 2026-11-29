@@ -2,11 +2,13 @@
 
 A focused iOS ebook reader for user-imported EPUB/TXT books, with a calm, high-quality Mandarin text-to-speech experience.
 
-On the expanded import branch, the library's **+** button also accepts text-layer
-PDF, FB2/FBZ, DOCX, ODT, RTF, compatible HTML/XHTML, Markdown and CBZ. PDF text
+On the expanded import branch, the library's **+** button also accepts DRM-free
+MOBI, AZW and AZW3, text-layer PDF, FB2/FBZ, DOCX, ODT, RTF, compatible HTML/XHTML,
+Markdown and CBZ. PDF text
 reflows for reading and speech. CBZ displays image pages. This is a separate
 candidate from the TestFlight package below.
-[Format details and validation](reports/S02B/expanded-formats/DELIVERY.md).
+[Format details](reports/S02B/expanded-formats/DELIVERY.md) ·
+[Kindle validation](reports/S02B/expanded-formats/KINDLE_DELIVERY.md).
 
 ## Owner phone trial — TestFlight 1.0(53.1) available
 

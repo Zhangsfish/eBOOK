@@ -2,6 +2,8 @@
 
 ## Expanded imports branch
 
+- Kindle follow-up in progress. MOBI/AZW/AZW3 implementation is part of the same
+  format PR. [Current Kindle evidence](reports/S02B/expanded-formats/KINDLE_DELIVERY.md).
 - **READY_FOR_AUDIT**. [Owner task](tasks/OWNER_EXPANDED_FORMATS.md) on
   `codex/expanded-book-formats` and [draft PR14](https://github.com/Zhangsfish/eBOOK/pull/14).
   Adds local ebook/document imports from the 53.1 reader source line. The

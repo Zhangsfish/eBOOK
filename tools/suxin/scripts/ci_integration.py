@@ -12,7 +12,7 @@ import sys
 import time
 from ci_diagnostics import (collect_crashes, method_coverage, EPUB_CORE_METHODS, EPUB_UI_METHOD,
                             LOCALIZATION_CORE_CLASSES, LOCALIZATION_READER_METHODS, LOCALIZATION_MODE_METHOD,
-                            FORMAT_CORE_CLASSES, FORMAT_UI_METHOD)
+                            FORMAT_CORE_CLASSES, FORMAT_UI_METHODS)
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -95,9 +95,9 @@ def main():
         source.mkdir(parents=True, exist_ok=True)
         state['source_relative_to_group'] = 'File Provider Storage/eBOOK Import Test'
         state['files'] = []
-        fixture_names = ['format_text_layer.pdf'] if args.scope == 'formats' else ['sample_utf8.txt', 'synthetic.epub']
-        if args.scope == 'all':
-            fixture_names.append('format_text_layer.pdf')
+        fixture_names = [] if args.scope == 'formats' else ['sample_utf8.txt', 'synthetic.epub']
+        if args.scope in ['formats', 'all']:
+            fixture_names += ['format_text_layer.pdf', 'kindle_original_kf8.azw3']
         for name in fixture_names:
             original = ROOT / 'Tests/Fixtures' / name
             shutil.copyfile(original, source / name)
@@ -159,7 +159,7 @@ def main():
         command += ['-only-testing:EBookUITests/ReadingModesUITests/' + LOCALIZATION_MODE_METHOD]
     elif args.scope == 'formats':
         command += ['-only-testing:EBookTests/' + cls for cls in sorted(FORMAT_CORE_CLASSES)]
-        command += ['-only-testing:EBookUITests/ReaderUITests/' + FORMAT_UI_METHOD]
+        command += ['-only-testing:EBookUITests/ReaderUITests/' + name for name in sorted(FORMAT_UI_METHODS)]
     try:
         code = execute(command + ['test-without-building'], 'test', 1500)
     except subprocess.TimeoutExpired:

@@ -12,3 +12,6 @@ records are outside this task. `tasks/OWNER_EXPANDED_FORMATS.md` defines scope.
   The draft PR is #14. Phone and release states remain in the previous worktree.
 - Test inputs are original in-memory documents or `Tests/Fixtures/format_text_layer.pdf`.
   The owner's PDF is for local verification only and never enters the repo or CI.
+- `KINDLE_FIXTURES.md` records the original MOBI6/KF8/dual fixture inputs and
+  reproducibility. `KINDLE_DELIVERY.md` records Kindle implementation provenance
+  and current CI separately from the initial format regression above.

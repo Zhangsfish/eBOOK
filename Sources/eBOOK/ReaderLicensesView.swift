@@ -27,7 +27,7 @@ struct ReaderLicensesView: View {
 }
 
 private enum ReaderLicenseNotice: String, CaseIterable, Identifiable {
-    case suxin, pypinyin, onnxruntime, thirdParty, integration
+    case suxin, pypinyin, onnxruntime, thirdParty, integration, kindle
 
     var id: String { rawValue }
     var title: String {
@@ -37,15 +37,17 @@ private enum ReaderLicenseNotice: String, CaseIterable, Identifiable {
         case .onnxruntime: return "ONNX Runtime"
         case .thirdParty: return ReaderLocalization.text("ONNX Runtime 第三方声明")
         case .integration: return ReaderLocalization.text("集成与源码说明")
+        case .kindle: return "Foliate.js"
         }
     }
-    var resource: (directory: String, name: String, fileExtension: String) {
+    var resource: (directory: String, name: String, fileExtension: String?) {
         switch self {
         case .suxin: return ("Suxin", "author-LICENSE", "txt")
         case .pypinyin: return ("Suxin", "pypinyin-LICENSE", "txt")
         case .onnxruntime: return ("NativeNotices", "ONNXRuntime-LICENSE", "txt")
         case .thirdParty: return ("NativeNotices", "ONNXRuntime-ThirdPartyNotices", "txt")
         case .integration: return ("NativeNotices", "Integration-NOTICE", "md")
+        case .kindle: return ("Kindle", "LICENSE", nil)
         }
     }
     var text: String {
@@ -54,6 +56,11 @@ private enum ReaderLicenseNotice: String, CaseIterable, Identifiable {
                                         subdirectory: file.directory),
               let contents = try? String(contentsOf: url, encoding: .utf8) else {
             return ReaderLocalization.text("无法读取随 App 提供的许可文本。")
+        }
+        if self == .kindle,
+           let notice = Bundle.main.url(forResource: "NOTICE", withExtension: "md", subdirectory: "Kindle"),
+           let source = try? String(contentsOf: notice, encoding: .utf8) {
+            return contents + "\n\n" + source
         }
         return contents
     }

@@ -56,6 +56,7 @@ def generate():
         return obj('resources:' + name, 'PBXResourcesBuildPhase', buildActionMask='2147483647', files=builds, runOnlyForDeploymentPostprocessing='0')
     app_resources = resources('app', [('Sources/eBOOK/PrivacyInfo.xcprivacy', 'text.xml'),
                                       ('Sources/eBOOK/Assets.xcassets', 'folder.assetcatalog'),
+                                      ('tools/kindle/Kindle', 'folder'),
                                       ('tools/suxin/privacy/AbseilPrivacy.bundle', 'wrapper.cfbundle'),
                                       ('.local-test-data/s02b/bundle/Suxin', 'folder'),
                                       ('.local-test-data/s02b/bundle/NativeNotices', 'folder')],
@@ -95,9 +96,10 @@ def generate():
         'INFOPLIST_FILE': 'Sources/eBOOK/Info.plist', 'GENERATE_INFOPLIST_FILE': 'NO',
         'MARKETING_VERSION': '0.1.0', 'CURRENT_PROJECT_VERSION': '1',
         'ASSETCATALOG_COMPILER_APPICON_NAME': 'AppIcon',
-        'SWIFT_OBJC_BRIDGING_HEADER': 'Sources/NativeTTS/SuxinBridge.h',
+        'SWIFT_OBJC_BRIDGING_HEADER': 'Sources/NativeSupport/EBookBridge.h',
+        'HEADER_SEARCH_PATHS': ['$(inherited)', '$(SDKROOT)/usr/include/libxml2'],
         'CLANG_CXX_LANGUAGE_STANDARD': 'c++17', 'CLANG_CXX_LIBRARY': 'libc++',
-        'OTHER_LDFLAGS': ['$(inherited)', '-lz', '-lc++', '-framework', 'CoreML'], 'LD_RUNPATH_SEARCH_PATHS': ['$(inherited)', '@executable_path/Frameworks'],
+        'OTHER_LDFLAGS': ['$(inherited)', '-lz', '-lc++', '-lxml2', '-framework', 'CoreML'], 'LD_RUNPATH_SEARCH_PATHS': ['$(inherited)', '@executable_path/Frameworks'],
         'SUPPORTED_PLATFORMS': 'iphoneos iphonesimulator', 'SUPPORTS_MACCATALYST': 'NO'})
     unit_config = configurations('unit', {**base, 'PRODUCT_BUNDLE_IDENTIFIER': 'com.zhangsfish.ebook.tests',
         'GENERATE_INFOPLIST_FILE': 'YES', 'TEST_HOST': '$(BUILT_PRODUCTS_DIR)/eBOOK.app/eBOOK', 'BUNDLE_LOADER': '$(TEST_HOST)',

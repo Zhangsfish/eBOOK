@@ -18,8 +18,9 @@ The product should feel quiet, legible, and dependable. Reading and listening ar
 ### Library
 - Import via the system document picker / Files.
 - EPUB and TXT are the initial required formats.
-- The expanded-import candidate also accepts PDF with a text layer, FB2/FBZ,
-  DOCX, ODT, RTF, compatible HTML/XHTML, Markdown and CBZ from Files. Text flows
+- The expanded-import candidate also accepts unprotected reflowable MOBI, AZW,
+  AZW3, PDF with a text layer, FB2/FBZ, DOCX, ODT, RTF, compatible HTML/XHTML,
+  Markdown and CBZ from Files. Text flows
   through the existing reflow and local speech reader. CBZ displays image pages.
   PDF import uses the existing text layer and outline where available. Image-only
   PDFs are outside the import workflow. No OCR is included.

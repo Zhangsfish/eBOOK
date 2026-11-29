@@ -9,6 +9,7 @@ on:
       - 'eBOOK.xcodeproj/**'
       - 'scripts/**'
       - 'tools/suxin/scripts/**'
+      - 'tools/kindle/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -39,6 +40,7 @@ jobs:
           python3 scripts/generate_xcode_project.py --check
           python3 scripts/generate_localizations.py --check
           python3 -m unittest discover -s Tests/Packaging -v
+          node tools/kindle/test_decoder.cjs
       - name: Test real iOS imports and archive the app
         run: python3 tools/suxin/scripts/ci_integration.py --scope formats
       - name: Retain original-fixture results

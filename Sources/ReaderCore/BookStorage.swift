@@ -3,10 +3,11 @@ import CryptoKit
 import UIKit
 
 enum BookFileFormat: String, CaseIterable {
-    case txt, epub, pdf, fb2, fbz, docx, odt, rtf, html, markdown, cbz
+    case txt, epub, pdf, kindle, fb2, fbz, docx, odt, rtf, html, markdown, cbz
 
     var fileExtensions: [String] {
         switch self {
+        case .kindle: return ["mobi", "azw", "azw3"]
         case .html: return ["html", "htm", "xhtml"]
         case .markdown: return ["md", "markdown"]
         default: return [rawValue]
@@ -185,6 +186,8 @@ public enum BookImporter {
                     document = try indexText(text.replacingOccurrences(of: "\u{FFFC}", with: ""), builder: builder, title: title)
                 case .epub:
                     document = try EPUBParser.parse(data, builder: builder, fallbackTitle: title)
+                case .kindle:
+                    document = try KindleBookParser.parse(data, builder: builder, fallbackTitle: title)
                 case .html:
                     document = try EPUBParser.parseStandaloneHTML(data, builder: builder, fallbackTitle: title)
                 case .fb2, .fbz, .docx, .odt:

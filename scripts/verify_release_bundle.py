@@ -47,6 +47,19 @@ def validate_privacy_manifest(app):
             'privacy_required_reasons': actual}
 
 
+def validate_kindle_bundle(app):
+    source = ROOT / 'tools/kindle/Kindle'
+    bundled = Path(app) / 'Kindle'
+    names = {'KindleDecoder.js', 'LICENSE', 'NOTICE.md'}
+    if not bundled.is_dir() or bundled.is_symlink() or {p.name for p in bundled.iterdir()} != names:
+        raise ValueError('Unexpected Kindle decoder resource set')
+    for name in names:
+        target = bundled / name
+        if target.is_symlink() or not target.is_file() or digest(target) != digest(source / name):
+            raise ValueError('Kindle decoder or its notice differs from the checked-in source')
+    return {'kindle_resources_verified': len(names), 'kindle_decoder_sha256': digest(bundled / 'KindleDecoder.js')}
+
+
 def validate_resources(app, expected_root=None):
     app = Path(app)
     privacy = validate_privacy_manifest(app)
@@ -89,8 +102,9 @@ def validate_resources(app, expected_root=None):
     allowed_txt.update(app / 'NativeNotices' / name for name in required)
     if set(app.rglob('*.txt')) != allowed_txt:
         raise ValueError('Unexpected text/book in App bundle')
-    forbidden = {'.epub', '.wav', '.mp3', '.pcm', '.p8', '.p12', '.pem', '.key', '.dpapi'}
+    forbidden = {'.epub', '.mobi', '.azw', '.azw3', '.wav', '.mp3', '.pcm', '.p8', '.p12', '.pem', '.key', '.dpapi'}
     if any(p.suffix.lower() in forbidden for p in app.rglob('*') if p.is_file()):
         raise ValueError('Unexpected book/audio/key in App bundle')
-    return {**privacy, 'resource_files_verified': 6, 'runtime_source_notice_files_verified': 2,
+    kindle = validate_kindle_bundle(app) if expected_root is None else {}
+    return {**privacy, **kindle, 'resource_files_verified': 6, 'runtime_source_notice_files_verified': 2,
             'model_sha256': next(f['sha256'] for f in manifest['files'] if f['path'] == 'model.onnx')}

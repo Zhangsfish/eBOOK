@@ -5,6 +5,11 @@
 - App lifecycle / persistence: SwiftData or a small Codable/SQLite persistence layer; choose the simplest robust option compatible with the deployment target.
 - File import: SwiftUI `fileImporter` / UIDocumentPicker integration with security-scoped URL handling and app-owned copies.
 - EPUB: use a maintained, license-compatible parser/library if necessary; inspect dependency license and maintenance before adoption. Parse metadata, spine, navigation/TOC, XHTML content, and images defensively.
+- Kindle: decode unprotected MOBI and KF8 locally using the bundled synchronous
+  Foliate.js adaptation and Apple JavaScriptCore. Decode book HTML as inert text
+  with bounded native SAX parsing, then index paragraphs for reading and speech.
+  Kindle markup is never evaluated as script. Keep the original MIT license with
+  the bundle. Accept the KF8 half of a supported dual-format book once.
 - TXT: detect BOM first; support strict UTF-8, UTF-16 LE/BE, GBK, and GB18030 decoding. Many Chinese novel TXT files are GBK-encoded. Normalize line endings while preserving paragraph boundaries. Do not silently accept mojibake or lossy replacement characters; report a clear decoding error if the encoding cannot be determined.
 - Reading renderer: native text/layout components with chapter-aware navigation. Avoid a giant single Text view for a multi-million-character novel.
 - Horizontal renderer: demand-driven TextKit viewport layout with UIPageViewController; at most4 source blocks per page,8 cached small source strings and64 predecessor positions. Never pre-layout a whole book. Optional UTF16 anchors migrate legacy block/fraction positions and preserve reflow location.
