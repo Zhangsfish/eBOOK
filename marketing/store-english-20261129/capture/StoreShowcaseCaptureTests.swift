@@ -62,6 +62,38 @@ final class StoreShowcaseCaptureTests: XCTestCase {
         return nil
     }
 
+    private func filesViewMenu(_ app: XCUIApplication) -> (button: XCUIElement?, failure: String) {
+        let bounds = app.frame
+        if bounds.width > 600 {
+            // Actual run46257163674 PNG:2064x2752, grid centre1642,793.
+            // Match a real accessible button at821,396.5pt; never tap a coordinate.
+            guard abs(bounds.width - 1032) <= 2, abs(bounds.height - 1376) <= 2 else {
+                return (nil, "files-view-menu-requires-observed-ipad-portrait-frame")
+            }
+            let target = CGPoint(x: bounds.minX + 821, y: bounds.minY + 396.5)
+            let toolbar = CGRect(x: bounds.minX + 785, y: bounds.minY + 370, width: 72, height: 60)
+            let buttons = app.buttons.allElementsBoundByIndex
+            let matches = buttons.filter { $0.exists && $0.isHittable && $0.frame.contains(target) }
+            guard matches.count == 1 else {
+                let permitted = CharacterSet.letters.union(.decimalDigits)
+                    .union(CharacterSet(charactersIn: " -_()"))
+                let labels = buttons.filter {
+                    $0.exists && $0.isHittable && $0.frame.intersects(toolbar)
+                }.prefix(4).map { button -> String in
+                    let label = button.label
+                    guard label.unicodeScalars.allSatisfy({ permitted.contains($0) }) else { return "<restricted>" }
+                    return label.isEmpty ? "<empty>" : String(label.prefix(32))
+                }
+                return (nil, "files-view-menu-unique-button count=\(matches.count) nearby=\(labels.joined(separator: "|"))")
+            }
+            print("ENGLISH_CAPTURE_VIEW_MENU_ROLE ipad-toolbar-button")
+            return (matches[0], "")
+        }
+        print("ENGLISH_CAPTURE_VIEW_MENU_ROLE phone-overflow-button")
+        if #available(iOS 26.0, *) { return (app.buttons["OverflowBarButtonItem"], "") }
+        return (app.buttons.matching(NSPredicate(format: "label == '更多' OR label == 'More'")).firstMatch, "")
+    }
+
     private func selectionState(_ step: String, app: XCUIApplication, file: XCUIElement,
                                 cell: XCUIElement, open: XCUIElement, book: XCUIElement,
                                 cellTapped: Bool, filenameTapped: Bool, openTapped: Bool,
@@ -133,11 +165,13 @@ final class StoreShowcaseCaptureTests: XCTestCase {
                        "Import must come from the actual external Files directory")
         // Match the already-executed native-picker regression: icon previews
         // and filename activation differ, so List mode is a required state.
-        let more: XCUIElement
-        if #available(iOS 26.0, *) { more = app.buttons["OverflowBarButtonItem"] }
-        else { more = app.buttons.matching(NSPredicate(format: "label == '更多' OR label == 'More'")).firstMatch }
         scene("files-view-menu")
         filesMenuDiagnostic("before", fixture: originalFixture)
+        let menu = filesViewMenu(app)
+        guard let more = menu.button else {
+            filesMenuDiagnostic("after", fixture: originalFixture)
+            XCTFail(menu.failure); return
+        }
         ready(more, context: "files-view-menu"); more.tap()
         scene("files-required-list-view")
         let listVisible = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
