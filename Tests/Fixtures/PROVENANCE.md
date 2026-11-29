@@ -18,3 +18,8 @@ original tiny synthetic book above; none of an owner's supplied book is included
 They cover bare HTML void tags, UTF-16 byte orders, paired tags/literal markup,
 malformed structure and forbidden entities. The defect type alone was observed
 from a local user report; no commercial text or images were copied.
+
+`format_text_layer.pdf` is a hand-built one-page test PDF with a single original
+English sentence in Helvetica. It exercises real Files selection and PDFKit text
+import. It contains no owner's PDF pages or metadata. Additional PDF, CBZ and
+structured documents are made in memory by their XCTest classes.

@@ -20,7 +20,7 @@ struct LibraryView: View {
                     ContentUnavailableView {
                         Label("把好书留在手边", systemImage: "books.vertical")
                     } description: {
-                        Text("导入 EPUB 或 TXT，开始阅读。")
+                        Text("从“文件”导入书籍。")
                     } actions: { importButton }
                 } else {
                     List {

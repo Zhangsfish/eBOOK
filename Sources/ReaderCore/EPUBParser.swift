@@ -88,6 +88,56 @@ enum EPUBParser {
     }
     private struct Navigation { let title: String; let path: String; let fragment: String?; let depth: Int }
 
+    /// Standalone XML-compatible HTML uses the same bounded tree as EPUB XHTML.
+    /// No URL is resolved and the markup is never sent to a browser engine.
+    static func parseStandaloneHTML(_ data: Data, builder: BookBuilder, fallbackTitle: String) throws -> BookDocument {
+        let root: XMLNode
+        do { root = try XMLTree.parseXHTML(data) }
+        catch { throw ReaderError.invalid("此 HTML 无法导入，请转为 EPUB 或 TXT。") }
+        guard root.name.lowercased() == "html",
+              let body = root.children.first(where: { $0.name.lowercased() == "body" }) else {
+            throw ReaderError.invalid("此 HTML 无法导入，请转为 EPUB 或 TXT。")
+        }
+        let title = root.children.first(where: { $0.name.lowercased() == "head" })?
+            .children.first(where: { $0.name.lowercased() == "title" }).map { clean($0.text) }
+        let headings = ["h1", "h2", "h3", "h4", "h5", "h6"]
+        let blockTags = Set(headings + ["p", "div", "section", "article", "li", "td", "th", "blockquote", "pre"])
+        let ignored = Set(["head", "script", "style", "iframe", "object", "svg", "audio", "video", "noscript", "template", "nav"])
+        var text = ""
+        var toc: [TOCEntry] = []
+        func flush() throws {
+            let paragraph = clean(text)
+            text = ""
+            guard !paragraph.isEmpty else { return }
+            if builder.chapters.isEmpty { try builder.beginChapter(ReaderLocalization.text("正文")) }
+            try builder.append(paragraph)
+        }
+        func walk(_ node: XMLNode) throws {
+            let tag = node.name.lowercased()
+            guard !ignored.contains(tag), node.attributes["hidden"] == nil else { return }
+            if tag == "br" || blockTags.contains(tag) { try flush() }
+            if let depth = headings.firstIndex(of: tag) {
+                let heading = String(clean(node.text).prefix(160))
+                if !heading.isEmpty {
+                    guard toc.count < 2_000 else { throw ReaderError.tooLarge("文档正文或章节超过解析上限。") }
+                    try builder.beginChapter(heading)
+                    toc.append(TOCEntry(id: toc.count, title: heading, block: builder.blocks.count, depth: depth))
+                }
+            }
+            for entry in node.content {
+                switch entry {
+                case .text(let value): text += value
+                case .node(let child): try walk(child)
+                }
+            }
+            if blockTags.contains(tag) { try flush() }
+        }
+        try walk(body)
+        try flush()
+        return try builder.finish(title: title.flatMap { $0.isEmpty ? nil : $0 } ?? fallbackTitle,
+                                  author: nil, encoding: nil, toc: toc, heuristic: false)
+    }
+
     static func parse(_ data: Data, builder: BookBuilder, fallbackTitle: String) throws -> BookDocument {
         let archive = try ZIPArchive(data: data)
         guard try archive.read("mimetype", maximum: 100) == Data("application/epub+zip".utf8) else { throw ReaderError.invalid("文件不是有效 EPUB。") }

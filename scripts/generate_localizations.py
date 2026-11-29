@@ -7,6 +7,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 INVENTORY = ROOT / 'reports/S02B/english-localization'
+FORMAT_INVENTORY = ROOT / 'reports/S02B/expanded-formats/translations.json'
 LOCALES = ['en', 'zh-Hans']
 FORMAT = re.compile(r'%(?:\d+\$)?[-+ #0]*(?:\d+|\*)?(?:\.(?:\d+|\*))?(?:hh|h|ll|l|z|t|j)?[@diuoxXfFeEgGaAcCsSp]')
 
@@ -17,8 +18,10 @@ def formats(value):
 
 def catalog():
     entries = {}
-    for name in ['ui-translations.json', 'core-translations.json', 'native-translations.json']:
-        for key, values in json.loads((INVENTORY/name).read_text(encoding='utf-8')).items():
+    sources = [INVENTORY / name for name in ['ui-translations.json', 'core-translations.json', 'native-translations.json']]
+    for path in [*sources, FORMAT_INVENTORY]:
+        for key, values in json.loads(path.read_text(encoding='utf-8')).items():
+            name = path.name
             assert set(values) == set(LOCALES), (name, key, values)
             assert all(values[locale].strip() for locale in LOCALES), (name, key)
             assert not re.search(r'[\u3400-\u9fff]', values['en']), ('Untranslated English', key)

@@ -1,5 +1,12 @@
 # Project Status
 
+## Expanded imports branch
+
+- [Owner task](tasks/OWNER_EXPANDED_FORMATS.md) on `codex/expanded-book-formats`.
+  Adds local ebook/document imports from the 53.1 reader source line. The
+  TestFlight and App Store status below still describes the 53.1 delivery.
+  See [format scope and verification](reports/S02B/expanded-formats/DELIVERY.md).
+
 ## Current owner task — phone candidate available (2026-11-29)
 
 - **TESTFLIGHT_AVAILABLE / WAITING_OWNER_FEEDBACK / PUBLIC_READINESS_BLOCKED /

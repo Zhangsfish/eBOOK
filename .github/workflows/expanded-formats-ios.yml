@@ -1,0 +1,55 @@
+name: Expanded eBOOK formats on iOS
+on:
+  push:
+    branches: [codex/expanded-book-formats]
+    paths:
+      - '.github/workflows/expanded-formats-ios.yml'
+      - 'Sources/**'
+      - 'Tests/**'
+      - 'eBOOK.xcodeproj/**'
+      - 'scripts/**'
+      - 'tools/suxin/scripts/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  formats:
+    if: github.event.repository.private == false
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            runtime: '18.5'
+          - runner: macos-26
+            runtime: '26.5'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    env:
+      S02B_EXPECTED_RUNTIME: ${{ matrix.runtime }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Prepare existing runtime and check resources
+        run: |
+          python3 tools/suxin/scripts/prepare_resources.py
+          python3 tools/suxin/scripts/inspect_runtime.py
+          python3 scripts/generate_long_gb18030_fixture.py
+          python3 scripts/generate_xcode_project.py --check
+          python3 scripts/generate_localizations.py --check
+          python3 -m unittest discover -s Tests/Packaging -v
+      - name: Test real iOS imports and archive the app
+        run: python3 tools/suxin/scripts/ci_integration.py --scope formats
+      - name: Retain original-fixture results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ebook-formats-ios-${{ matrix.runtime }}-${{ github.sha }}
+          path: |
+            build/s02b-*.log
+            build/s02b-result.json
+            build/s02b-method-coverage.json
+            build/s02b-device-archive.json
+          if-no-files-found: warn
+          retention-days: 7

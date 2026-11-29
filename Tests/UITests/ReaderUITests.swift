@@ -281,81 +281,94 @@ final class ReaderUITests: XCTestCase {
         reopened.buttons["完成"].tap(); assertImmersive(reopened)
     }
 
+    private func chooseExternalBook(_ filename: String, expectedTitle: String, in app: XCUIApplication) {
+        let button = app.buttons["library.import"].firstMatch
+        XCTAssertTrue(button.waitForExistence(timeout: 30)); button.tap()
+        let name = (filename as NSString).deletingPathExtension
+        let file = app.staticTexts.matching(NSPredicate(format: "label == %@ OR label == %@", name, filename)).firstMatch
+        let sourceFolder = "eBOOK Import Test"
+        // iOS18 uses a generic navigation-bar identifier and exposes the
+        // directory title as a menu button, e.g. "eBOOK, 操作菜单".
+        let sourceTitle = app.navigationBars.buttons.matching(NSPredicate(
+            format: "label == %@ OR label BEGINSWITH %@", sourceFolder, sourceFolder + ","
+        )).firstMatch
+        func atExternalSource() -> Bool { app.navigationBars[sourceFolder].exists || sourceTitle.exists }
+        if !atExternalSource() {
+            let browse = app.tabBars["DOC.browsingModeTabBar"].buttons.matching(
+                NSPredicate(format: "label == '浏览' OR label == 'Browse'")
+            ).firstMatch
+            XCTAssertTrue(browse.waitForExistence(timeout: 30)); browse.tap()
+            let folder = app.staticTexts[sourceFolder].firstMatch
+            if !folder.waitForExistence(timeout: 2) {
+                let backToPhone = app.navigationBars.buttons.matching(NSPredicate(format:
+                    "label == 'On My iPhone' OR label == '我的iPhone' OR label == '我的 iPhone' OR label == '在我的 iPhone 上'"
+                )).firstMatch
+                if backToPhone.waitForExistence(timeout: 5) { backToPhone.tap() }
+            }
+            if !folder.waitForExistence(timeout: 2) {
+                let phone = app.staticTexts.matching(NSPredicate(format:
+                    "label == 'On My iPhone' OR label == '我的iPhone' OR label == '我的 iPhone' OR label == '在我的 iPhone 上'"
+                )).firstMatch
+                if !phone.waitForExistence(timeout: 20) { print("S00_LOCATIONS_TREE \(app.debugDescription)") }
+                XCTAssertTrue(phone.waitForExistence(timeout: 10)); phone.tap()
+            }
+            XCTAssertTrue(folder.waitForExistence(timeout: 20))
+            let folderCell = app.collectionViews["File View"].cells.containing(.staticText, identifier: sourceFolder).firstMatch
+            XCTAssertTrue(folderCell.waitForExistence(timeout: 10)); folderCell.tap()
+        }
+        let inSource = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in atExternalSource() }, object: app)
+        XCTAssertEqual(XCTWaiter.wait(for: [inSource], timeout: 10), .completed,
+                       "Select original files from the external system provider")
+        do {
+            // Both runtimes expose icon previews separately from filename
+            // activation. Use the same native List mode on 18.5 and26.5.
+            let more: XCUIElement
+            if #available(iOS 26.0, *) { more = app.buttons["OverflowBarButtonItem"] }
+            else { more = app.buttons.matching(NSPredicate(format: "label == '更多' OR label == 'More'")).firstMatch }
+            XCTAssertTrue(more.waitForExistence(timeout: 10)); more.tap()
+            let list = app.buttons.matching(NSPredicate(format: "label == '列表' OR label == 'List'")).firstMatch
+            if !list.waitForExistence(timeout: 10) { print("S00_PICKER_VIEW_MENU \(app.debugDescription)") }
+            XCTAssertTrue(list.waitForExistence(timeout: 2)); list.tap()
+        }
+        snapshot("system-picker-\(name)", app)
+        if !file.waitForExistence(timeout: 10) { print("S00_PICKER_TREE \(app.debugDescription)") }
+        XCTAssertTrue(file.waitForExistence(timeout: 10))
+        print("S02B_PICKER_TARGET enabled=\(file.isEnabled) hittable=\(file.isHittable) frame=\(file.frame)")
+        XCTAssertTrue(file.isEnabled, "The real Files entry must accept this ebook type")
+        XCTAssertTrue(file.isHittable)
+        let fileCell = app.collectionViews["File View"].cells.containing(.staticText, identifier: file.label).firstMatch
+        XCTAssertTrue(fileCell.waitForExistence(timeout: 10)); XCTAssertTrue(fileCell.isEnabled)
+        fileCell.tap()
+        let confirm = app.buttons.matching(NSPredicate(format: "label == '打开' OR label == 'Open'")).firstMatch
+        if confirm.waitForExistence(timeout: 2), confirm.isHittable { confirm.tap() }
+        let libraryBook = app.buttons["library.book.\(expectedTitle)"]
+        let imported = libraryBook.waitForExistence(timeout: 30)
+        if !imported {
+            snapshot("system-picker-import-result-\(name)", app)
+            print("S00_NATIVE_IMPORT_RESULT \(app.debugDescription)")
+        }
+        XCTAssertTrue(imported)
+    }
+
     func testFilesPickerImportsSelectedTXTAndEPUB() throws {
         let app = XCUIApplication()
         app.launchArguments = ["--uitesting", "--reset-library", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
         app.launch()
-        func choose(_ filename: String, expectedTitle: String) {
-            let button = app.buttons["library.import"].firstMatch
-            XCTAssertTrue(button.waitForExistence(timeout: 30)); button.tap()
-            let name = (filename as NSString).deletingPathExtension
-            let file = app.staticTexts.matching(NSPredicate(format: "label == %@ OR label == %@", name, filename)).firstMatch
-            let sourceFolder = "eBOOK Import Test"
-            // iOS18 uses a generic navigation-bar identifier and exposes the
-            // directory title as a menu button, e.g. "eBOOK, 操作菜单".
-            let sourceTitle = app.navigationBars.buttons.matching(NSPredicate(
-                format: "label == %@ OR label BEGINSWITH %@", sourceFolder, sourceFolder + ","
-            )).firstMatch
-            func atExternalSource() -> Bool { app.navigationBars[sourceFolder].exists || sourceTitle.exists }
-            if !atExternalSource() {
-                let browse = app.tabBars["DOC.browsingModeTabBar"].buttons.matching(
-                    NSPredicate(format: "label == '浏览' OR label == 'Browse'")
-                ).firstMatch
-                XCTAssertTrue(browse.waitForExistence(timeout: 30)); browse.tap()
-                let folder = app.staticTexts[sourceFolder].firstMatch
-                if !folder.waitForExistence(timeout: 2) {
-                    let backToPhone = app.navigationBars.buttons.matching(NSPredicate(format:
-                        "label == 'On My iPhone' OR label == '我的iPhone' OR label == '我的 iPhone' OR label == '在我的 iPhone 上'"
-                    )).firstMatch
-                    if backToPhone.waitForExistence(timeout: 5) { backToPhone.tap() }
-                }
-                if !folder.waitForExistence(timeout: 2) {
-                    let phone = app.staticTexts.matching(NSPredicate(format:
-                        "label == 'On My iPhone' OR label == '我的iPhone' OR label == '我的 iPhone' OR label == '在我的 iPhone 上'"
-                    )).firstMatch
-                    if !phone.waitForExistence(timeout: 20) { print("S00_LOCATIONS_TREE \(app.debugDescription)") }
-                    XCTAssertTrue(phone.waitForExistence(timeout: 10)); phone.tap()
-                }
-                XCTAssertTrue(folder.waitForExistence(timeout: 20))
-                let folderCell = app.collectionViews["File View"].cells.containing(.staticText, identifier: sourceFolder).firstMatch
-                XCTAssertTrue(folderCell.waitForExistence(timeout: 10)); folderCell.tap()
-            }
-            let inSource = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in atExternalSource() }, object: app)
-            XCTAssertEqual(XCTWaiter.wait(for: [inSource], timeout: 10), .completed,
-                           "Select original files from the external system provider")
-            do {
-                // Both runtimes expose icon previews separately from filename
-                // activation. Use the same native List mode on 18.5 and26.5.
-                let more: XCUIElement
-                if #available(iOS 26.0, *) { more = app.buttons["OverflowBarButtonItem"] }
-                else { more = app.buttons.matching(NSPredicate(format: "label == '更多' OR label == 'More'")).firstMatch }
-                XCTAssertTrue(more.waitForExistence(timeout: 10)); more.tap()
-                let list = app.buttons.matching(NSPredicate(format: "label == '列表' OR label == 'List'")).firstMatch
-                if !list.waitForExistence(timeout: 10) { print("S00_PICKER_VIEW_MENU \(app.debugDescription)") }
-                XCTAssertTrue(list.waitForExistence(timeout: 2)); list.tap()
-            }
-            snapshot("system-picker-\(name)", app)
-            if !file.waitForExistence(timeout: 10) { print("S00_PICKER_TREE \(app.debugDescription)") }
-            XCTAssertTrue(file.waitForExistence(timeout: 10))
-            print("S02B_PICKER_TARGET enabled=\(file.isEnabled) hittable=\(file.isHittable) frame=\(file.frame)")
-            XCTAssertTrue(file.isEnabled, "The real Files entry must accept this ebook type")
-            XCTAssertTrue(file.isHittable)
-            let fileCell = app.collectionViews["File View"].cells.containing(.staticText, identifier: file.label).firstMatch
-            XCTAssertTrue(fileCell.waitForExistence(timeout: 10)); XCTAssertTrue(fileCell.isEnabled)
-            fileCell.tap()
-            let confirm = app.buttons.matching(NSPredicate(format: "label == '打开' OR label == 'Open'")).firstMatch
-            if confirm.waitForExistence(timeout: 2), confirm.isHittable { confirm.tap() }
-            let libraryBook = app.buttons["library.book.\(expectedTitle)"]
-            let imported = libraryBook.waitForExistence(timeout: 30)
-            if !imported {
-                snapshot("system-picker-import-result-\(name)", app)
-                print("S00_NATIVE_IMPORT_RESULT \(app.debugDescription)")
-            }
-            XCTAssertTrue(imported)
-        }
-        choose("sample_utf8.txt", expectedTitle: "sample_utf8")
-        choose("synthetic.epub", expectedTitle: "合成的清晨")
+        chooseExternalBook("sample_utf8.txt", expectedTitle: "sample_utf8", in: app)
+        chooseExternalBook("synthetic.epub", expectedTitle: "合成的清晨", in: app)
         XCTAssertEqual(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'library.book.'")).count, 2)
         snapshot("files-imported-library", app)
+    }
+
+    func testFilesPickerImportsTextPDFAndOpensReader() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["--uitesting", "--reset-library", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+        app.launch()
+        chooseExternalBook("format_text_layer.pdf", expectedTitle: "format_text_layer", in: app)
+        open(app, title: "format_text_layer")
+        showControls(app)
+        XCTAssertTrue(app.buttons["reader.speech"].exists)
+        app.buttons["reader.toc"].tap()
+        XCTAssertTrue(app.buttons["toc.entry.0"].waitForExistence(timeout: 10))
     }
 }

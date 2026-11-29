@@ -6,9 +6,15 @@ import UIKit
 /// read and creates the app-owned copy. Avoid a second picker-managed copy.
 @MainActor struct BookDocumentPicker: UIViewControllerRepresentable {
     let onSelection: (URL?) -> Void
+    static var supportedContentTypes: [UTType] {
+        let extensions = BookFileFormat.allCases.flatMap(\.fileExtensions)
+        let types = [.plainText, .pdf, .rtf, .html] + extensions.compactMap { UTType(filenameExtension: $0) }
+        var seen = Set<UTType>()
+        return types.filter { $0 != .data && seen.insert($0).inserted }
+    }
     func makeCoordinator() -> Coordinator { Coordinator(onSelection: onSelection) }
     func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
-        let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.plainText, UTType(filenameExtension: "epub") ?? .data], asCopy: false)
+        let picker = UIDocumentPickerViewController(forOpeningContentTypes: Self.supportedContentTypes, asCopy: false)
         picker.allowsMultipleSelection = false
         picker.shouldShowFileExtensions = true
         picker.delegate = context.coordinator

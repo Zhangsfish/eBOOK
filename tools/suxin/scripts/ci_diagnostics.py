@@ -14,6 +14,9 @@ EPUB_UI_METHOD = 'testHTMLVoidEPUBImportsReadsAndRestoresChapterNavigation'
 LOCALIZATION_CORE_CLASSES = {'LocalizationResourceTests', 'AppleSpeechLanguageTests', 'ReaderPaginationTests', 'EnglishTXTHeadingTests'}
 LOCALIZATION_READER_METHODS = {EPUB_UI_METHOD, 'testSuxinVoiceAndSeparateRatePersistWhileQuietReaderRemains'}
 LOCALIZATION_MODE_METHOD = 'testShelfAppearanceAndReaderThemePersistIndependently'
+FORMAT_CORE_CLASSES = {'PDFBookImportTests', 'StructuredBookImportTests', 'ComicBookImportTests',
+                       'AdditionalFormatImportTests', 'ReaderCoreTests', 'EPUBCompatibilityTests'}
+FORMAT_UI_METHOD = 'testFilesPickerImportsTextPDFAndOpensReader'
 
 
 def method_coverage(root, build, scope, summary):
@@ -32,6 +35,7 @@ def method_coverage(root, build, scope, summary):
                                 or (cls == 'ReaderUITests' and name in LOCALIZATION_READER_METHODS)
                                 or (cls == 'ReadingModesUITests' and name == LOCALIZATION_MODE_METHOD)))
                             or (scope == 'frontend' and cls == 'SuxinFrontendTests')
+                            or (scope == 'formats' and (cls in FORMAT_CORE_CLASSES or name == FORMAT_UI_METHOD))
                             or (scope == 'licensing' and (cls == 'LicenseUITests'
                                 or (cls == 'ReaderUITests' and name == EPUB_UI_METHOD)))
                             or (scope == 'reading' and (cls in ['ReaderPaginationTests', 'ReadingModesUITests']

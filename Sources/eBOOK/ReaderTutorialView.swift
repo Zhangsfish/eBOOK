@@ -8,7 +8,7 @@ struct ReaderTutorialView: View {
     @State private var page = 0
     private let titles = ["把好书放进书架", "按自己的习惯翻页", "需要时，打开阅读控制", "读累了，就听一会儿"].map(ReaderLocalization.text)
     private let captions = [
-        "点书架右上角的加号，从“文件”导入 EPUB 或 TXT。",
+        "点书架右上角的加号，从“文件”导入书籍。",
         "在书架设置里选择上下滚动或左右翻页。左右模式也可以点页面两侧翻页。",
         "点右下角三个点，打开返回、朗读、目录和字号。下方进度条可以跳转，点三个点收起。",
         "点喇叭打开朗读面板，再点播放。在阅读设置里调整语音和语速，收起面板也能继续听。"
@@ -136,7 +136,7 @@ private struct ReaderTutorialArtwork: View {
             }.padding(14).background(.white.opacity(0.75), in: RoundedRectangle(cornerRadius: 12))
                 .offset(y: 36 * (1 - phase(1.0, 2.0))).opacity(Double(phase(1.0, 1.7)))
             HStack(spacing: 16) {
-                Label("EPUB", systemImage: "doc"); Label("TXT", systemImage: "doc.text")
+                Label("EPUB", systemImage: "book"); Label("TXT", systemImage: "doc.text"); Label("PDF", systemImage: "doc")
             }.font(.caption).foregroundStyle(ink)
                 .offset(y: -10 * phase(0.6, 1.2)).opacity(Double(1 - phase(1.3, 2.1)))
             Spacer(minLength: 0)

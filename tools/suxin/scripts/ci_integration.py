@@ -11,14 +11,15 @@ import subprocess
 import sys
 import time
 from ci_diagnostics import (collect_crashes, method_coverage, EPUB_CORE_METHODS, EPUB_UI_METHOD,
-                            LOCALIZATION_CORE_CLASSES, LOCALIZATION_READER_METHODS, LOCALIZATION_MODE_METHOD)
+                            LOCALIZATION_CORE_CLASSES, LOCALIZATION_READER_METHODS, LOCALIZATION_MODE_METHOD,
+                            FORMAT_CORE_CLASSES, FORMAT_UI_METHOD)
 
 ROOT = Path(__file__).resolve().parents[3]
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--scope', choices=['frontend', 'integration', 'picker', 'reading', 'epub', 'licensing', 'localization', 'all'], default='integration')
+    parser.add_argument('--scope', choices=['frontend', 'integration', 'picker', 'reading', 'epub', 'licensing', 'localization', 'formats', 'all'], default='integration')
     args = parser.parse_args()
     build = ROOT / 'build'; build.mkdir(exist_ok=True)
     env = dict(os.environ)
@@ -49,7 +50,7 @@ def main():
     with (build / 's02b-boot.log').open('w') as log:
         subprocess.run(['xcrun', 'simctl', 'bootstatus', device['udid'], '-b'], env=env,
                        stdout=log, stderr=subprocess.STDOUT, check=True, timeout=600)
-    if args.scope in ['all', 'picker']:
+    if args.scope in ['all', 'picker', 'formats']:
         # Exercise the actual external-document contract. App-private/imported
         # library data is not a document provider for that same app.
         state = {'source_kind': 'original fixtures in external system LocalStorage, not reader library injection'}
@@ -94,7 +95,10 @@ def main():
         source.mkdir(parents=True, exist_ok=True)
         state['source_relative_to_group'] = 'File Provider Storage/eBOOK Import Test'
         state['files'] = []
-        for name in ['sample_utf8.txt', 'synthetic.epub']:
+        fixture_names = ['format_text_layer.pdf'] if args.scope == 'formats' else ['sample_utf8.txt', 'synthetic.epub']
+        if args.scope == 'all':
+            fixture_names.append('format_text_layer.pdf')
+        for name in fixture_names:
             original = ROOT / 'Tests/Fixtures' / name
             shutil.copyfile(original, source / name)
             data = (source / name).read_bytes()
@@ -104,7 +108,8 @@ def main():
     common = ['xcodebuild', '-project', 'eBOOK.xcodeproj', '-scheme', 'eBOOK',
               '-destination', 'id=' + device['udid'], '-derivedDataPath', 'build/S02B-DerivedData',
               '-parallel-testing-enabled', 'NO', 'CODE_SIGNING_ALLOWED=NO']
-    candidate_settings = ['MARKETING_VERSION=1.0', 'CURRENT_PROJECT_VERSION=53.1'] if args.scope == 'localization' else []
+    candidate_build = {'localization': '53.1', 'formats': '54.0'}.get(args.scope)
+    candidate_settings = ['MARKETING_VERSION=1.0', 'CURRENT_PROJECT_VERSION=' + candidate_build] if candidate_build else []
     common += candidate_settings
     def execute(argv, name, timeout):
         print('S02B_START', name, flush=True)
@@ -117,7 +122,7 @@ def main():
         raise RuntimeError('Actual App/test compilation failed')
     subprocess.run([sys.executable, 'tools/suxin/scripts/inspect_runtime.py', '--verify-spm-dir',
                     'build/S02B-DerivedData/SourcePackages'], cwd=ROOT, env=env, check=True)
-    if args.scope in ['all', 'picker', 'reading', 'epub', 'licensing', 'localization']:
+    if args.scope in ['all', 'picker', 'reading', 'epub', 'licensing', 'localization', 'formats']:
         app = build / 'S02B-DerivedData/Build/Products/Debug-iphonesimulator/eBOOK.app'
         if args.scope == 'localization':
             subprocess.run([sys.executable, 'scripts/verify_localization_bundle.py', '--app', str(app),
@@ -152,6 +157,9 @@ def main():
         command += ['-only-testing:EBookUITests/EnglishLocalizationUITests']
         command += ['-only-testing:EBookUITests/ReaderUITests/' + method for method in sorted(LOCALIZATION_READER_METHODS)]
         command += ['-only-testing:EBookUITests/ReadingModesUITests/' + LOCALIZATION_MODE_METHOD]
+    elif args.scope == 'formats':
+        command += ['-only-testing:EBookTests/' + cls for cls in sorted(FORMAT_CORE_CLASSES)]
+        command += ['-only-testing:EBookUITests/ReaderUITests/' + FORMAT_UI_METHOD]
     try:
         code = execute(command + ['test-without-building'], 'test', 1500)
     except subprocess.TimeoutExpired:
@@ -169,7 +177,7 @@ def main():
         collect_crashes(ROOT, build, device, env)
         raise
     finally:
-        if args.scope in ['all', 'picker']:
+        if args.scope in ['all', 'picker', 'formats']:
             # Fixed event names/counts only: no document names, paths or text.
             with (build / 's02b-import-diagnostics.log').open('w') as log:
                 try:
@@ -199,6 +207,8 @@ def main():
               'actual_counts': {key: summary[key] for key in ['totalTestCount', 'passedTests', 'failedTests', 'skippedTests']},
               'neural_audio_generation': neural, 'metrics': metrics, 'physical_device': 'NOT_RUN',
               'status': ({'frontend': 'PASS_NATIVE_FRONTEND_ONLY', 'picker': 'PASS_NATIVE_PICKER_ONLY', 'reading': 'PASS_NATIVE_READING_ONLY', 'epub': 'PASS_NATIVE_EPUB_ONLY', 'licensing': 'PASS_NATIVE_LICENSING_ONLY', 'localization': 'PASS_NATIVE_LOCALIZATION_ONLY'}.get(args.scope, 'PASS_NATIVE_INTEGRATION')) if not code else 'FAIL_ACTUAL_XCTEST'}
+    if args.scope == 'formats' and not code:
+        result['status'] = 'PASS_NATIVE_FORMAT_IMPORT'
     (build / 's02b-result.json').write_text(json.dumps(result, indent=2) + '\n')
     print(json.dumps(result), flush=True)
     if args.scope in ['integration', 'all'] and (not neural or len(metrics) != 2):
@@ -238,14 +248,13 @@ def main():
         shutil.copyfile(source, build / 'reader-metrics.json')
         subprocess.run([sys.executable, 'scripts/check_reader_metrics.py'], cwd=ROOT, env=env, check=True)
         shutil.copyfile(build / 'reader-metrics-summary.json', build / 's02b-reader-metrics-summary.json')
-    if args.scope in ['all', 'integration'] or (args.scope in ['picker', 'reading', 'epub', 'licensing', 'localization'] and not code):
+    if args.scope in ['all', 'integration'] or (args.scope in ['picker', 'reading', 'epub', 'licensing', 'localization', 'formats'] and not code):
         archive = ['xcodebuild', '-project', 'eBOOK.xcodeproj', '-scheme', 'eBOOK', '-configuration', 'Release',
                    '-destination', 'generic/platform=iOS', '-archivePath', 'build/S02B-device.xcarchive',
                    '-derivedDataPath', 'build/S02B-DerivedData', 'CODE_SIGNING_ALLOWED=NO', 'CODE_SIGNING_REQUIRED=NO',
                    *candidate_settings, 'archive']
-        # The existing device entry is frozen to historical0.1.0. The new
-        # unsigned localization candidate uses its own explicit1.0(53.1) archive.
-        legacy_entry = sdk[0] >= 26 and args.scope != 'localization'
+        # The existing device entry uses the historical 0.1.0 settings.
+        legacy_entry = sdk[0] >= 26 and not candidate_build
         if legacy_entry:
             if execute(['bash', 'scripts/ci_device.sh'], 'device-entry', 900):
                 raise RuntimeError('Actual original device-package entry failed')
@@ -258,9 +267,9 @@ def main():
         sys.path.insert(0, str(ROOT / 'scripts'))
         from verify_release_bundle import validate_resources
         resources = validate_resources(app)
-        if args.scope == 'localization':
+        if candidate_build:
             from verify_localization_bundle import validate_bundle
-            resources.update(validate_bundle(app, expected_version='1.0', expected_build='53.1'))
+            resources.update(validate_bundle(app, expected_version='1.0', expected_build=candidate_build))
         info = plistlib.loads((app / 'Info.plist').read_bytes())
         archs = output(['lipo', '-archs', str(app / 'eBOOK')])
         if archs != 'arm64' or info['UIBackgroundModes'] != ['audio']:

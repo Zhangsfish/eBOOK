@@ -48,7 +48,7 @@ struct ReaderView: View {
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("阅读控制")
-                        .accessibilityHint("打开返回、目录、字号、朗读和进度")
+                        .accessibilityHint("显示阅读选项和进度")
                         .accessibilityIdentifier("reader.controls")
                         .padding(.trailing, 8)
                     }
@@ -120,12 +120,14 @@ struct ReaderView: View {
                 Button { dismiss() } label: {
                     Image(systemName: "chevron.left").frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
                 }.accessibilityLabel("返回书架").accessibilityIdentifier("reader.back")
-                Button {
-                    showingControls = false; showingSpeech = true
-                } label: {
-                    Image(systemName: speech.book?.id == bookID && speech.status == .playing ? "speaker.wave.2.fill" : "speaker.wave.2")
-                        .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
-                }.accessibilityLabel("朗读控制").accessibilityIdentifier("reader.speech")
+                if library.record(bookID)?.format != "CBZ" {
+                    Button {
+                        showingControls = false; showingSpeech = true
+                    } label: {
+                        Image(systemName: speech.book?.id == bookID && speech.status == .playing ? "speaker.wave.2.fill" : "speaker.wave.2")
+                            .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
+                    }.accessibilityLabel("朗读控制").accessibilityIdentifier("reader.speech")
+                }
                 Button {
                     tocQuery = ""
                     showingControls = false; showingTOC = true

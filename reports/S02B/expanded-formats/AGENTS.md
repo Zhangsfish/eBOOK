@@ -1,0 +1,11 @@
+# Expanded import formats
+
+The owner requested direct local import of more ebook formats after the 53.1
+phone handoff. Work starts at `294a35d3d049b76895609b3d298dda3b595cb728` in a
+separate `codex/expanded-book-formats` worktree. The release branch and Apple
+records are outside this task. `tasks/OWNER_EXPANDED_FORMATS.md` defines scope.
+
+- `translations.json` is the bilingual source catalog for new reader messages.
+- `DELIVERY.md` records format boundaries, CI evidence and the next review gate.
+- Test inputs are original in-memory documents or `Tests/Fixtures/format_text_layer.pdf`.
+  The owner's PDF is for local verification only and never enters the repo or CI.

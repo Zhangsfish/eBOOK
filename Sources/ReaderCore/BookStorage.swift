@@ -1,5 +1,27 @@
 import Foundation
 import CryptoKit
+import UIKit
+
+enum BookFileFormat: String, CaseIterable {
+    case txt, epub, pdf, fb2, fbz, docx, odt, rtf, html, markdown, cbz
+
+    var fileExtensions: [String] {
+        switch self {
+        case .html: return ["html", "htm", "xhtml"]
+        case .markdown: return ["md", "markdown"]
+        default: return [rawValue]
+        }
+    }
+
+    var maximumBytes: Int {
+        switch self {
+        case .txt, .markdown: return TextDecoder.maximumBytes
+        case .pdf: return 128 * 1024 * 1024
+        case .rtf, .html: return 8 * 1024 * 1024
+        default: return 64 * 1024 * 1024
+        }
+    }
+}
 
 public struct BookStorage: Sendable {
     public let root: URL
@@ -123,49 +145,56 @@ final class BookBuilder {
 public enum BookImporter {
     public static func importFile(_ source: URL, storage: BookStorage, encoding: TextEncoding? = nil) throws -> BookRecord {
         let suffix = source.pathExtension.lowercased()
-        guard ["txt", "epub"].contains(suffix) else { throw ReaderError.unsupported("仅支持 TXT 和 EPUB 文件。") }
+        guard let format = BookFileFormat.allCases.first(where: { $0.fileExtensions.contains(suffix) }) else {
+            throw ReaderError.unsupported("不支持这个文件格式。")
+        }
         let values = try source.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey])
-        let limit = suffix == "txt" ? TextDecoder.maximumBytes : 64 * 1024 * 1024
+        let limit = format.maximumBytes
         guard values.isRegularFile == true, let size = values.fileSize, size > 0 else { throw ReaderError.invalid("请选择非空的普通文件。") }
-        guard size <= limit else { throw ReaderError.tooLarge("文件过大：TXT 上限 32 MiB，EPUB 上限 64 MiB。") }
+        guard size <= limit else {
+            throw ReaderError.tooLarge(ReaderLocalization.format("文件过大。%@ 上限为 %d MiB。", suffix.uppercased(), limit / (1024 * 1024)))
+        }
         let id = UUID(), fm = FileManager.default
         let staging = storage.root.appendingPathComponent(".import-\(id.uuidString)", isDirectory: true)
         try fm.createDirectory(at: staging, withIntermediateDirectories: true)
         do {
             let copy = staging.appendingPathComponent("source.\(suffix)")
-            try boundedCopy(from: source, to: copy, limit: limit)
+            let fingerprint = try boundedCopy(from: source, to: copy, limit: limit)
             let copiedSize = try copy.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
             guard copiedSize > 0, copiedSize <= limit else { throw ReaderError.tooLarge("复制后的文件大小超出限制。") }
-            let data = try Data(contentsOf: copy, options: .mappedIfSafe)
             let builder = try BookBuilder(directory: staging)
+            let title = source.deletingPathExtension().lastPathComponent
             let document: BookDocument
-            if suffix == "txt" {
-                let decoded = try TextDecoder.decode(data, hint: encoding)
-                let headings = TXTHeadings.detect(in: decoded.text)
-                var line = 0
-                var failure: Error?
-                if headings[0] == nil {
-                    try builder.beginChapter(ReaderLocalization.text(headings.isEmpty ? "正文" : "开篇"))
-                }
-                decoded.text.enumerateLines { value, stop in
-                    do {
-                        if let heading = headings[line] { try builder.beginChapter(heading) }
-                        let paragraph = value.trimmingCharacters(in: .whitespaces)
-                        if !paragraph.isEmpty { try builder.append(paragraph) }
-                        line += 1
-                    } catch { failure = error; stop = true }
-                }
-                if let failure { throw failure }
-                try builder.flush()
-                let toc = headings.isEmpty ? [] : builder.chapters.enumerated().map {
-                    TOCEntry(id: $0.offset, title: $0.element.title, block: $0.element.firstBlock)
-                }
-                document = try builder.finish(title: source.deletingPathExtension().lastPathComponent,
-                    author: nil, encoding: decoded.encoding, toc: toc, heuristic: !headings.isEmpty)
+            if format == .pdf {
+                document = try PDFBookParser.parse(copy, builder: builder, fallbackTitle: title)
             } else {
-                document = try EPUBParser.parse(data, builder: builder, fallbackTitle: source.deletingPathExtension().lastPathComponent)
+                let data = try Data(contentsOf: copy, options: .mappedIfSafe)
+                switch format {
+                case .txt, .markdown:
+                    let decoded = try TextDecoder.decode(data, hint: encoding)
+                    document = try indexText(decoded.text, builder: builder, title: title,
+                                             encoding: decoded.encoding, markdown: format == .markdown)
+                case .rtf:
+                    guard data.starts(with: Data("{\\rtf".utf8)),
+                          let text = try? NSAttributedString(data: data, options: [.documentType: NSAttributedString.DocumentType.rtf], documentAttributes: nil).string else {
+                        throw ReaderError.invalid("文件不是有效的 RTF 文档。")
+                    }
+                    guard text.utf16.count <= 8 * 1024 * 1024 else {
+                        throw ReaderError.tooLarge("文档正文或章节超过解析上限。")
+                    }
+                    document = try indexText(text.replacingOccurrences(of: "\u{FFFC}", with: ""), builder: builder, title: title)
+                case .epub:
+                    document = try EPUBParser.parse(data, builder: builder, fallbackTitle: title)
+                case .html:
+                    document = try EPUBParser.parseStandaloneHTML(data, builder: builder, fallbackTitle: title)
+                case .fb2, .fbz, .docx, .odt:
+                    document = try StructuredBookParser.parse(data, format: format.rawValue, builder: builder, fallbackTitle: title)
+                case .cbz:
+                    document = try ComicBookParser.parse(data, builder: builder, fallbackTitle: title)
+                case .pdf:
+                    preconditionFailure("PDF is parsed directly from the local file URL")
+                }
             }
-            let fingerprint = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
             try fm.moveItem(at: staging, to: storage.directory(for: id))
             return BookRecord(id: id, title: document.title, author: document.author, format: suffix.uppercased(), fingerprint: fingerprint)
         } catch {
@@ -174,18 +203,57 @@ public enum BookImporter {
         }
     }
 
-    private static func boundedCopy(from source: URL, to destination: URL, limit: Int) throws {
+    private static func indexText(_ text: String, builder: BookBuilder, title: String,
+                                  encoding: TextEncoding? = nil, markdown: Bool = false) throws -> BookDocument {
+        let headings = TXTHeadings.detect(in: text)
+        var line = 0
+        var failure: Error?
+        var hasHeadings = !headings.isEmpty
+        if !markdown, headings[0] == nil {
+            try builder.beginChapter(ReaderLocalization.text(headings.isEmpty ? "正文" : "开篇"))
+        }
+        text.enumerateLines { value, stop in
+            do {
+                var paragraph = value.trimmingCharacters(in: .whitespaces)
+                let markdownHeading: String?
+                if markdown, paragraph.hasPrefix("#"),
+                   let prefix = paragraph.range(of: #"^#{1,6}[ \t]+"#, options: .regularExpression) {
+                    paragraph.removeSubrange(prefix)
+                    markdownHeading = paragraph.isEmpty ? nil : paragraph
+                } else { markdownHeading = nil }
+                if let heading = markdownHeading ?? headings[line], !heading.isEmpty {
+                    hasHeadings = true
+                    try builder.beginChapter(heading)
+                }
+                if !paragraph.isEmpty {
+                    if builder.chapters.isEmpty { try builder.beginChapter(ReaderLocalization.text("正文")) }
+                    try builder.append(paragraph)
+                }
+                line += 1
+            } catch { failure = error; stop = true }
+        }
+        if let failure { throw failure }
+        try builder.flush()
+        let toc = hasHeadings ? builder.chapters.enumerated().map {
+            TOCEntry(id: $0.offset, title: $0.element.title, block: $0.element.firstBlock)
+        } : []
+        return try builder.finish(title: title, author: nil, encoding: encoding, toc: toc, heuristic: hasHeadings)
+    }
+
+    private static func boundedCopy(from source: URL, to destination: URL, limit: Int) throws -> String {
         guard FileManager.default.createFile(atPath: destination.path, contents: nil) else { throw ReaderError.invalid("无法保存书籍文件。") }
         let input = try FileHandle(forReadingFrom: source)
         defer { try? input.close() }
         let output = try FileHandle(forWritingTo: destination)
         defer { try? output.close() }
-        var total = 0
+        var total = 0, fingerprint = SHA256()
         while let data = try input.read(upToCount: 256 * 1024), !data.isEmpty {
             total += data.count
             guard total <= limit else { throw ReaderError.tooLarge("导入中文件大小超出限制。") }
             try output.write(contentsOf: data)
+            fingerprint.update(data: data)
         }
         try output.synchronize()
+        return fingerprint.finalize().map { String(format: "%02x", $0) }.joined()
     }
 }
