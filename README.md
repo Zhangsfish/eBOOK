@@ -12,7 +12,8 @@ Apple returned VALID / APP_STORE_ELIGIBLE; the owner group shows it is testing.
 
 The required-reason manifest and privacy policy are repaired. Original bilingual
 review samples, accurate Notes/EN description and six iPhone store images per
-locale are saved. Current English iPad material is still being completed.
+locale are saved. English iPad material remains BLOCKED_CAPTURE after the last
+native selection/import check failed; no complete new set was uploaded.
 [Delivery/evidence](reports/RELEASE/2026-11-29/remediation/DELIVERY.md) ·
 [Phone test and real recording](reports/RELEASE/2026-11-29/remediation/PHONE_TEST_AND_RECORDING.md) ·
 [Original samples](https://zhangsfish.github.io/eBOOK/app/review/owner-trial-samples.zip).

@@ -64,9 +64,9 @@ UserDefaults/CA92.1保留。归档/签名桥接强制检查三类声明；添加
   英文书籍和原生英文UI。中文旧单张仅从该组移除，素材库及原始本地来源保留。
 - 英文iPhone素材沿用此前真实c0c0a3a采图；相对06c的App Sources只有PrivacyInfo改变，
   没有宣称是06c新采图。详见[STORE_IPHONE_REUSE.json](STORE_IPHONE_REUSE.json)。
-- 当前英文iPad新采图仍待；两次真实harness失败保留，不能算作reader回归失败或成功素材。
-  [第一次](CAPTURE_FAILURE_46253647783.md)、[第二次](CAPTURE_FAILURE_46255047689.md)。
-  第三次仅改采图harness并固定App06c，运行结果将在实际完成后补入。
+- 当前英文iPad采图为**BLOCKED_CAPTURE**；实际最后运行已越过菜单定位，但最后原创TXT
+  未观察到导入完成，失败原因尚未唯一定位。四次失败保留，不并入21项结果，也不当成功素材。
+  没有完整七图/新的英文iPad商店上传；原素材保留。[真实结果及停止点](IPAD_CAPTURE_RESULT.md)。
 - [ASC_PREPARATION_READBACK.json](ASC_PREPARATION_READBACK.json)记录真实草稿状态；无视频附件，未Add for Review。
 
 ## 留给机主与仍未闭环事项
@@ -75,7 +75,7 @@ UserDefaults/CA92.1保留。归档/签名桥接强制检查三类声明；添加
 不卸载、不清库、不录私人书目。先试录10秒并回听，若系统录屏没有真实朗读音轨，
 用另一台设备拍手机及真实声音。视频私下传回，不进公开仓库。
 
-公开再提审仍有两类独立缺口：
+公开再提审仍有三类独立缺口：
 
 1. **SDK材料仍BLOCKED。** 实际最终静态链接证明Abseil2865、Protobuf5338活符号；
    Abseil原清单已随包，但ORT供应方签名、Protobuf精确版本清单、ORT API用途/声明及
@@ -84,6 +84,8 @@ UserDefaults/CA92.1保留。归档/签名桥接强制检查三类声明；添加
 2. **中国区仍待本App适用性答复/真实申报材料。** 现有eBOOK案例保持，不新建付费服务，
    不制造备案号或复制别的App签字。只有收到相关答复或明确补件后再准备对应文件。
    [只需机主配合的具体三项](CHINA_OWNER_ITEMS.md)。中美同步发行目标尚未达成。
+3. **英文iPad完整流程/素材BLOCKED_CAPTURE。** 最后一轮真实失败保留，菜单问题有推进，
+   最终选择/导入原因未闭环，未上传替代英文iPad图。由agent继续负责，机主iPhone录屏不能代替。
 
 到手机反馈及真实视频返回前，停止新增功能、换模型、重复签名上传和再次送审。
 不自行合并/发布；可复用的上架经验skill留到真正公开发行并核对区域后沉淀。

@@ -26,3 +26,10 @@ remain separate. No new feature/model work, duplicate upload, merge, resubmissio
 or public release before feedback. Store captures/tool revisions never change
 the shipped06c identity. Old worker preparation files retain their dated scope;
 their NOT_RUN statements are superseded only by explicit current evidence.
+
+IPAD_CAPTURE_RESULT.md records the final actual46258055776 failure, tool924ed4f,
+reader06c. Native List button was reached; last river selection/import did not
+produce its Library book. BLOCKED_CAPTURE, no complete current English iPad set or
+new tablet upload. Do not collapse this failed method into21PASS or manufacture
+core screenshots from diagnostic menu images. No further CI in this handoff;
+phone owner tests/video are next.

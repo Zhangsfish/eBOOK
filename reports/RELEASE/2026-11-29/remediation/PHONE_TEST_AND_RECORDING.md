@@ -8,6 +8,9 @@
 `owner-trial-samples.zip`并解压到“文件”；录屏只用其中的原创样本，避开私人书目
 和账号信息。
 
+更新后先确认原书库和续读位置还在。此前导入报错的那本EPUB也可私下重试；
+只反馈成功或具体错误，不录它的正文，也不用再上传整本书。
+
 [下载原创手机试用样本](https://zhangsfish.github.io/eBOOK/app/review/owner-trial-samples.zip)
 
 ## 先试这三件事

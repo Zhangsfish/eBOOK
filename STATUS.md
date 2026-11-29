@@ -18,8 +18,9 @@
   stays BLOCKED for unverified supplier signature, exact Protobuf/ORT materials
   and Apple recognition. No substitute or model change.
 - Actual ASC53.1 selected, bilingual original samples/accurate Review Notes and
-  EN description saved; six iPhone screenshots accepted in each locale. Current
-  English iPad capture remains pending. Previous capture failures are retained.
+  EN description saved; six iPhone screenshots accepted in each locale. English
+  iPad complete capture remains BLOCKED_CAPTURE; actual final TXT selection/import
+  outcome is unconfirmed. All capture failures are retained.
 - Old52.1 review submission remains Removed; current version is Prepare for
   Submission with MANUAL selected, no new Add for Review. China applicability /
   AIGC/security materials remain unresolved; China+US target is not achieved.
