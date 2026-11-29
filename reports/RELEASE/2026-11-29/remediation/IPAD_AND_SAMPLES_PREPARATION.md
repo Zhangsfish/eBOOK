@@ -69,3 +69,10 @@ ZIP为20,502bytes，SHA-256：
 `b8af35f0ef9e062afff29fe5e70980ae81a381531ab301e18c2bfc1e0b4e201e`。
 4本书、2份README和1份SAMPLES.json，共7成员；CRC/逐成员/重复生成通过。
 公开HTTPS200、下载后ZIP和ASC附件接收仍由Root执行，本子任务不宣称已经发布。
+
+## Root后续实际记录
+
+上述为worker准备快照。Root现已匿名HTTPS200逐字节/ZIP验收（PUBLIC_READBACK.json），
+并将owner-trial-samples.zip实际上传到ASC审核附件。App已由既有桥接签名为1.0(53.1)，
+实际AppleVALID/APP_STORE_ELIGIBLE并向原机主内部组开放；见DELIVERY.md和SIGNED_UPLOAD.json。
+新iPad采图的前两次失败保留，后续实际结果单独追加；准备检查不能替代采图通过。

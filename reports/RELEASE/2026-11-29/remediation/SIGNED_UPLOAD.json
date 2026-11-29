@@ -1,0 +1,81 @@
+{
+  "app_source_sha": "06c10399132e8bc82845345b22bc0e656baea417",
+  "bridge_sha": "34a57fdf9a3e2a1234ae6f37a334e3168c4db0f6",
+  "run_url": "https://github.com/Zhangsfish/lecture-asset/actions/runs/46254895528",
+  "run_status": "completed",
+  "run_conclusion": "success",
+  "version": "1.0",
+  "build": "53.1",
+  "signed_contract": {
+    "appReview": "NOT_SUBMITTED_BY_THIS_WORKFLOW",
+    "app_store_profile": true,
+    "build": "53.1",
+    "compiled_age_runtime_absent": true,
+    "ipa_bytes": 69170555,
+    "ipa_sha256": "b0dcfcb02d5268f89ca629db22b2d347720315b69f599c8fdc127a7440a2ab0f",
+    "metadata_verified": true,
+    "profile_not_expired": true,
+    "signed_age_key_absent": true,
+    "signed_distribution_verified": true,
+    "source_sha": "06c10399132e8bc82845345b22bc0e656baea417",
+    "version": "1.0"
+  },
+  "paired_archive": {
+    "build": "53.1",
+    "no_map_sha256": "da2003c96b2d203b5770e8bc23db3bd0fc90b0b069019d3e74eb14d6da74f975",
+    "source_sha": "06c10399132e8bc82845345b22bc0e656baea417",
+    "with_map_sha256": "da2003c96b2d203b5770e8bc23db3bd0fc90b0b069019d3e74eb14d6da74f975"
+  },
+  "packaging": {
+    "action": "REMOVE_UNUSED_EMBEDDED_ONNX_FRAMEWORK",
+    "app_bytes_after": 93206210,
+    "app_executable_sha256": "da2003c96b2d203b5770e8bc23db3bd0fc90b0b069019d3e74eb14d6da74f975",
+    "app_executable_unchanged": true,
+    "dynamic_onnx_dependency": false,
+    "model_sha256": "5dbe3500e7d36835e073dad4f3502a579ae497f62c0a6574c736345237e1e7aa",
+    "no_map_baseline_sha256": "da2003c96b2d203b5770e8bc23db3bd0fc90b0b069019d3e74eb14d6da74f975",
+    "privacy_manifest_sha256": "dba4ec9f8d57a60579b47d5e8badb824423d5436ae0f96679f5c337213a25106",
+    "privacy_required_reason_categories_verified": 3,
+    "privacy_required_reasons": {
+      "NSPrivacyAccessedAPICategoryFileTimestamp": [
+        "C617.1"
+      ],
+      "NSPrivacyAccessedAPICategorySystemBootTime": [
+        "35F9.1"
+      ],
+      "NSPrivacyAccessedAPICategoryUserDefaults": [
+        "CA92.1"
+      ]
+    },
+    "removed_bytes": 33798,
+    "removed_framework_binary_sha256": "12b81c32782c08831fcac2e24ea942d956adadee786a93b621c5c130e8248264",
+    "resource_files_verified": 6,
+    "runtime_source_notice_files_verified": 2,
+    "static_OrtGetApiBase_defined": true,
+    "static_link_proof": "ACTIVE_STATIC_ARCHIVE_LINK_MAP"
+  },
+  "same_ipa_digest_checks": [
+    {
+      "digest_verified": true,
+      "same_verified_ipa_sha256": "b0dcfcb02d5268f89ca629db22b2d347720315b69f599c8fdc127a7440a2ab0f"
+    },
+    {
+      "digest_verified": true,
+      "same_verified_ipa_sha256": "b0dcfcb02d5268f89ca629db22b2d347720315b69f599c8fdc127a7440a2ab0f"
+    },
+    {
+      "digest_verified": true,
+      "same_verified_ipa_sha256": "b0dcfcb02d5268f89ca629db22b2d347720315b69f599c8fdc127a7440a2ab0f"
+    }
+  ],
+  "apple_readback": {
+    "processingState": "VALID",
+    "buildAudienceType": "APP_STORE_ELIGIBLE",
+    "queryDate": "2026-11-29T11:06:56Z"
+  },
+  "sdk_public_status": "BLOCKED",
+  "review_submission": "NOT_RUN",
+  "public_release": "NOT_RUN",
+  "physical_phone_test": "NOT_RUN",
+  "video": "NOT_RUN"
+}

@@ -14,3 +14,15 @@ Original fixtures only. Sensitive bridge logs, IPA and account data stay ignored
 Current-build phone/video/long-listening remain NOT_RUN until owner supplies them.
 Root owns cross-repo bridge/browser/account operations; workers own assigned files
 and do not independently commit, trigger CI, upload or change shared status.
+
+Actual owner handoff: App06c10399132e8bc82845345b22bc0e656baea417, signed
+1.0(53.1), bridge34a57fdf9a3e2a1234ae6f37a334e3168c4db0f6/run46254895528
+SUCCESS. AppleVALID/APP_STORE_ELIGIBLE and original owner group正在测试.
+DELIVERY.md is the current result, SIGNED_UPLOAD/evidence are safe actual outputs,
+ASC_PREPARATION_READBACK records the saved draft, PHONE_TEST_AND_RECORDING is the
+owner card. Actual18.5/26.5 each21/21; phone install/functions/video stillNOT_RUN.
+SDK_PRIVACY keeps publicBLOCKED despite the successful package audit. China items
+remain separate. No new feature/model work, duplicate upload, merge, resubmission
+or public release before feedback. Store captures/tool revisions never change
+the shipped06c identity. Old worker preparation files retain their dated scope;
+their NOT_RUN statements are superseded only by explicit current evidence.

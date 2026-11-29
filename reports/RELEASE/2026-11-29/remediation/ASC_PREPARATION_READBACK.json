@@ -1,0 +1,37 @@
+{
+  "observed_local_date": "2026-11-29",
+  "method": "Actual App Store Connect UI through in-app browser",
+  "app": "eBOOK Reader Lab",
+  "version": "1.0",
+  "build_selected_and_saved": "53.1",
+  "version_state": "PREPARE_FOR_SUBMISSION",
+  "existing_owner_internal_group": {
+    "new_build_row": "1.0(53.1)",
+    "status_displayed": "正在测试",
+    "expiry_days_displayed": 90,
+    "existing_tester_count": 1,
+    "owner_installed": "NOT_RUN"
+  },
+  "manual_release_checked": true,
+  "review_attachment": "owner-trial-samples.zip",
+  "review_notes_saved": "REVIEW_NOTES_SAVED.txt",
+  "english_description_saved": "EN_DESCRIPTION_SAVED.txt",
+  "iphone_medium_screenshots": {
+    "en-US": {
+      "count_displayed": "6/10",
+      "first_actual_preview_visual": "English marketing copy, English book text and native English UI",
+      "files_manifest": "STORE_IPHONE_REUSE.json"
+    },
+    "zh-Hans": {
+      "count_displayed": "6/10",
+      "file_names_verified": 6,
+      "old_single_image": "Removed from this set only; source retained in media library and local evidence"
+    }
+  },
+  "ipad_english_current_capture": "PENDING",
+  "video_attached": false,
+  "china_aigc_security_banner": "MISSING_INFORMATION",
+  "new_review_submission": "NOT_RUN",
+  "public_release": "NOT_RUN",
+  "account_contacts": "Intentionally omitted"
+}

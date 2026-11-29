@@ -2,32 +2,28 @@
 
 A focused iOS ebook reader for user-imported EPUB/TXT books, with a calm, high-quality Mandarin text-to-speech experience.
 
-## English interface candidate — built, not uploaded
+## Owner phone trial — TestFlight 1.0(53.1) available
 
-The native interface now supports English and Simplified Chinese, including
-settings, chapters, tutorial, feedback, errors and accessibility labels. Existing
-book contents and saved positions retain their original language and identity.
-English TXT Chapter headings are supported; Suxin remains a Chinese voice.
+The native English/Simplified Chinese candidate is available in the existing
+owner internal group. Update in TestFlight without uninstalling to retain books.
+Actual App `06c10399132e8bc82845345b22bc0e656baea417` passed21/21 focused tests
+on each of iOS18.5 and26.5, arm64 archives and final signed-package checks.
+Apple returned VALID / APP_STORE_ELIGIBLE; the owner group shows it is testing.
 
-Candidate **1.0(53.1)** at App sourcec0c0a3a passed21/21 focused tests on each of
-iOS18.5/26.5, unsigned arm64 Release archives and compiled bilingual resources.
-Seven actual English Release captures now drive the English six-card store preview.
-This candidate is **READY_FOR_AUDIT**, unsigned and not uploaded; it has not replaced
-the old52.1 build. [Delivery and exact evidence](reports/S02B/english-localization/DELIVERY.md).
+The required-reason manifest and privacy policy are repaired. Original bilingual
+review samples, accurate Notes/EN description and six iPhone store images per
+locale are saved. Current English iPad material is still being completed.
+[Delivery/evidence](reports/RELEASE/2026-11-29/remediation/DELIVERY.md) ·
+[Phone test and real recording](reports/RELEASE/2026-11-29/remediation/PHONE_TEST_AND_RECORDING.md) ·
+[Original samples](https://zhangsfish.github.io/eBOOK/app/review/owner-trial-samples.zip).
 
-## First App Store release — withdrawn for readiness audit
-
-**The owner-requested withdrawal of1.0(52.1) completed on2026-11-29**;
-Apple shows **Removed / DeveloperRejected**. The previousNov28 submission remains
-historical evidence. No new submission or public release has occurred.
-Current availability selection is USA only, free, with **MANUAL release** retained
-for the intended China+US launch. China compliance remains unresolved.
-The readiness audit found a required-reason API manifest omission and inaccurate
-cache-management policy text; final English signing, SDK privacy materials,
-iPad English and exact-build phone/demo evidence still need completion.
-[Current audit and roles](reports/RELEASE/2026-11-29/RELEASE_READINESS_AUDIT.md) ·
-[Actual withdrawal/settings](reports/RELEASE/2026-11-29/asc-readback.json) ·
-[Support/privacy](https://zhangsfish.github.io/eBOOK/app/support.html).
+**WAITING_OWNER_FEEDBACK / PUBLIC_READINESS_BLOCKED / NOT_RESUBMITTED / NOT_LIVE.**
+Actual phone installation, speech and demo recording await the owner. The previous
+52.1 submission remains withdrawn; current53.1 is a saved preparation draft with
+MANUAL release. SDK supplier/privacy materials and China compliance remain open.
+The intended China+US public launch has not occurred. No merge or new features.
+[SDK evidence](reports/RELEASE/2026-11-29/remediation/SDK_PRIVACY.md) ·
+[China items](reports/RELEASE/2026-11-29/remediation/CHINA_OWNER_ITEMS.md).
 
 ## Retained delivery: EPUB compatibility repair
 

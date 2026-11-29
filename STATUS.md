@@ -1,31 +1,34 @@
 # Project Status
 
-## Current owner task — release remedies and phone handoff (2026-11-29)
+## Current owner task — phone candidate available (2026-11-29)
 
-- **READY / IN_PROGRESS**: [Owner task](tasks/OWNER_RELEASE_REMEDIATION.md).
-  Owner requests all agent-side audit remedies and installable phone candidate;
-  owner will test and record real video. Existing PR12/branch, no merge/release or
-  resubmission before feedback. Focused code/material/SDK/archive checks and existing
-  bridge are authorized. Evidence under reports/RELEASE/2026-11-29/remediation/.
-  Old withdrawal/audit below remains historical; no new build claimed yet.
+- **TESTFLIGHT_AVAILABLE / WAITING_OWNER_FEEDBACK / PUBLIC_READINESS_BLOCKED /
+  NOT_RESUBMITTED / NOT_LIVE**. [Owner task](tasks/OWNER_RELEASE_REMEDIATION.md),
+  [actual delivery and evidence](reports/RELEASE/2026-11-29/remediation/DELIVERY.md).
+  **1.0(53.1)** is actually available to the existing owner group. Compiled/tested
+  App `06c10399132e8bc82845345b22bc0e656baea417`; bridge
+  `34a57fdf9a3e2a1234ae6f37a334e3168c4db0f6` / run46254895528 SUCCESS,
+  Apple VALID / APP_STORE_ELIGIBLE and actual group row “正在测试”.
+- Actual iOS18.5/Xcode16.4 and iOS26.5/Xcode26.6 each21PASS/0FAIL/0SKIP;
+  arm64 archives/6 model resources/2 notices/3 privacy categories/4 localization
+  tables PASS. Final IPA/reference consistency verified. New neural synthesis,
+  physical upgrade/function/long listening/video are NOT_RUN, pending owner.
+- App SystemBootTime declaration, package assertions and truthful privacy policy
+  are repaired. SDK exact-source Abseil manifest is included; SDK public status
+  stays BLOCKED for unverified supplier signature, exact Protobuf/ORT materials
+  and Apple recognition. No substitute or model change.
+- Actual ASC53.1 selected, bilingual original samples/accurate Review Notes and
+  EN description saved; six iPhone screenshots accepted in each locale. Current
+  English iPad capture remains pending. Previous capture failures are retained.
+- Old52.1 review submission remains Removed; current version is Prepare for
+  Submission with MANUAL selected, no new Add for Review. China applicability /
+  AIGC/security materials remain unresolved; China+US target is not achieved.
+- [Phone/real recording card](reports/RELEASE/2026-11-29/remediation/PHONE_TEST_AND_RECORDING.md).
+  Stop feature development, duplicate uploads and resubmission pending owner
+  feedback/video. Existing PR12; do not merge or claim public release. Release
+  pitfalls skill remains deferred until actual public release/region verification.
 
-## Current release — withdrawn for readiness audit (2026-11-29)
-
-- **WITHDRAWN / AUDIT_COMPLETE / REMEDIATION_PENDING / NOT_RESUBMITTED / NOT_LIVE**.
-  Owner explicitly requested withdrawal before checking both prior release handoffs.
-  Actual1.0(52.1) submission now **已移除**; App navigation **DeveloperRejected**.
-  This is owner withdrawal, not Apple review rejection. [Audit and roles](reports/RELEASE/2026-11-29/RELEASE_READINESS_AUDIT.md) · [Actual sanitized readback](reports/RELEASE/2026-11-29/asc-readback.json).
-- Current settings read back: USA only/USD0/MANUAL; age4+, SharedLocationNo and
-  DatingNo; publishedNoData label and both locale privacy URLs. China AIGC/security
-  still缺少信息. Current notes/attachment remain old52.1 and original samples ZIP;
-  no demo video. China/US coordinated launch remains a target, not achieved.
-- Confirmed App SystemBootTime/35F9.1 manifest omission and inaccurate cache-management
-  policy statement need repair. New English signed candidate, SDK privacy audit,
-  English iPad and exact-build phone/demo evidence remain open. No code changes,
-  CI, signature/upload, resubmission or release in this audit. Future release skill
-  is deferred until actual public release and region verification.
-
-## Owner English app follow-up —2026-11-29
+## Retained English implementation step —2026-11-29
 
 - READY_FOR_AUDIT / UNSIGNED_BUILD_VERIFIED / NOT_UPLOADED: [task](tasks/OWNER_ENGLISH_LOCALIZATION.md), existing PR12/branch.
   Owner requests actual English UI, rebuild and English-native store screenshots.

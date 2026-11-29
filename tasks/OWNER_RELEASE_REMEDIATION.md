@@ -1,6 +1,6 @@
 # Owner release remediation and phone handoff —2026-11-29
 
-READY. Owner explicitly asks to complete all agent-operable audit remedies and
+DELIVERED_FOR_OWNER_PHONE_TRIAL / WAITING_OWNER_FEEDBACK. Owner explicitly asks to complete all agent-operable audit remedies and
 deliver an installable build; owner will perform phone testing and record video.
 Use existing codex/s02b-suxin-ios-integration / PR12. Preserve all current work.
 
@@ -26,3 +26,12 @@ the owner, invent filing numbers or claim another App's exemption. The release
 pitfalls skill is deferred until actual release/region verification.
 
 Reports/evidence: reports/RELEASE/2026-11-29/remediation/.
+
+## Actual owner handoff
+
+1.0(53.1) is signed, AppleVALID/APP_STORE_ELIGIBLE and actually available in the
+existing owner group. App06c10399132e8bc82845345b22bc0e656baea417; see
+[delivery](../reports/RELEASE/2026-11-29/remediation/DELIVERY.md). State is
+WAITING_OWNER_FEEDBACK / PUBLIC_READINESS_BLOCKED / NOT_RESUBMITTED. Phone and
+video remainNOT_RUN. No new feature, repeat upload, resubmission, merge or release
+before feedback; SDK/China technical and truthful paperwork gaps remain separate.

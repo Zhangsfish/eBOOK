@@ -1,0 +1,128 @@
+{
+  "api_category_coverage": {
+    "FileTimestamp": {
+      "declared_in_host_manifest": true,
+      "sdk_purpose_verified": false
+    },
+    "SystemBootTime": {
+      "declared_in_host_manifest": true,
+      "sdk_purpose_verified": false
+    }
+  },
+  "build": "53.1",
+  "components": {
+    "Abseil": {
+      "active_ort_map_symbols": 0,
+      "final_defined_symbols": 0,
+      "final_presence": "UNKNOWN_STRIPPED_OR_NOT_PROVEN",
+      "runtime_defined_symbols": 2876
+    },
+    "Protobuf": {
+      "active_ort_map_symbols": 0,
+      "final_defined_symbols": 0,
+      "final_presence": "UNKNOWN_STRIPPED_OR_NOT_PROVEN",
+      "runtime_defined_symbols": 5339
+    }
+  },
+  "executable": {
+    "code_sections_sha256": "6a653a2473d6d35724678d70ef91b995f5474894567a0e1087f2ae8102571f0e",
+    "sha256": "3d6048259f7e1a6b8eb533d0755b2e4202f5304b962d27b8031f8e12a2a9b715",
+    "uuid": "a6c38caf9fd531beba2db5fafc5ab6a7"
+  },
+  "final_api_probes": {
+    "category_probes": {
+      "FileTimestamp": [
+        "_fstat",
+        "_stat"
+      ],
+      "SystemBootTime": [
+        "systemUptime"
+      ]
+    },
+    "context_required_symbols": [
+      "_clock_gettime",
+      "_sysctl",
+      "_sysctlbyname"
+    ]
+  },
+  "input_kind": "APP",
+  "internal_phone_gate": "EVIDENCE_RECORDED_PUBLIC_GAPS_DO_NOT_BLOCK_INTERNAL_PHONE",
+  "limits": [
+    "Symbol probes are not exhaustive call-graph, data-collection or required-reason-purpose validation.",
+    "Archive presence differs from final dead-stripped code; a map without reference is caller-associated.",
+    "App reasons are not copied to a supplier SDK; upstream Abseil empty API list covers Abseil only.",
+    "No Apple validation, upstream SDK signature or public compliance approval is inferred."
+  ],
+  "link_map": {
+    "active_component_symbol_counts": {},
+    "ort_live": false,
+    "status": "NOT_PROVIDED"
+  },
+  "manifests": [
+    {
+      "accessed_api_reasons": {},
+      "collected_data_entry_count": 0,
+      "path": "AbseilPrivacy.bundle/PrivacyInfo.xcprivacy",
+      "sha256": "f232217ae9edf2ab6a541a28eff50cfe05303c2b4756fff95cca72eccbc3b898",
+      "tracking": false
+    },
+    {
+      "accessed_api_reasons": {
+        "NSPrivacyAccessedAPICategoryFileTimestamp": [
+          "C617.1"
+        ],
+        "NSPrivacyAccessedAPICategorySystemBootTime": [
+          "35F9.1"
+        ],
+        "NSPrivacyAccessedAPICategoryUserDefaults": [
+          "CA92.1"
+        ]
+      },
+      "collected_data_entry_count": 0,
+      "path": "PrivacyInfo.xcprivacy",
+      "sha256": "dba4ec9f8d57a60579b47d5e8badb824423d5436ae0f96679f5c337213a25106",
+      "tracking": false
+    }
+  ],
+  "public_blockers": [
+    "ORT_SUPPLIER_SIGNATURE_NOT_VERIFIED",
+    "PROTOBUF_EXACT_VERSION_MANIFEST_UNAVAILABLE",
+    "ORT_OWN_REQUIRED_API_PURPOSES_NOT_VERIFIED",
+    "SDK_RESOURCE_BUNDLE_APPLE_RECOGNITION_NOT_VERIFIED",
+    "ORT_FINAL_ACTIVE_LINK_NOT_PROVEN",
+    "LISTED_SDK_FINAL_PRESENCE_INCOMPLETE"
+  ],
+  "public_status": "BLOCKED",
+  "runtime": {
+    "api_probes_by_object": {
+      "prelinked_objects.o": {
+        "category_probes": {
+          "FileTimestamp": [
+            "_fstat",
+            "_stat"
+          ]
+        },
+        "context_required_symbols": [
+          "_clock_gettime",
+          "_sysctl",
+          "_sysctlbyname"
+        ]
+      }
+    },
+    "archive_sha256": "2c2299acbb461d26d4bac4bc85985d40e7c7177ed6072703ae0846d88b0b4599",
+    "component_defined_symbol_counts": {
+      "Abseil": 2876,
+      "Protobuf": 5339
+    },
+    "device_binary_sha256": "45f514c9eeb397c1047af5e00050c8e84ecd37c75c7db12854bdef48e86b2be4",
+    "object_members": [
+      "prelinked_objects.o"
+    ],
+    "privacy_manifest_count": 0,
+    "signature_resource_count": 0,
+    "source_rebuild_verified": false
+  },
+  "schema_version": 1,
+  "scope": "FINAL_BINARY_AND_SDK_MATERIALS_NOT_PUBLIC_COMPLIANCE_CLEARANCE",
+  "version": "1.0"
+}
