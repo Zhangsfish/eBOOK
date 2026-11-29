@@ -17,10 +17,12 @@ reference workflow, not an invented skill. Native screen pixels stay authentic.
 ## Files
 - scripts/: deterministic composition/preview and validation.
 - copy.json / STORYBOARD.md: bilingual feature claims and six-card narrative.
-- provenance.json: source screenshots and source revision/factual limitations.
+- captures/INPUTS.json and CAPTURE_PROVENANCE.json: verified source screenshot
+  hashes, safe CI provenance and frozen source revision.
 - output/: final PNGs/contact sheets/HTML/ZIP for owner review.
-- Source raw screenshots remain local ignored CI artifact directories; use only
-  verified original project texts and no private/commercial books or audio.
+- Raw CI downloads remain in local ignored artifact directories. Only selected,
+  verified original-text PNGs and safe provenance can enter captures/.
+  No private/commercial books or audio.
 
 ## Constraints
 No shipping App/model/workflow changes without need for genuine capture. Preserve

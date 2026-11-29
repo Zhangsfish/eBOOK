@@ -64,12 +64,14 @@ final class StoreShowcaseCaptureTests: XCTestCase {
         let expectedFolder = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in inFolder() }, object: app)
         XCTAssertEqual(XCTWaiter.wait(for: [expectedFolder], timeout: 15), .completed,
                        "Import must come from the actual external Files directory")
-        let more = app.buttons.matching(NSPredicate(format: "label == '更多' OR label == 'More'")).firstMatch
-        if more.waitForExistence(timeout: 3), more.isHittable {
-            more.tap()
-            let list = app.buttons.matching(NSPredicate(format: "label == '列表' OR label == 'List'")).firstMatch
-            ready(list); list.tap()
-        }
+        // Match the already-executed native-picker regression: icon previews
+        // and filename activation differ, so List mode is a required state.
+        let more: XCUIElement
+        if #available(iOS 26.0, *) { more = app.buttons["OverflowBarButtonItem"] }
+        else { more = app.buttons.matching(NSPredicate(format: "label == '更多' OR label == 'More'")).firstMatch }
+        ready(more); more.tap()
+        let list = app.buttons.matching(NSPredicate(format: "label == '列表' OR label == 'List'")).firstMatch
+        ready(list); list.tap()
         let basename = (filename as NSString).deletingPathExtension
         let file = app.staticTexts.matching(NSPredicate(format: "label == %@ OR label == %@", filename, basename)).firstMatch
         ready(file, 20); XCTAssertTrue(file.isEnabled)

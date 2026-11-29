@@ -35,6 +35,8 @@ def main():
     configuration = source.get('configuration', 'UNKNOWN')
     if not args.allow_draft:
         assert configuration == 'Release', 'Final candidate requires real Release captures'
+        assert sha(manifest['capture_inputs_file']) == manifest['capture_inputs_sha256']
+    expected_sizes = {'iphone': [1320, 2868], 'ipad': [2064, 2752], 'iphone-medium': [1206, 2622]}
     all_rows = manifest['masters'] + manifest['upload_derivatives']
     groups = defaultdict(list); details = []
     for row in all_rows:
@@ -43,6 +45,7 @@ def main():
             im.load()
             assert im.format == 'PNG' and im.mode == 'RGB'
             assert list(im.size) == row['pixels'] and 'transparency' not in im.info
+            assert row['pixels'] == expected_sizes[row['device']]
             assert hashlib.sha256(im.info['icc_profile']).hexdigest() == manifest['icc_sha256']
             if row['device'] == 'iphone-medium':
                 assert sha(row['master']) == row['master_sha256']
@@ -55,6 +58,9 @@ def main():
                 changed = None
             else:
                 assert sha(row['capture']) == row['capture_sha256']
+                if not args.allow_draft:
+                    assert row['capture_sha256'] == row['verified_capture']['sha256']
+                    assert Path(row['capture']).stat().st_size == row['verified_capture']['bytes']
                 changed = screen_difference(row, im)
                 assert changed == 0, ('Native screen was repainted', path, changed)
                 for text in row['external_text_bounds']:
@@ -68,6 +74,8 @@ def main():
                             'mode': 'RGB', 'icc': 'sRGB_PRESENT', 'sha256': sha(path),
                             'native_screen_changed_pixels': changed})
             groups[(row['device'], row['locale'])].append(row)
+    if not args.allow_draft:
+        assert set(groups) == {(device, locale) for device in expected_sizes for locale in ['en', 'zh-Hans']}
     for key, rows in groups.items():
         assert sorted(row['index'] for row in rows) == [1, 2, 3, 4, 5, 6], key
         if key[0] != 'iphone-medium':
@@ -96,17 +104,21 @@ def main():
               'files': details}
     (out/'VALIDATION.json').write_text(json.dumps(report, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
     # Portable review bundle: exact upload-size phone PNGs, native iPad posters,
-    # two phone contact sheets and a small readme, not CI logs or private paths.
+    # contact sheets and an offline HTML preview, not CI logs or private paths.
     packaged = [(Path(row['file']), f'iphone-medium/{row["locale"]}/{Path(row["file"]).name}')
                 for row in manifest['upload_derivatives']]
     packaged += [(Path(row['file']), f'ipad-13/{row["locale"]}/{Path(row["file"]).name}')
                  for row in manifest['masters'] if row['device'] == 'ipad']
-    for locale in ['zh-Hans', 'en']:
-        p = out/f'CONTACT-iphone-{locale}.png'
-        if p.exists(): packaged.append((p, f'previews/{p.name}'))
+    for device in ['iphone', 'ipad']:
+        for locale in ['zh-Hans', 'en']:
+            p = out/f'CONTACT-{device}-{locale}.png'
+            if p.exists(): packaged.append((p, f'previews/{p.name}'))
+    portable_html = (out/'preview.html').read_text(encoding='utf-8').replace(
+        'masters/iphone/', 'iphone-medium/').replace('masters/ipad/', 'ipad-13/').encode('utf-8')
     readme = ('eBOOK bilingual promotional display cards - owner review draft.\n'
               'iphone-medium:1206x2622 RGB/sRGB; ipad-13:2064x2752 when included.\n'
-              'Each language has6 individual PNGs, ordered01-06.\n'
+              'Open preview.html after extracting the entire ZIP. No network required.\n'
+              'Each language has6 individual PNGs per device, ordered01-06.\n'
               'English promotional text shows the actual current Chinese app UI.\n'
               'Not uploaded to App Store Connect; pending owner visual approval.\n').encode('utf-8')
     archive = out/'eBOOK-bilingual-store-preview.zip'
@@ -116,8 +128,17 @@ def main():
             z.writestr(info, path.read_bytes())
         info = ZipInfo('README.txt', (2026, 11, 29, 0, 0, 0)); info.compress_type = ZIP_DEFLATED
         z.writestr(info, readme)
+        info = ZipInfo('preview.html', (2026, 11, 29, 0, 0, 0)); info.compress_type = ZIP_DEFLATED
+        z.writestr(info, portable_html)
     with ZipFile(archive) as z:
-        assert z.testzip() is None and len(z.namelist()) == len(packaged)+1
+        assert z.testzip() is None and len(z.namelist()) == len(packaged)+2
+        from html.parser import HTMLParser
+        class ImageLinks(HTMLParser):
+            def handle_starttag(self, tag, attrs):
+                if tag in ['a', 'img']:
+                    links = dict(attrs)
+                    assert links.get('href', links.get('src')) in z.namelist()
+        ImageLinks().feed(z.read('preview.html').decode('utf-8'))
     print(f'PASS:{len(details)} PNGs; native-screen differences0; ZIP CRC PASS; {negative}')
 
 

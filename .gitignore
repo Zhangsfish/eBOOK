@@ -1,5 +1,7 @@
 # Local-only imported books and generated performance fixtures
 /.local-test-data/
+# Locally delivered, reproducible promotional export bundle
+/marketing/store-showcase-20261129/output/
 
 # Xcode / SwiftPM
 .DS_Store

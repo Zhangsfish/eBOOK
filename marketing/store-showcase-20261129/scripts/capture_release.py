@@ -115,16 +115,23 @@ def main():
     if Path('/Applications/Xcode_16.4.app').is_dir(): env['DEVELOPER_DIR']='/Applications/Xcode_16.4.app/Contents/Developer'
     def get(command):
         return subprocess.check_output(command,cwd=reader,env=env,stderr=subprocess.DEVNULL,text=True).strip()
-    def execute(command,stage,timeout=1200):
+    def execute(command,stage,timeout=1200,attempts=1):
         print('SHOWCASE_STAGE_START '+stage,flush=True)
         log_path=private/(stage+'.log')
-        timed_out=False
-        with log_path.open('w') as log:
-            try:
-                result=subprocess.run(command,cwd=reader,env=env,stdout=log,stderr=subprocess.STDOUT,timeout=timeout)
-            except subprocess.TimeoutExpired:
-                timed_out=True
-        if timed_out or result.returncode!=0:
+        passed=False
+        for attempt in range(attempts):
+            timed_out=False; result=None
+            with log_path.open('a') as log:
+                log.write('ATTEMPT '+str(attempt+1)+'\n'); log.flush()
+                try:
+                    result=subprocess.run(command,cwd=reader,env=env,stdout=log,stderr=subprocess.STDOUT,timeout=timeout)
+                except subprocess.TimeoutExpired:
+                    timed_out=True
+            if not timed_out and result.returncode==0:
+                passed=True; break
+            if attempt+1<attempts:
+                print('SHOWCASE_STAGE_RETRY '+stage+' attempt='+str(attempt+2),flush=True)
+        if not passed:
             output.mkdir(parents=True,exist_ok=True)
             diagnostic={'status':'FAIL','stage':stage,'timeout':timed_out,
                         'exit_code':None if timed_out else result.returncode,
@@ -167,10 +174,6 @@ def main():
             created.append(device)
             execute(['xcrun','simctl','boot',device],key+'-boot',120)
             execute(['xcrun','simctl','bootstatus',device,'-b'],key+'-bootstatus',900)
-            execute(['xcrun','simctl','ui',device,'appearance','light'],key+'-appearance',60)
-            execute(['xcrun','simctl','status_bar',device,'override','--time','9:41','--dataNetwork','wifi',
-                     '--wifiMode','active','--wifiBars','3','--cellularMode','active','--cellularBars','4',
-                     '--batteryState','charged','--batteryLevel','100'],key+'-status',60)
             common=['xcodebuild','-project','eBOOK.xcodeproj','-scheme','eBOOK','-configuration','Release',
                     '-destination','platform=iOS Simulator,id='+device,'-derivedDataPath',str(derived),
                     '-parallel-testing-enabled','NO','CODE_SIGNING_ALLOWED=NO','ENABLE_TESTABILITY=YES',
@@ -185,6 +188,13 @@ def main():
                 require(all(token not in binary for token in (b'--test-import',b'--reset-library',b'.ui-test-library')),
                         'DEBUG_IMPORT_HOOK_IN_RELEASE_BINARY')
             execute(['xcrun','simctl','install',device,str(app)],key+'-install',120)
+            # A new runtime can report bootstatus complete before SpringBoard's
+            # UI service responds. Let the real Release build/install complete
+            # first, retain each private attempt, and fail closed after 2x180s.
+            execute(['xcrun','simctl','ui',device,'appearance','light'],key+'-appearance',180,attempts=2)
+            execute(['xcrun','simctl','status_bar',device,'override','--time','9:41','--dataNetwork','wifi',
+                     '--wifiMode','active','--wifiBars','3','--cellularMode','active','--cellularBars','4',
+                     '--batteryState','charged','--batteryLevel','100'],key+'-status',180)
             # Observe the real system Files group, matching the existing native
             # picker regression; never invent a group or write App library data.
             execute(['xcrun','simctl','launch',device,'com.apple.DocumentsApp'],key+'-files',60)

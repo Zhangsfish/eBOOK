@@ -1,4 +1,5 @@
 name: Original Release store showcase capture
+# Keep new-runtime SpringBoard readiness bounded before authentic UI capture.
 on:
   push:
     branches: [codex/s02b-suxin-ios-integration]
