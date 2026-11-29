@@ -28,7 +28,7 @@ def method_coverage(root, build, scope, summary):
             if len(classes) != 1:
                 raise ValueError('Expected one explicit XCTestCase class per source file')
             cls = classes[0]
-            for name in re.findall(r'^\s*func\s+(test\w+)\s*\(', source, re.MULTILINE):
+            for name in re.findall(r'^\s*(?:@\w+[ \t]+)*func\s+(test\w+)\s*\(', source, re.MULTILINE):
                 selected = (scope == 'all' or (scope == 'integration' and cls.startswith('Suxin'))
                             or (scope == 'localization' and (cls in LOCALIZATION_CORE_CLASSES
                                 or cls == 'EnglishLocalizationUITests'
