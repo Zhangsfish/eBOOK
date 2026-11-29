@@ -70,7 +70,9 @@ struct ZIPArchive {
     }
 
     func read(_ path: String, maximum: Int = 8 * 1024 * 1024) throws -> Data {
-        guard let entry = entries[path], !path.hasSuffix("/") else { throw ReaderError.invalid("EPUB 缺少资源：\(path.prefix(120))") }
+        guard let entry = entries[path], !path.hasSuffix("/") else {
+            throw ReaderError.invalid(ReaderLocalization.format("EPUB 缺少资源：%@", String(path.prefix(120))))
+        }
         guard entry.uncompressed <= maximum else { throw ReaderError.tooLarge("EPUB 资源超出解析上限。") }
         let local = entry.localOffset
         guard try data.u32(local) == 0x04034B50, try data.u16(local + 6) == entry.flags,

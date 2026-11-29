@@ -6,7 +6,8 @@ public enum ReaderError: Error, LocalizedError {
     case tooLarge(String)
     public var errorDescription: String? {
         switch self {
-        case .invalid(let message), .unsupported(let message), .tooLarge(let message): return message
+        case .invalid(let message), .unsupported(let message), .tooLarge(let message):
+            return ReaderLocalization.text(message)
         }
     }
 }
@@ -126,19 +127,28 @@ public struct BookRecord: Codable, Identifiable, Sendable {
 public enum ReaderTheme: String, Codable, CaseIterable, Sendable {
     case light, warm, dark
     public var title: String {
-        switch self { case .light: return "明亮"; case .warm: return "护眼"; case .dark: return "夜间" }
+        switch self {
+        case .light: return ReaderLocalization.text("明亮")
+        case .warm: return ReaderLocalization.text("护眼")
+        case .dark: return ReaderLocalization.text("夜间")
+        }
     }
 }
 
 public enum ReadingMode: String, Codable, CaseIterable, Sendable {
     case vertical, horizontal
-    public var title: String { self == .vertical ? "上下滚动" : "左右翻页" }
+    public var title: String { ReaderLocalization.text(self == .vertical ? "上下滚动" : "左右翻页") }
 }
 
 public enum ShelfAppearance: String, Codable, CaseIterable, Sendable {
     case system, light, warm, dark
     public var title: String {
-        switch self { case .system: return "跟随系统"; case .light: return "正常"; case .warm: return "护眼"; case .dark: return "夜间" }
+        switch self {
+        case .system: return ReaderLocalization.text("跟随系统")
+        case .light: return ReaderLocalization.text("正常")
+        case .warm: return ReaderLocalization.text("护眼")
+        case .dark: return ReaderLocalization.text("夜间")
+        }
     }
 }
 

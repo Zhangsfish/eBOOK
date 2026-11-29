@@ -1,0 +1,382 @@
+{
+  "EPUB XHTML 缺少 body。": {
+    "en": "The EPUB page has no body element.",
+    "zh-Hans": "EPUB XHTML 缺少 body。"
+  },
+  "EPUB XML 文字过多。": {
+    "en": "The EPUB XML contains too much text.",
+    "zh-Hans": "EPUB XML 文字过多。"
+  },
+  "EPUB XML 文档过大。": {
+    "en": "The EPUB XML document is too large.",
+    "zh-Hans": "EPUB XML 文档过大。"
+  },
+  "EPUB XML 结构过于复杂。": {
+    "en": "The EPUB XML structure is too complex.",
+    "zh-Hans": "EPUB XML 结构过于复杂。"
+  },
+  "EPUB XML/XHTML 格式损坏。": {
+    "en": "The EPUB contains malformed XML or XHTML.",
+    "zh-Hans": "EPUB XML/XHTML 格式损坏。"
+  },
+  "EPUB ZIP 容器无效或过大。": {
+    "en": "The EPUB archive is invalid or too large.",
+    "zh-Hans": "EPUB ZIP 容器无效或过大。"
+  },
+  "EPUB ZIP 文件偏移无效。": {
+    "en": "The EPUB archive has an invalid file offset.",
+    "zh-Hans": "EPUB ZIP 文件偏移无效。"
+  },
+  "EPUB ZIP 本地目录不一致。": {
+    "en": "The EPUB archive's local header is inconsistent.",
+    "zh-Hans": "EPUB ZIP 本地目录不一致。"
+  },
+  "EPUB ZIP 正文范围无效。": {
+    "en": "The EPUB archive has an invalid data range.",
+    "zh-Hans": "EPUB ZIP 正文范围无效。"
+  },
+  "EPUB ZIP 目录大小不一致。": {
+    "en": "The EPUB archive's directory size is inconsistent.",
+    "zh-Hans": "EPUB ZIP 目录大小不一致。"
+  },
+  "EPUB ZIP 目录损坏。": {
+    "en": "The EPUB archive's directory is damaged.",
+    "zh-Hans": "EPUB ZIP 目录损坏。"
+  },
+  "EPUB ZIP 被截断。": {
+    "en": "The EPUB archive is incomplete.",
+    "zh-Hans": "EPUB ZIP 被截断。"
+  },
+  "EPUB ZIP 资源长度不一致。": {
+    "en": "An EPUB resource has an inconsistent length.",
+    "zh-Hans": "EPUB ZIP 资源长度不一致。"
+  },
+  "EPUB manifest 标识无效或重复。": {
+    "en": "The EPUB manifest contains invalid or duplicate identifiers.",
+    "zh-Hans": "EPUB manifest 标识无效或重复。"
+  },
+  "EPUB spine 含有缺失或非 XHTML 章节。": {
+    "en": "The EPUB reading order includes a missing or unsupported chapter.",
+    "zh-Hans": "EPUB spine 含有缺失或非 XHTML 章节。"
+  },
+  "EPUB 不允许 XML 实体声明。": {
+    "en": "XML entity declarations are not supported in EPUB files.",
+    "zh-Hans": "EPUB 不允许 XML 实体声明。"
+  },
+  "EPUB 不允许外部 XML 实体。": {
+    "en": "External XML entities are not supported in EPUB files.",
+    "zh-Hans": "EPUB 不允许外部 XML 实体。"
+  },
+  "EPUB 不允许符号链接。": {
+    "en": "Symbolic links are not supported in EPUB files.",
+    "zh-Hans": "EPUB 不允许符号链接。"
+  },
+  "EPUB 不允许自定义 XML 实体。": {
+    "en": "Custom XML entities are not supported in EPUB files.",
+    "zh-Hans": "EPUB 不允许自定义 XML 实体。"
+  },
+  "EPUB 中的资源地址无法读取。": {
+    "en": "An EPUB resource address could not be read.",
+    "zh-Hans": "EPUB 中的资源地址无法读取。"
+  },
+  "EPUB 单个资源过大或使用 ZIP64。": {
+    "en": "An EPUB resource is too large or uses ZIP64.",
+    "zh-Hans": "EPUB 单个资源过大或使用 ZIP64。"
+  },
+  "EPUB 压缩数据损坏或长度不一致。": {
+    "en": "The EPUB's compressed data is damaged or has an inconsistent length.",
+    "zh-Hans": "EPUB 压缩数据损坏或长度不一致。"
+  },
+  "EPUB 已加密或压缩方式不受支持。": {
+    "en": "The EPUB is encrypted or uses an unsupported compression method.",
+    "zh-Hans": "EPUB 已加密或压缩方式不受支持。"
+  },
+  "EPUB 文件中的资源路径无效。": {
+    "en": "The EPUB contains an invalid resource path.",
+    "zh-Hans": "EPUB 文件中的资源路径无效。"
+  },
+  "EPUB 缺少 manifest 或 spine。": {
+    "en": "The EPUB is missing its manifest or reading order.",
+    "zh-Hans": "EPUB 缺少 manifest 或 spine。"
+  },
+  "EPUB 缺少根文档。": {
+    "en": "The EPUB is missing its root document.",
+    "zh-Hans": "EPUB 缺少根文档。"
+  },
+  "EPUB 解压资源总量超过 96 MiB。": {
+    "en": "The EPUB's expanded resources exceed 96 MiB.",
+    "zh-Hans": "EPUB 解压资源总量超过 96 MiB。"
+  },
+  "EPUB 资源 CRC 校验失败。": {
+    "en": "An EPUB resource failed its integrity check.",
+    "zh-Hans": "EPUB 资源 CRC 校验失败。"
+  },
+  "EPUB 资源超出解析上限。": {
+    "en": "An EPUB resource exceeds the processing limit.",
+    "zh-Hans": "EPUB 资源超出解析上限。"
+  },
+  "EPUB 资源路径为空。": {
+    "en": "An EPUB resource path is empty.",
+    "zh-Hans": "EPUB 资源路径为空。"
+  },
+  "EPUB 资源路径越界。": {
+    "en": "An EPUB resource path points outside the book.",
+    "zh-Hans": "EPUB 资源路径越界。"
+  },
+  "EPUB 阅读顺序为空或过长。": {
+    "en": "The EPUB reading order is empty or too long.",
+    "zh-Hans": "EPUB 阅读顺序为空或过长。"
+  },
+  "EPUB 缺少资源：%@": {
+    "en": "The EPUB is missing a resource: %@",
+    "zh-Hans": "EPUB 缺少资源：%@"
+  },
+  "GB18030 四字节序列不完整。": {
+    "en": "A GB18030 four-byte sequence is incomplete.",
+    "zh-Hans": "GB18030 四字节序列不完整。"
+  },
+  "GBK 字节序列无效。": {
+    "en": "A GBK byte sequence is invalid.",
+    "zh-Hans": "GBK 字节序列无效。"
+  },
+  "TXT 文件为空。": {
+    "en": "The TXT file is empty.",
+    "zh-Hans": "TXT 文件为空。"
+  },
+  "TXT 没有可阅读的正文。": {
+    "en": "The TXT file has no readable text.",
+    "zh-Hans": "TXT 没有可阅读的正文。"
+  },
+  "TXT 编码无效，请另存为 UTF-8 后重新导入。": {
+    "en": "The TXT encoding is invalid. Save it as UTF-8 and import it again.",
+    "zh-Hans": "TXT 编码无效，请另存为 UTF-8 后重新导入。"
+  },
+  "TXT 超过 32 MiB，请先拆分文件。": {
+    "en": "The TXT file exceeds 32 MiB. Split it into smaller files first.",
+    "zh-Hans": "TXT 超过 32 MiB，请先拆分文件。"
+  },
+  "UTF-16 代理对不完整。": {
+    "en": "A UTF-16 surrogate pair is incomplete.",
+    "zh-Hans": "UTF-16 代理对不完整。"
+  },
+  "UTF-16 代理对无效。": {
+    "en": "A UTF-16 surrogate pair is invalid.",
+    "zh-Hans": "UTF-16 代理对无效。"
+  },
+  "UTF-16 字节数不是偶数。": {
+    "en": "The UTF-16 file has an odd number of bytes.",
+    "zh-Hans": "UTF-16 字节数不是偶数。"
+  },
+  "不支持 UTF-32，请转换为 UTF-8。": {
+    "en": "UTF-32 is not supported. Convert the file to UTF-8.",
+    "zh-Hans": "不支持 UTF-32，请转换为 UTF-8。"
+  },
+  "不支持分卷、ZIP64 或超过 4096 项的 EPUB。": {
+    "en": "Split archives, ZIP64, and EPUBs with over 4,096 entries are not supported.",
+    "zh-Hans": "不支持分卷、ZIP64 或超过 4096 项的 EPUB。"
+  },
+  "书籍没有可阅读的正文。": {
+    "en": "This book has no readable text.",
+    "zh-Hans": "书籍没有可阅读的正文。"
+  },
+  "仅支持 TXT 和 EPUB 文件。": {
+    "en": "Choose a TXT or EPUB file.",
+    "zh-Hans": "仅支持 TXT 和 EPUB 文件。"
+  },
+  "复制后的文件大小超出限制。": {
+    "en": "The copied file exceeds the size limit.",
+    "zh-Hans": "复制后的文件大小超出限制。"
+  },
+  "导入中文件大小超出限制。": {
+    "en": "The file exceeded the size limit during import.",
+    "zh-Hans": "导入中文件大小超出限制。"
+  },
+  "找不到 EPUB ZIP 目录。": {
+    "en": "The EPUB archive's directory could not be found.",
+    "zh-Hans": "找不到 EPUB ZIP 目录。"
+  },
+  "文件不是有效 EPUB。": {
+    "en": "This file is not a valid EPUB.",
+    "zh-Hans": "文件不是有效 EPUB。"
+  },
+  "文件含有无效替换字符或二进制控制字符。": {
+    "en": "The file contains invalid replacement characters or binary control characters.",
+    "zh-Hans": "文件含有无效替换字符或二进制控制字符。"
+  },
+  "文件提供程序未返回可读取的文件。": {
+    "en": "The file provider did not return a readable file.",
+    "zh-Hans": "文件提供程序未返回可读取的文件。"
+  },
+  "文件过大：TXT 上限 32 MiB，EPUB 上限 64 MiB。": {
+    "en": "The file is too large. The limit is 32 MiB for TXT and 64 MiB for EPUB.",
+    "zh-Hans": "文件过大：TXT 上限 32 MiB，EPUB 上限 64 MiB。"
+  },
+  "无法保存书籍文件。": {
+    "en": "The book file could not be saved.",
+    "zh-Hans": "无法保存书籍文件。"
+  },
+  "无法准备本地语音播放。": {
+    "en": "Audio playback could not be prepared.",
+    "zh-Hans": "无法准备本地语音播放。"
+  },
+  "无法创建正文文件。": {
+    "en": "The book's text file could not be created.",
+    "zh-Hans": "无法创建正文文件。"
+  },
+  "无法初始化 EPUB 解压器。": {
+    "en": "The EPUB decompressor could not be started.",
+    "zh-Hans": "无法初始化 EPUB 解压器。"
+  },
+  "无法识别 TXT 编码，请另存为 UTF-8 后重新导入。": {
+    "en": "The TXT encoding could not be detected. Save it as UTF-8 and import it again.",
+    "zh-Hans": "无法识别 TXT 编码，请另存为 UTF-8 后重新导入。"
+  },
+  "无法读取 TXT 文字，请另存为 UTF-8 后重新导入。": {
+    "en": "The TXT text could not be read. Save it as UTF-8 and import it again.",
+    "zh-Hans": "无法读取 TXT 文字，请另存为 UTF-8 后重新导入。"
+  },
+  "朗读已停止，请再次播放。": {
+    "en": "Reading has stopped. Tap Play to start again.",
+    "zh-Hans": "朗读已停止，请再次播放。"
+  },
+  "未找到可用的系统语音，请在 iOS 设置的辅助功能→朗读内容中下载。": {
+    "en": "No system voice is available. Download a voice in iOS Settings > Accessibility.",
+    "zh-Hans": "未找到可用的系统语音，请在 iOS 设置的辅助功能→朗读内容中下载。"
+  },
+  "正文文件损坏，请重新导入。": {
+    "en": "The book's text file is damaged. Import the book again.",
+    "zh-Hans": "正文文件损坏，请重新导入。"
+  },
+  "正文索引损坏。": {
+    "en": "The book's text index is damaged.",
+    "zh-Hans": "正文索引损坏。"
+  },
+  "苏心朗读暂时不可用，请重试或改用系统语音。": {
+    "en": "Suxin is unavailable. Try again or choose a system voice.",
+    "zh-Hans": "苏心朗读暂时不可用，请重试或改用系统语音。"
+  },
+  "苏心模型未能加载，请改用系统语音。": {
+    "en": "Suxin could not load. Choose a system voice.",
+    "zh-Hans": "苏心模型未能加载，请改用系统语音。"
+  },
+  "苏心资源校验失败，请改用系统语音或更新应用。": {
+    "en": "Suxin's files failed their integrity check. Choose a system voice or update the app.",
+    "zh-Hans": "苏心资源校验失败，请改用系统语音或更新应用。"
+  },
+  "苏心资源版本不完整，请更新应用。": {
+    "en": "Suxin's files are incomplete. Update the app.",
+    "zh-Hans": "苏心资源版本不完整，请更新应用。"
+  },
+  "苏心资源缺失，请改用系统语音或更新应用。": {
+    "en": "Suxin's files are missing. Choose a system voice or update the app.",
+    "zh-Hans": "苏心资源缺失，请改用系统语音或更新应用。"
+  },
+  "苏心资源缺失，请选择系统语音。": {
+    "en": "Suxin's files are missing. Choose a system voice.",
+    "zh-Hans": "苏心资源缺失，请选择系统语音。"
+  },
+  "请选择非空的普通文件。": {
+    "en": "Choose a non-empty file.",
+    "zh-Hans": "请选择非空的普通文件。"
+  },
+  "这份文件使用 GB18030 编码，请另存为 UTF-8 后重新导入。": {
+    "en": "This file uses GB18030. Save it as UTF-8 and import it again.",
+    "zh-Hans": "这份文件使用 GB18030 编码，请另存为 UTF-8 后重新导入。"
+  },
+  "这本 EPUB 含有加密内容，无法导入。": {
+    "en": "This EPUB contains encrypted content and cannot be imported.",
+    "zh-Hans": "这本 EPUB 含有加密内容，无法导入。"
+  },
+  "书架无法读取：%@": {
+    "en": "Could not load your library: %@",
+    "zh-Hans": "书架无法读取：%@"
+  },
+  "书架存储无法访问：%@": {
+    "en": "Could not access library storage: %@",
+    "zh-Hans": "书架存储无法访问：%@"
+  },
+  "导入失败：%@": {
+    "en": "Import failed: %@",
+    "zh-Hans": "导入失败：%@"
+  },
+  "移除失败：%@": {
+    "en": "Could not remove the book: %@",
+    "zh-Hans": "移除失败：%@"
+  },
+  "更改未能保存：%@": {
+    "en": "Could not save changes: %@",
+    "zh-Hans": "更改未能保存：%@"
+  },
+  "已停止": {
+    "en": "Stopped",
+    "zh-Hans": "已停止"
+  },
+  "正在朗读": {
+    "en": "Reading aloud",
+    "zh-Hans": "正在朗读"
+  },
+  "已暂停": {
+    "en": "Paused",
+    "zh-Hans": "已暂停"
+  },
+  "朗读": {
+    "en": "Listen",
+    "zh-Hans": "朗读"
+  },
+  "本段使用系统语音": {
+    "en": "Using a system voice for this passage",
+    "zh-Hans": "本段使用系统语音"
+  },
+  "苏心": {
+    "en": "Suxin (Chinese)",
+    "zh-Hans": "苏心"
+  },
+  "明亮": {
+    "en": "Light",
+    "zh-Hans": "明亮"
+  },
+  "护眼": {
+    "en": "Sepia",
+    "zh-Hans": "护眼"
+  },
+  "夜间": {
+    "en": "Night",
+    "zh-Hans": "夜间"
+  },
+  "上下滚动": {
+    "en": "Scroll",
+    "zh-Hans": "上下滚动"
+  },
+  "左右翻页": {
+    "en": "Turn Pages",
+    "zh-Hans": "左右翻页"
+  },
+  "跟随系统": {
+    "en": "System",
+    "zh-Hans": "跟随系统"
+  },
+  "正常": {
+    "en": "Light",
+    "zh-Hans": "正常"
+  },
+  "正文": {
+    "en": "Main text",
+    "zh-Hans": "正文"
+  },
+  "开篇": {
+    "en": "Opening",
+    "zh-Hans": "开篇"
+  },
+  "第 %d 节": {
+    "en": "Section %d",
+    "zh-Hans": "第 %d 节"
+  },
+  "书中插图": {
+    "en": "Book illustration",
+    "zh-Hans": "书中插图"
+  },
+  "[此插图格式暂不支持]": {
+    "en": "[Unsupported image format]",
+    "zh-Hans": "[此插图格式暂不支持]"
+  }
+}

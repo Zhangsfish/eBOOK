@@ -51,6 +51,11 @@ struct HeadingCandidate {
 public enum TXTHeadings {
     private static let strong = try! NSRegularExpression(pattern: #"^(?:[0-9]{1,5}[.、]\s*)?第[0-9零〇一二三四五六七八九十百千万两壹贰叁肆伍陆柒捌玖拾佰仟]{1,12}[章节回卷部集](?:\s*[^。！？；]{0,40})?$"#)
     private static let bare = try! NSRegularExpression(pattern: #"^([0-9]{3,5})([\p{Han}][^\s。！？，、：；.?!,:;]{0,30})$"#)
+    // A named chapter must occupy the whole short line. Optional subtitles need
+    // punctuation, so ordinary prose such as "Chapter 1 was difficult." stays text.
+    // Roman numerals use their canonical form; arbitrary Roman-letter words do not match.
+    private static let english = try! NSRegularExpression(pattern: #"^chapter[ \t]+(?:[1-9][0-9]{0,4}|(?=[MDCLXVI])M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3}))(?:[ \t]*[.:\-–—][ \t]*[^\r\n.!?。！？；]{0,40})?$"#,
+                                                          options: [.caseInsensitive])
 
     public static func detect(in text: String) -> [Int: String] {
         var candidates: [HeadingCandidate] = []
@@ -60,7 +65,10 @@ public enum TXTHeadings {
             let title = value.trimmingCharacters(in: .whitespaces)
             guard title.utf16.count <= 64 else { return }
             let range = NSRange(title.startIndex..., in: title)
-            if strong.firstMatch(in: title, range: range) != nil || ["后记", "尾声", "序章", "序言"].contains(title) {
+            if strong.firstMatch(in: title, range: range) != nil
+                || english.firstMatch(in: title, range: range) != nil
+                || ["后记", "尾声", "序章", "序言"].contains(title)
+                || ["prologue", "epilogue"].contains(title.lowercased()) {
                 candidates.append(HeadingCandidate(line: line, title: title, number: nil, strong: true))
             } else if let match = bare.firstMatch(in: title, range: range), let numberRange = Range(match.range(at: 1), in: title) {
                 candidates.append(HeadingCandidate(line: line, title: title, number: Int(title[numberRange]), strong: false))

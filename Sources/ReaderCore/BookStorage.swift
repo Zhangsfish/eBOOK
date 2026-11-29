@@ -144,7 +144,9 @@ public enum BookImporter {
                 let headings = TXTHeadings.detect(in: decoded.text)
                 var line = 0
                 var failure: Error?
-                if headings[0] == nil { try builder.beginChapter(headings.isEmpty ? "正文" : "开篇") }
+                if headings[0] == nil {
+                    try builder.beginChapter(ReaderLocalization.text(headings.isEmpty ? "正文" : "开篇"))
+                }
                 decoded.text.enumerateLines { value, stop in
                     do {
                         if let heading = headings[line] { try builder.beginChapter(heading) }

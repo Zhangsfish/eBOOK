@@ -188,7 +188,7 @@ struct ReaderView: View {
                             }
                             .id(entry.id)
                             .accessibilityIdentifier("toc.entry.\(entry.id)")
-                            .accessibilityValue(entry.id == currentEntryID ? "当前阅读章节" : "")
+                            .accessibilityValue(entry.id == currentEntryID ? ReaderLocalization.text("当前阅读章节") : "")
                             .accessibilityAddTraits(entry.id == currentEntryID ? .isSelected : [])
                         }
                     }
@@ -216,7 +216,7 @@ struct ReaderView: View {
             if active && speech.preparing { ProgressView("正在准备朗读…").font(.caption) }
             if active, let notice = speech.notice { Text(notice).font(.caption).foregroundStyle(.secondary) }
             HStack {
-                Label(active ? speech.status.rawValue : "未播放", systemImage: "waveform")
+                Label(active ? speech.status.title : ReaderLocalization.text("未播放"), systemImage: "waveform")
                     .font(.caption).foregroundStyle(.secondary)
                 Spacer()
                 if active {
@@ -233,7 +233,7 @@ struct ReaderView: View {
                     ensureSpeech(document, storage)
                     if speech.status == .playing { speech.pause() } else { speech.play() }
                 } label: {
-                    Label(active && speech.status == .playing ? "暂停" : "朗读", systemImage: active && speech.status == .playing ? "pause.fill" : "play.fill")
+                    Label(ReaderLocalization.text(active && speech.status == .playing ? "暂停" : "朗读"), systemImage: active && speech.status == .playing ? "pause.fill" : "play.fill")
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }.buttonStyle(.borderedProminent).accessibilityIdentifier("speech.play")
                 Button { ensureSpeech(document, storage); speech.skipParagraph(1) } label: { Image(systemName: "goforward").frame(minWidth: 44, minHeight: 44) }.accessibilityLabel("下一段")
@@ -283,8 +283,8 @@ struct ReaderSettings: View {
                     Picker("语音", selection: Binding(get: { library.state.preferences.voiceIdentifier ?? "" }, set: {
                         var value = library.state.preferences; value.voiceIdentifier = $0.isEmpty ? nil : $0; library.setPreferences(value); speech.preferencesChanged()
                     })) {
-                        Text("默认中文语音").tag("")
-                        ForEach(speech.provider.voices.filter { $0.language.hasPrefix("zh") }) { Text($0.name).tag($0.id) }
+                        Text("默认语音").tag("")
+                        ForEach(speech.provider.voices.filter { $0.language.hasPrefix("zh") || $0.language.hasPrefix("en") }) { Text($0.name).tag($0.id) }
                     }.accessibilityIdentifier("settings.voice")
                 }
             }.navigationTitle("阅读设置").toolbar { ToolbarItem(placement: .topBarTrailing) { Button("完成") { dismiss() } } }

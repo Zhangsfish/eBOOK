@@ -6,13 +6,13 @@ struct ReaderTutorialView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var page = 0
-    private let titles = ["把好书放进书架", "按自己的习惯翻页", "需要时，打开阅读控制", "读累了，就听一会儿"]
+    private let titles = ["把好书放进书架", "按自己的习惯翻页", "需要时，打开阅读控制", "读累了，就听一会儿"].map(ReaderLocalization.text)
     private let captions = [
         "点书架右上角的加号，从“文件”导入 EPUB 或 TXT。",
         "在书架设置里选择上下滚动或左右翻页。左右模式也可以点页面两侧翻页。",
         "点右下角三个点，打开返回、朗读、目录和字号。下方进度条可以跳转，点三个点收起。",
         "点喇叭打开朗读面板，再点播放。在阅读设置里调整语音和语速，收起面板也能继续听。"
-    ]
+    ].map(ReaderLocalization.text)
 
     private var staticArtwork: Bool {
         #if DEBUG
@@ -60,7 +60,7 @@ struct ReaderTutorialView: View {
                         Button("上一步") { page -= 1 }.buttonStyle(.bordered)
                             .accessibilityIdentifier("tutorial.previous")
                     }
-                    Button(page == titles.count - 1 ? "开始阅读" : "下一步") {
+                    Button(ReaderLocalization.text(page == titles.count - 1 ? "开始阅读" : "下一步")) {
                         if page == titles.count - 1 { dismiss() } else { page += 1 }
                     }.buttonStyle(.borderedProminent).accessibilityIdentifier("tutorial.next")
                 }.frame(maxWidth: .infinity).padding(16).background(.regularMaterial)

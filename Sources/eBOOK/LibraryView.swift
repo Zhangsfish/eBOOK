@@ -33,7 +33,7 @@ struct LibraryView: View {
                                         Text(book.title).font(.headline).lineLimit(2)
                                         Text(book.author ?? book.format).font(.subheadline).foregroundStyle(.secondary)
                                         ProgressView(value: book.readingProgress).tint(.brown)
-                                        Text("已读 \(Int(book.readingProgress * 100))%").font(.caption).foregroundStyle(.secondary)
+                                        Text(ReaderLocalization.format("已读 %d%%", Int(book.readingProgress * 100))).font(.caption).foregroundStyle(.secondary)
                                     }
                                 }.padding(.vertical, 7)
                             }.accessibilityIdentifier("library.book.\(book.title)")
@@ -78,7 +78,7 @@ struct LibraryView: View {
                         }
                     } label: { Label("书架设置", systemImage: "slider.horizontal.3") }
                     .accessibilityIdentifier("library.preferences")
-                    .accessibilityValue("\(library.state.preferences.readingMode.title)，书架\(library.state.preferences.shelfAppearance.title)")
+                    .accessibilityValue(ReaderLocalization.format("%@，书架%@", library.state.preferences.readingMode.title, library.state.preferences.shelfAppearance.title))
                 }
                 ToolbarItem(placement: .topBarTrailing) { importButton }
             }
@@ -87,12 +87,12 @@ struct LibraryView: View {
                     HStack {
                         VStack(alignment: .leading) {
                             Text(book.title).font(.subheadline).lineLimit(1)
-                            Text(speech.status.rawValue).font(.caption).foregroundStyle(.secondary)
+                            Text(speech.status.title).font(.caption).foregroundStyle(.secondary)
                         }
                         Spacer()
                         Button { speech.status == .playing ? speech.pause() : speech.play() } label: {
                             Image(systemName: speech.status == .playing ? "pause.fill" : "play.fill").frame(width: 44, height: 44)
-                        }.accessibilityLabel(speech.status == .playing ? "暂停朗读" : "继续朗读")
+                        }.accessibilityLabel(ReaderLocalization.text(speech.status == .playing ? "暂停朗读" : "继续朗读"))
                         Button { speech.clearBook() } label: { Image(systemName: "xmark").frame(width: 44, height: 44) }.accessibilityLabel("关闭播放器")
                     }.padding(.horizontal).background(.regularMaterial)
                 }

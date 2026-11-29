@@ -28,7 +28,7 @@ import Foundation
         suxin.onUnsupported = { [weak self] in
             guard let self, self.generation == token else { return }
             self.suxin.cancel(); self.active = self.apple
-            self.onEvent?(.notice("本段使用系统语音"))
+            self.onEvent?(.notice(ReaderLocalization.text("本段使用系统语音")))
             self.apple.onEvent = { [weak self] event in
                 guard let self, self.generation == token else { return }; self.onEvent?(event)
             }

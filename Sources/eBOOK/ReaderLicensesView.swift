@@ -35,8 +35,8 @@ private enum ReaderLicenseNotice: String, CaseIterable, Identifiable {
         case .suxin: return "Suxin-Light"
         case .pypinyin: return "pypinyin"
         case .onnxruntime: return "ONNX Runtime"
-        case .thirdParty: return "ONNX Runtime 第三方声明"
-        case .integration: return "集成与源码说明"
+        case .thirdParty: return ReaderLocalization.text("ONNX Runtime 第三方声明")
+        case .integration: return ReaderLocalization.text("集成与源码说明")
         }
     }
     var resource: (directory: String, name: String, fileExtension: String) {
@@ -53,7 +53,7 @@ private enum ReaderLicenseNotice: String, CaseIterable, Identifiable {
         guard let url = Bundle.main.url(forResource: file.name, withExtension: file.fileExtension,
                                         subdirectory: file.directory),
               let contents = try? String(contentsOf: url, encoding: .utf8) else {
-            return "无法读取随 App 提供的许可文本。"
+            return ReaderLocalization.text("无法读取随 App 提供的许可文本。")
         }
         return contents
     }

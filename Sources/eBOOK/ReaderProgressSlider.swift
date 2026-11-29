@@ -15,7 +15,7 @@ struct ReaderProgressSlider: UIViewRepresentable {
         let slider = UISlider()
         #endif
         slider.minimumValue = 0; slider.maximumValue = 1
-        slider.accessibilityLabel = "阅读进度"
+        slider.accessibilityLabel = ReaderLocalization.text("阅读进度")
         slider.accessibilityIdentifier = "reader.seek"
         slider.addTarget(context.coordinator, action: #selector(Coordinator.changed(_:)), for: .valueChanged)
         slider.setContentHuggingPriority(.defaultLow, for: .horizontal)

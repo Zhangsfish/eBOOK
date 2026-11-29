@@ -4,7 +4,10 @@ import AVFoundation
 import MediaPlayer
 
 @MainActor final class SpeechController: ObservableObject {
-    enum Status: String { case stopped = "已停止", playing = "正在朗读", paused = "已暂停" }
+    enum Status: String {
+        case stopped = "已停止", playing = "正在朗读", paused = "已暂停"
+        var title: String { ReaderLocalization.text(rawValue) }
+    }
     @Published private(set) var status: Status = .stopped
     @Published private(set) var book: BookRecord?
     @Published private(set) var position = TextPosition()
@@ -231,7 +234,7 @@ import MediaPlayer
     private func updateNowPlaying() {
         guard managesAudio, let book else { return }
         var info: [String: Any] = [MPMediaItemPropertyTitle: book.title,
-                                  MPMediaItemPropertyArtist: book.author ?? "朗读",
+                                  MPMediaItemPropertyArtist: book.author ?? ReaderLocalization.text("朗读"),
                                   MPNowPlayingInfoPropertyPlaybackRate: status == .playing ? 1.0 : 0.0]
         if let document, position.block < document.blocks.count {
             let chapter = document.blocks[position.block].chapter

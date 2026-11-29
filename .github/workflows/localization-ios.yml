@@ -1,0 +1,53 @@
+name: English and Chinese localization regression
+on:
+  push:
+    branches: [codex/s02b-suxin-ios-integration]
+    paths: ['.github/workflows/localization-ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ebook-localization-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  localization:
+    if: github.event.repository.private == false
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            runtime: '18.5'
+          - runner: macos-26
+            runtime: '26.5'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate localization sources and reproducible project
+        run: |
+          python3 tools/suxin/scripts/prepare_resources.py
+          python3 tools/suxin/scripts/inspect_runtime.py
+          python3 scripts/generate_long_gb18030_fixture.py
+          python3 scripts/generate_xcode_project.py --check
+          python3 scripts/generate_localizations.py --check
+          python3 scripts/verify_localization_bundle.py
+          python3 -m unittest discover -s Tests/Packaging -v
+      - name: Real bilingual UI, focused reader regression and unsigned arm64 archive
+        env:
+          S02B_EXPECTED_RUNTIME: ${{ matrix.runtime }}
+          S02B_DEVICE_NAME: auto
+        run: python3 tools/suxin/scripts/ci_integration.py --scope localization
+      - name: Retain original-fixture evidence only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: localization-${{ matrix.runtime }}-${{ github.sha }}
+          path: |
+            build/s02b-*.log
+            build/s02b-*.json
+            build/s02b-picker-screenshots/*.png
+          if-no-files-found: warn
+          retention-days: 7

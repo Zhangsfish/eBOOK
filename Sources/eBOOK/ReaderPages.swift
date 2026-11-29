@@ -182,7 +182,7 @@ private final class ReaderPageContent: UIViewController, UIGestureRecognizerDele
         let content: UIView
         if let image = page.image {
             let picture = UIImageView(image: image); picture.contentMode = .scaleAspectFit
-            picture.isAccessibilityElement = true; picture.accessibilityLabel = page.imageDescription ?? "书中插图"
+            picture.isAccessibilityElement = true; picture.accessibilityLabel = page.imageDescription ?? ReaderLocalization.text("书中插图")
             content = picture
         } else {
             let storage = NSTextStorage(attributedString: page.text), manager = NSLayoutManager(), container = NSTextContainer()
@@ -201,8 +201,8 @@ private final class ReaderPageContent: UIViewController, UIGestureRecognizerDele
         }
         content.translatesAutoresizingMaskIntoConstraints = false; root.addSubview(content)
         content.accessibilityCustomActions = [
-            UIAccessibilityCustomAction(name: "下一页") { [weak self] _ in self?.onTurn?(true) ?? false },
-            UIAccessibilityCustomAction(name: "上一页") { [weak self] _ in self?.onTurn?(false) ?? false }]
+            UIAccessibilityCustomAction(name: ReaderLocalization.text("下一页")) { [weak self] _ in self?.onTurn?(true) ?? false },
+            UIAccessibilityCustomAction(name: ReaderLocalization.text("上一页")) { [weak self] _ in self?.onTurn?(false) ?? false }]
         NSLayoutConstraint.activate([content.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 24),
             content.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -24),
             content.topAnchor.constraint(equalTo: root.topAnchor, constant: 8), content.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -8)])
@@ -258,8 +258,8 @@ struct ReaderPages: UIViewControllerRepresentable {
         context.coordinator.pager = pager
         pager.onSizeChange = { [weak coordinator = context.coordinator] in coordinator?.scheduleLayout() }
         pager.view.accessibilityCustomActions = [
-            UIAccessibilityCustomAction(name: "下一页") { [weak coordinator = context.coordinator] _ in coordinator?.turn(forward: true) ?? false },
-            UIAccessibilityCustomAction(name: "上一页") { [weak coordinator = context.coordinator] _ in coordinator?.turn(forward: false) ?? false }]
+            UIAccessibilityCustomAction(name: ReaderLocalization.text("下一页")) { [weak coordinator = context.coordinator] _ in coordinator?.turn(forward: true) ?? false },
+            UIAccessibilityCustomAction(name: ReaderLocalization.text("上一页")) { [weak coordinator = context.coordinator] _ in coordinator?.turn(forward: false) ?? false }]
         return pager
     }
     func updateUIViewController(_ pager: UIPageViewController, context: Context) {

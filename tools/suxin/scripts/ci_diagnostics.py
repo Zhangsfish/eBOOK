@@ -11,6 +11,9 @@ EPUB_CORE_METHODS = {
     'testTOCFollowsChapterBodyBoundariesAndNestedEPUBDestinations',
 }
 EPUB_UI_METHOD = 'testHTMLVoidEPUBImportsReadsAndRestoresChapterNavigation'
+LOCALIZATION_CORE_CLASSES = {'LocalizationResourceTests', 'AppleSpeechLanguageTests', 'ReaderPaginationTests', 'EnglishTXTHeadingTests'}
+LOCALIZATION_READER_METHODS = {EPUB_UI_METHOD, 'testSuxinVoiceAndSeparateRatePersistWhileQuietReaderRemains'}
+LOCALIZATION_MODE_METHOD = 'testShelfAppearanceAndReaderThemePersistIndependently'
 
 
 def method_coverage(root, build, scope, summary):
@@ -24,6 +27,10 @@ def method_coverage(root, build, scope, summary):
             cls = classes[0]
             for name in re.findall(r'^\s*func\s+(test\w+)\s*\(', source, re.MULTILINE):
                 selected = (scope == 'all' or (scope == 'integration' and cls.startswith('Suxin'))
+                            or (scope == 'localization' and (cls in LOCALIZATION_CORE_CLASSES
+                                or cls == 'EnglishLocalizationUITests'
+                                or (cls == 'ReaderUITests' and name in LOCALIZATION_READER_METHODS)
+                                or (cls == 'ReadingModesUITests' and name == LOCALIZATION_MODE_METHOD)))
                             or (scope == 'frontend' and cls == 'SuxinFrontendTests')
                             or (scope == 'licensing' and (cls == 'LicenseUITests'
                                 or (cls == 'ReaderUITests' and name == EPUB_UI_METHOD)))

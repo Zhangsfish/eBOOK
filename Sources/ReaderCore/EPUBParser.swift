@@ -144,7 +144,8 @@ enum EPUBParser {
             let tree = try XMLTree.parseXHTML(archive.read(item.path))
             guard let body = tree.all("body").first else { throw ReaderError.invalid("EPUB XHTML 缺少 body。") }
             let label = navigation.first(where: { $0.path == item.path })?.title
-                ?? tree.all("h1").first.map { clean($0.text) } ?? "第 \(builder.chapters.count + 1) 节"
+                ?? tree.all("h1").first.map { clean($0.text) }
+                ?? ReaderLocalization.format("第 %d 节", builder.chapters.count + 1)
             try builder.beginChapter(label)
             locations[item.path] = builder.blocks.count
             var pending = ""
@@ -168,8 +169,9 @@ enum EPUBParser {
                     let suffix = URL(fileURLWithPath: imagePath).pathExtension.lowercased()
                     if ["png", "jpg", "jpeg", "gif"].contains(suffix) {
                         let bytes = try archive.read(imagePath, maximum: 8 * 1024 * 1024)
-                        try builder.appendImage(bytes, extension: suffix, description: node.attributes["alt"] ?? "书中插图")
-                    } else { try builder.append(node.attributes["alt"] ?? "[此插图格式暂不支持]") }
+                        try builder.appendImage(bytes, extension: suffix,
+                                                description: node.attributes["alt"] ?? ReaderLocalization.text("书中插图"))
+                    } else { try builder.append(node.attributes["alt"] ?? ReaderLocalization.text("[此插图格式暂不支持]")) }
                     return
                 }
                 for content in node.content {

@@ -187,13 +187,13 @@ struct ReaderTable: UIViewRepresentable {
                             kCGImageSourceCreateThumbnailWithTransform: true
                           ] as CFDictionary) else { throw ReaderError.invalid("书中插图损坏或不受支持。") }
                     cell.picture.image = UIImage(cgImage: thumbnail)
-                    cell.picture.accessibilityLabel = block.imageDescription ?? "书中插图"
+                    cell.picture.accessibilityLabel = block.imageDescription ?? ReaderLocalization.text("书中插图")
                 } else {
                     cell.label.attributedText = try attributedText(for: block)
                 }
             } catch {
                 cell.label.isHidden = false; cell.picture.isHidden = true
-                cell.label.text = "此段内容无法读取。"
+                cell.label.text = ReaderLocalization.text("此段内容无法读取。")
                 DispatchQueue.main.async { self.parent.onError(error.localizedDescription) }
             }
             return cell

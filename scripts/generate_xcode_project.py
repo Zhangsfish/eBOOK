@@ -37,16 +37,28 @@ def generate():
     app_phase = sources('app', app_sources)
     unit_phase = sources('unit', unit_sources)
     ui_phase = sources('ui', ui_sources)
-    def resources(name, paths):
+    def resources(name, paths, localized=()):
         builds = []
         for path, kind in paths:
             ref = file(ROOT / path, kind); all_files.append(ref)
             builds.append(obj('resource:' + name + path, 'PBXBuildFile', fileRef=ref))
+        for filename in localized:
+            children = []
+            for locale in ['en', 'zh-Hans']:
+                relative = f'Sources/eBOOK/{locale}.lproj/{filename}'
+                children.append(obj('localized:' + relative, 'PBXFileReference',
+                                    lastKnownFileType='text.plist.strings', name=locale,
+                                    path=relative, sourceTree='<group>'))
+            variant = obj('localized-group:' + filename, 'PBXVariantGroup',
+                          children=children, name=filename, sourceTree='<group>')
+            all_files.append(variant)
+            builds.append(obj('localized-resource:' + name + filename, 'PBXBuildFile', fileRef=variant))
         return obj('resources:' + name, 'PBXResourcesBuildPhase', buildActionMask='2147483647', files=builds, runOnlyForDeploymentPostprocessing='0')
     app_resources = resources('app', [('Sources/eBOOK/PrivacyInfo.xcprivacy', 'text.xml'),
                                       ('Sources/eBOOK/Assets.xcassets', 'folder.assetcatalog'),
                                       ('.local-test-data/s02b/bundle/Suxin', 'folder'),
-                                      ('.local-test-data/s02b/bundle/NativeNotices', 'folder')])
+                                      ('.local-test-data/s02b/bundle/NativeNotices', 'folder')],
+                              localized=['Localizable.strings', 'InfoPlist.strings'])
     unit_resources = resources('unit', [('Tests/Fixtures', 'folder'), ('.local-test-data/synthetic_long_gb18030.txt', 'text')])
     ui_resources = resources('ui', [])
     products = []
@@ -72,6 +84,7 @@ def generate():
         return obj('configs:' + label, 'XCConfigurationList', buildConfigurations=refs, defaultConfigurationIsVisible='0', defaultConfigurationName='Release')
     project_config = configurations('project', {
         'SDKROOT': 'iphoneos', 'IPHONEOS_DEPLOYMENT_TARGET': '17.0', 'SWIFT_VERSION': '5.0',
+        'DEVELOPMENT_LANGUAGE': 'en',
         'CLANG_ENABLE_MODULES': 'YES', 'CLANG_ENABLE_OBJC_ARC': 'YES', 'GCC_C_LANGUAGE_STANDARD': 'gnu17',
         'SWIFT_STRICT_CONCURRENCY': 'minimal', 'DEBUG_INFORMATION_FORMAT': 'dwarf',
         'ENABLE_USER_SCRIPT_SANDBOXING': 'YES',
@@ -104,7 +117,7 @@ def generate():
     ui_target = test_target('EBookUITests', ui_phase, ui_resources, ui_config, ui_product)
     project = obj('project', 'PBXProject', attributes={'BuildIndependentTargetsInParallel': 'YES', 'LastUpgradeCheck': '1640', 'TargetAttributes': {
         str(app_target): {'CreatedOnToolsVersion': '16.4'}, str(unit_target): {'CreatedOnToolsVersion': '16.4', 'TestTargetID': app_target}, str(ui_target): {'CreatedOnToolsVersion': '16.4', 'TestTargetID': app_target}}},
-        buildConfigurationList=project_config, compatibilityVersion='Xcode 14.0', developmentRegion='zh_CN', hasScannedForEncodings='0', knownRegions=['zh_CN', 'en', 'Base'], mainGroup=main_group, productRefGroup=products_group, packageReferences=[ort_package], projectDirPath='', projectRoot='', targets=[app_target, unit_target, ui_target])
+        buildConfigurationList=project_config, compatibilityVersion='Xcode 14.0', developmentRegion='en', hasScannedForEncodings='0', knownRegions=['en', 'zh-Hans', 'Base'], mainGroup=main_group, productRefGroup=products_group, packageReferences=[ort_package], projectDirPath='', projectRoot='', targets=[app_target, unit_target, ui_target])
     def render(value, level=0):
         if isinstance(value, Ref): return str(value)
         if isinstance(value, dict):

@@ -1,5 +1,13 @@
 # Project Status
 
+## Owner English app follow-up —2026-11-29
+
+- READY/IMPLEMENTING: [task](tasks/OWNER_ENGLISH_LOCALIZATION.md), existing PR12/branch.
+  Owner requests actual English UI, rebuild and English-native store screenshots.
+  Preserve Chinese and current book/model/state behavior. New Xcode evidence and
+  English capture are NOT_RUN until recorded. Existing52.1 review is untouched;
+  this task does not authorize withdrawal, upload, merge or release.
+
 ## Current first release — App Review submitted, China pending (2026-11-28)
 
 - **SUBMITTED / WAITING_FOR_REVIEW / CHINA_PENDING / NOT_LIVE**. [Task](tasks/APP_STORE_FIRST_RELEASE.md), [actual record](reports/RELEASE/2026-11-28/RELEASE_STATUS.md). Owner requests review first while China paperwork proceeds. No App/model changes or merge.

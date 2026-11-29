@@ -26,9 +26,9 @@ import SwiftUI
             do { state = try storage.loadLibrary() }
             catch {
                 persistenceBlocked = true
-                self.error = "书架无法读取：\(error.localizedDescription)"
+                self.error = ReaderLocalization.format("书架无法读取：%@", error.localizedDescription)
             }
-        } catch { storage = nil; self.error = "书架存储无法访问：\(error.localizedDescription)" }
+        } catch { storage = nil; self.error = ReaderLocalization.format("书架存储无法访问：%@", error.localizedDescription) }
     }
 
     func importFile(_ url: URL, encoding: TextEncoding?) async {
@@ -57,7 +57,7 @@ import SwiftUI
             }
         } catch {
             NSLog("EBOOK_IMPORT failed code=%ld", (error as NSError).code)
-            self.error = "导入失败：\(error.localizedDescription)"
+            self.error = ReaderLocalization.format("导入失败：%@", error.localizedDescription)
         }
     }
 
@@ -81,7 +81,7 @@ import SwiftUI
     func remove(_ book: BookRecord) {
         guard !persistenceBlocked, let storage else { return }
         do { state = try storage.remove(book.id, from: state) }
-        catch { self.error = "移除失败：\(error.localizedDescription)" }
+        catch { self.error = ReaderLocalization.format("移除失败：%@", error.localizedDescription) }
     }
 
     func record(_ id: UUID) -> BookRecord? { state.books.first { $0.id == id } }
@@ -108,7 +108,7 @@ import SwiftUI
     func persist() {
         guard !persistenceBlocked else { return }
         do { try storage?.saveLibrary(state) }
-        catch { self.error = "更改未能保存：\(error.localizedDescription)" }
+        catch { self.error = ReaderLocalization.format("更改未能保存：%@", error.localizedDescription) }
     }
 
     #if DEBUG
