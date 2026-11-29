@@ -1,0 +1,53 @@
+{
+  "status": "FAIL",
+  "stage": "ipad13m4-release-uitest",
+  "timeout": false,
+  "exit_code": 65,
+  "reader_sha": "06c10399132e8bc82845345b22bc0e656baea417",
+  "configuration": "Release",
+  "bounded_messages": [
+    {
+      "file": "StoreShowcaseCaptureTests.swift",
+      "line": 149,
+      "message": "-[EBookUITests.StoreShowcaseCaptureTests testCaptureSixAuthenticReleaseScenes] : XCTAssertEqual failed: (\"XCTWaiterResult(rawValue: 2)\") is not equal to (\"XCTWaiterResult(rawValue: 1)\") - files-required-list-view"
+    }
+  ],
+  "last_capture_scene": "files-required-list-view",
+  "last_original_fixture": "lighthouse",
+  "native_files_list_roles_observed": [],
+  "selection_states": [],
+  "raw_logs_published": false,
+  "ui_trees_published": false,
+  "diagnostic_capture": {
+    "status": "EXPORTED_ACTUAL_MENU_DIAGNOSTICS_ONLY",
+    "screenshots": [
+      {
+        "file": "diagnostic-files-menu-before.png",
+        "attachment": "store-files-diagnostic-lighthouse-before",
+        "purpose": "DIAGNOSTIC_ONLY_NOT_A_SUCCESSFUL_CORE_CAPTURE",
+        "pixels": [
+          2064,
+          2752
+        ],
+        "bytes": 254549,
+        "sha256": "e20e1ef6e0849766074728079cd71ef54c022baabe78188f4ea07d4448685345"
+      },
+      {
+        "file": "diagnostic-files-menu-after.png",
+        "attachment": "store-files-diagnostic-lighthouse-after",
+        "purpose": "DIAGNOSTIC_ONLY_NOT_A_SUCCESSFUL_CORE_CAPTURE",
+        "pixels": [
+          2064,
+          2752
+        ],
+        "bytes": 355821,
+        "sha256": "c9650700f7ab330d1714f1d0b7dfb61800411b48406ee3043ee45ea665fbbfdc"
+      }
+    ],
+    "successful_core_capture": false
+  },
+  "run_url": "https://github.com/Zhangsfish/eBOOK/actions/runs/46257163674",
+  "tool_sha": "8090e13ed3b33c4071b4986defd1f4fa4900d482",
+  "artifact_zip_sha256": "4afa9df0d1c88a4cb1b3b48d9163269b9d0776b4b6683cd4e3cdb85bd8161d40",
+  "root_visual_observation": "Before: right grid view control visible. After: left sidebar More menu shows only Edit Sidebar. Existing Overflow/More locator selected the sidebar control; no List selection happened."
+}

@@ -1,4 +1,5 @@
 import AVFoundation
+import NaturalLanguage
 
 // Retain delegate payloads until the main-queue delivery. Only identity is used;
 // the framework object is never inspected or mutated off the main actor.
@@ -26,9 +27,10 @@ private struct UtteranceReference: @unchecked Sendable { let value: AVSpeechUtte
     func speak(_ request: SpeechRequest) throws {
         cancel()
         let utterance = AVSpeechUtterance(string: request.chunk.text)
-        let voice = request.voiceID.flatMap { AVSpeechSynthesisVoice(identifier: $0) }
-            ?? AVSpeechSynthesisVoice(language: "zh-CN")
-        guard let voice else { throw ReaderError.unsupported("未找到本机中文语音，请在 iOS 辅助功能的朗读内容中下载语音。") }
+        let selectedVoice = request.voiceID.flatMap { AVSpeechSynthesisVoice(identifier: $0) }
+        let language = Self.preferredVoiceLanguage(for: request.chunk.text, explicitLanguage: selectedVoice?.language)
+        let voice = selectedVoice ?? AVSpeechSynthesisVoice(language: language)
+        guard let voice else { throw ReaderError.unsupported("未找到可用的系统语音，请在 iOS 设置的辅助功能→朗读内容中下载。") }
         utterance.voice = voice
         utterance.rate = min(AVSpeechUtteranceMaximumSpeechRate, max(AVSpeechUtteranceMinimumSpeechRate, request.rate))
         utterance.postUtteranceDelay = request.chunk.text.hasSuffix("\n") ? 0.18 : 0.05
@@ -39,10 +41,21 @@ private struct UtteranceReference: @unchecked Sendable { let value: AVSpeechUtte
     func resume() throws {
         wantsPause = false
         if !synthesizer.continueSpeaking(), !synthesizer.isSpeaking {
-            throw ReaderError.invalid("本机朗读已停止，请再次播放。")
+            throw ReaderError.invalid("朗读已停止，请再次播放。")
         }
     }
     func cancel() { current = nil; wantsPause = false; synthesizer.stopSpeaking(at: .immediate) }
+
+    /// Only the automatic system voice follows the current bounded text span.
+    /// An explicitly selected voice always wins; Suxin's Chinese model is unchanged.
+    static func preferredVoiceLanguage(for text: String, explicitLanguage: String? = nil) -> String {
+        if let explicitLanguage { return explicitLanguage }
+        let sample = String(text.prefix(512))
+        guard sample.unicodeScalars.contains(where: { CharacterSet.letters.contains($0) }) else { return "zh-CN" }
+        let recognizer = NLLanguageRecognizer()
+        recognizer.processString(sample)
+        return recognizer.dominantLanguage == .english ? "en-US" : "zh-CN"
+    }
 
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didStart utterance: AVSpeechUtterance) {
         let reference = UtteranceReference(value: utterance)

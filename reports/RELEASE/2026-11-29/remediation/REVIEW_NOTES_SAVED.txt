@@ -1,0 +1,11 @@
+Candidate: version 1.0, build 53.1. No account, login or purchase is required.
+
+Original English and Simplified Chinese EPUB/TXT samples are attached in owner-trial-samples.zip. Save a sample to Files, tap + in Library and import it. These short stories were created for this project.
+
+The interface supports English and Simplified Chinese; imported book text keeps its original language. Library settings choose scrolling or page turns and bookshelf appearance. Page mode supports swipes and side taps. Tap the bottom-right ellipsis in a book for listening, chapters, text settings and progress. Reopening Chapters reveals the current chapter.
+
+Default Voice uses an available Apple voice for English or Chinese text; an explicit voice choice takes priority. Suxin (Chinese) is the bundled on-device Mandarin model. It does not synthesize English; unsupported spans can use the system-voice fallback. Book text is not sent to a cloud TTS provider. Listening starts on user action. Hiding its panel keeps playback running; pause/resume and background audio support listening.
+
+Open Source Licenses is in Library settings. Feedback and the optional website open externally on user action. The app has no bookstore, public content feed, chat, advertising or runtime age-verification mechanism.
+
+Current simulator regression: iPhone 16 Pro/iOS 18.5 and iPhone 17 Pro/iOS 26.5, 21 tests passed on each. Physical-phone trial and its real demo recording are pending owner feedback. No demo video is attached yet. This is a saved preparation draft; public SDK/China compliance checks remain open and no resubmission has been made.

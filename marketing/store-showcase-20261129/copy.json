@@ -1,0 +1,167 @@
+{
+  "schema_version": 1,
+  "brand": "eBOOK",
+  "locales": [
+    "zh-Hans",
+    "en"
+  ],
+  "status": "OWNER_REVIEW_DRAFT",
+  "native_ui_language": "zh-Hans",
+  "layout": {
+    "headline_lines": 2,
+    "headline_px": {
+      "iphone": 84,
+      "ipad": 108
+    },
+    "maximum_line_width_px": 1000,
+    "subtitle_px": {
+      "iphone": 39,
+      "ipad": 46
+    },
+    "subtitle_sentences": 1,
+    "locale_line_breaks_are_independent": true
+  },
+  "frames": [
+    {
+      "index": 1,
+      "id": "quiet-reading",
+      "role": "value",
+      "copy": {
+        "zh-Hans": {
+          "headline_lines": [
+            "把喜欢的书",
+            "留在手边"
+          ],
+          "subtitle": "一本书，一段只属于阅读的时间。"
+        },
+        "en": {
+          "headline_lines": [
+            "Your books.",
+            "A quiet place."
+          ],
+          "subtitle": "A clear page, with room to keep reading."
+        }
+      },
+      "native_state": "真实原创书籍正文，护眼主题，阅读控件收起。",
+      "capture_mapping_status": "VERIFIED_IPHONE_RELEASE_CAPTURE"
+    },
+    {
+      "index": 2,
+      "id": "import-a-book",
+      "role": "action",
+      "copy": {
+        "zh-Hans": {
+          "headline_lines": [
+            "选好文件",
+            "从这一页开始"
+          ],
+          "subtitle": "从文件中导入 EPUB 或 TXT，开始阅读。"
+        },
+        "en": {
+          "headline_lines": [
+            "Bring a book.",
+            "Begin a chapter."
+          ],
+          "subtitle": "Import an EPUB or TXT file from Files."
+        }
+      },
+      "native_state": "真实书架及导入入口，或系统Files选择器中一个可导入的原创EPUB/TXT文件。",
+      "capture_mapping_status": "VERIFIED_IPHONE_RELEASE_CAPTURE"
+    },
+    {
+      "index": 3,
+      "id": "listen-in-chinese",
+      "role": "reading-and-listening-result",
+      "copy": {
+        "zh-Hans": {
+          "headline_lines": [
+            "眼睛歇一歇",
+            "故事接着听"
+          ],
+          "subtitle": "苏心中文朗读，语速随你调。"
+        },
+        "en": {
+          "headline_lines": [
+            "Rest your eyes.",
+            "Listen in Chinese."
+          ],
+          "subtitle": "Listen with Suxin's Chinese voice at your pace."
+        }
+      },
+      "native_state": "真实听书面板或苏心语速设置，能识别朗读入口及苏心选择；播放状态必须与实际截图一致。",
+      "capture_mapping_status": "VERIFIED_IPHONE_RELEASE_CAPTURE"
+    },
+    {
+      "index": 4,
+      "id": "chapter-and-place",
+      "role": "return-to-reading",
+      "copy": {
+        "zh-Hans": {
+          "headline_lines": [
+            "读到哪一章",
+            "下次接着读"
+          ],
+          "subtitle": "目录标出当前章，阅读进度自动记住。"
+        },
+        "en": {
+          "headline_lines": [
+            "Find your chapter.",
+            "Keep your place."
+          ],
+          "subtitle": "Return to your saved reading place."
+        }
+      },
+      "native_state": "真实目录，当前章节已选中且可见；关联已验收的重开位置恢复行为。",
+      "capture_mapping_status": "VERIFIED_IPHONE_RELEASE_CAPTURE"
+    },
+    {
+      "index": 5,
+      "id": "reading-appearance",
+      "role": "comfort",
+      "copy": {
+        "zh-Hans": {
+          "headline_lines": [
+            "字号与行距",
+            "按习惯来调"
+          ],
+          "subtitle": "主题、字号、行距，按习惯调整。"
+        },
+        "en": {
+          "headline_lines": [
+            "Set the text size.",
+            "Give it some space."
+          ],
+          "subtitle": "Adjust the theme, text size, and line spacing."
+        }
+      },
+      "native_state": "真实阅读设置面板，主题选项、字号及行距控件清楚可读。",
+      "capture_mapping_status": "VERIFIED_IPHONE_RELEASE_CAPTURE"
+    },
+    {
+      "index": 6,
+      "id": "reading-modes",
+      "role": "choice-of-navigation",
+      "copy": {
+        "zh-Hans": {
+          "headline_lines": [
+            "向下读",
+            "也能左右翻"
+          ],
+          "subtitle": "上下滚动或左右翻页，在书架选择。"
+        },
+        "en": {
+          "headline_lines": [
+            "Scroll down.",
+            "Or turn the page."
+          ],
+          "subtitle": "Choose your reading mode from the bookshelf."
+        }
+      },
+      "native_state": "真实书架设置中显示上下滚动和左右翻页两个选项，或已验证的横向阅读画面。",
+      "capture_mapping_status": "VERIFIED_IPHONE_RELEASE_CAPTURE"
+    }
+  ],
+  "verified_capture_devices": [
+    "iphone"
+  ]
+}

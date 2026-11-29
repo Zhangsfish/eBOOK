@@ -1,0 +1,62 @@
+{
+  "observed_on": "2026-11-29",
+  "timezone": "Asia/Shanghai",
+  "method": "Live App Store Connect UI through CUA; sanitized observations, not a backend API export",
+  "app": {"name": "eBOOK Reader Lab", "apple_id": "6838578846", "bundle_id": "com.zhangsfish.ebook"},
+  "withdrawal": {
+    "completed": true,
+    "version": "1.0",
+    "selected_build": "52.1",
+    "original_submission_time": "2026-11-28 23:48 Asia/Shanghai",
+    "before": "Waiting for Review",
+    "confirmation_clicked": "移除",
+    "submission_table_after": "已移除",
+    "app_navigation_after": "1.0 被开发者拒绝",
+    "interpretation": "Owner-requested withdrawal; not an Apple review rejection decision"
+  },
+  "release_mode": "MANUAL",
+  "selected_territories": ["USA"],
+  "current_price_usd": "0.00",
+  "mac_availability_selected": false,
+  "vision_pro_availability_selected": false,
+  "review_materials": {
+    "attachment_names": ["eBOOK-original-review-samples.zip"],
+    "demo_video_attached": false,
+    "notes_still_describe_old_candidate": true,
+    "login_required": false,
+    "private_contact_values_recorded_here": false
+  },
+  "age_questionnaire": {
+    "rating": "4+ in 172 regions, with separately displayed regional classifications",
+    "parental_controls": "No",
+    "age_assurance": "No",
+    "unrestricted_web_access": "No",
+    "public_user_generated_content": "No",
+    "social_media": "No",
+    "under_13_social_media_feature": "No",
+    "chat_messaging": "No",
+    "shared_location": "No",
+    "advertising": "No",
+    "dating_relationships": "No",
+    "read_only_cancelled_without_saving": true
+  },
+  "privacy": {
+    "publication_state": "Published",
+    "label": "No Data Collected",
+    "policy_urls_observed": {
+      "zh-Hans": "https://zhangsfish.github.io/eBOOK/app/privacy.html",
+      "en-US": "https://zhangsfish.github.io/eBOOK/app/privacy.html"
+    },
+    "answers_changed_or_republished_this_turn": false
+  },
+  "china_compliance": {
+    "security_assessment": "缺少信息",
+    "ai_generated_synthetic_content": "缺少信息",
+    "app_specific_applicability_resolution": "NOT_ESTABLISHED_BY_THIS_AUDIT",
+    "new_support_email_check": "NOT_RUN"
+  },
+  "other_account_checks": {"decree_810_account_details": "NOT_RUN"},
+  "new_build_upload": "NOT_RUN",
+  "resubmission": "NOT_RUN",
+  "public_release": "NOT_RUN"
+}

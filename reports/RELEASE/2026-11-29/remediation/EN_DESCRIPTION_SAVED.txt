@@ -1,0 +1,9 @@
+A quiet home for your EPUB and TXT books.
+
+Import a book from Files and pick up where you left off. The native interface is available in English and Simplified Chinese; your book keeps its original language.
+
+Choose vertical scrolling or horizontal pages. In page mode, swipe or tap the sides of the screen. Adjust text size, line spacing and reading themes, with a separate appearance setting for your library. Open Chapters to return to your current chapter or jump to another.
+
+Listen with available Apple system voices, or choose Suxin for on-device Mandarin narration. Adjust the speed, hide the controls and keep listening in the background. The bottom-right ellipsis brings listening, chapters, text settings and progress within reach.
+
+Free to use, with no account, ads or subscription. Import your own books; eBOOK Reader Lab does not provide a book catalog or download service.

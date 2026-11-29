@@ -43,7 +43,7 @@ struct ZIPArchive {
             let finish = cursor + 46 + nameSize + extra + comment
             guard finish <= end, nameSize > 0, nameSize <= 1024,
                   let name = String(data: data.subdata(in: cursor + 46..<cursor + 46 + nameSize), encoding: .utf8),
-                  Self.safeName(name), items[name] == nil else { throw ReaderError.invalid("EPUB 路径无效、重复或不安全。") }
+                  Self.safeName(name), items[name] == nil else { throw ReaderError.invalid("EPUB 文件中的资源路径无效。") }
             guard flags & 0x41 == 0, [0, 8].contains(method) else { throw ReaderError.unsupported("EPUB 已加密或压缩方式不受支持。") }
             let attributes = try data.u32(cursor + 38)
             guard (attributes >> 16) & 0xF000 != 0xA000 else { throw ReaderError.unsupported("EPUB 不允许符号链接。") }
@@ -70,7 +70,9 @@ struct ZIPArchive {
     }
 
     func read(_ path: String, maximum: Int = 8 * 1024 * 1024) throws -> Data {
-        guard let entry = entries[path], !path.hasSuffix("/") else { throw ReaderError.invalid("EPUB 缺少资源：\(path.prefix(120))") }
+        guard let entry = entries[path], !path.hasSuffix("/") else {
+            throw ReaderError.invalid(ReaderLocalization.format("EPUB 缺少资源：%@", String(path.prefix(120))))
+        }
         guard entry.uncompressed <= maximum else { throw ReaderError.tooLarge("EPUB 资源超出解析上限。") }
         let local = entry.localOffset
         guard try data.u32(local) == 0x04034B50, try data.u16(local + 6) == entry.flags,

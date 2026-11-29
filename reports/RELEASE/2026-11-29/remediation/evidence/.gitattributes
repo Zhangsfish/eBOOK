@@ -1,0 +1,2 @@
+# Keep the actual macOS JSON artifact bytes reproducible on Windows checkouts.
+*.json text eol=lf

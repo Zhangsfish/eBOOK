@@ -1,0 +1,81 @@
+{
+  "run_url": "https://github.com/Zhangsfish/eBOOK/actions/runs/46253647653",
+  "app_source_sha": "06c10399132e8bc82845345b22bc0e656baea417",
+  "raw_artifacts_local_only": true,
+  "results": [
+    {
+      "runtime": "18.5",
+      "xcode": "Xcode 16.4\nBuild version 16F6",
+      "simulator": "iPhone 16 Pro",
+      "counts": {
+        "totalTestCount": 21,
+        "passedTests": 21,
+        "failedTests": 0,
+        "skippedTests": 0
+      },
+      "physical_device": "NOT_RUN",
+      "neural_audio_generation": false,
+      "files": [
+        {
+          "name": "s02b-result.json",
+          "sha256": "af83a26579298883a49373bd95d4ea1e13ab45b73c24c37d9690ef9a7354798f",
+          "bytes": 612
+        },
+        {
+          "name": "s02b-device-archive.json",
+          "sha256": "939c7ee68fae48850c4016a3202a729a16ff9a86c7bed78fdb92944b156599b9",
+          "bytes": 2207
+        },
+        {
+          "name": "s02b-sdk-privacy.json",
+          "sha256": "515f13b147bea72406d348963c6d72d385388cfc2b183721e8b2ed5af763a69b",
+          "bytes": 3880
+        },
+        {
+          "name": "s02b-method-coverage.json",
+          "sha256": "deabf03b4ed72ff969fb0b3302618163c5fe3b885e48d154d04dd8a39deb89f3",
+          "bytes": 4463
+        }
+      ],
+      "raw_summary_sha256": "8a6c85eaaff2a5b51f51fc42e87408c7c177d25351ac95f74583eb0ce1421ab9",
+      "artifact_zip_sha256": "3e0c004275de54d2162574d1df181e4ff453bbe753aead0bb53f4833f52f0f17"
+    },
+    {
+      "runtime": "26.5",
+      "xcode": "Xcode 26.6\nBuild version 17F113",
+      "simulator": "iPhone 17 Pro",
+      "counts": {
+        "totalTestCount": 21,
+        "passedTests": 21,
+        "failedTests": 0,
+        "skippedTests": 0
+      },
+      "physical_device": "NOT_RUN",
+      "neural_audio_generation": false,
+      "files": [
+        {
+          "name": "s02b-result.json",
+          "sha256": "79798572155a917c8edfd07e35317a72f44cdb4ac93155b09598013fd2097a3d",
+          "bytes": 614
+        },
+        {
+          "name": "s02b-device-archive.json",
+          "sha256": "dea94862b9cee25fd3a8d9d027e700875f211f58cc61e1998a31c4cfca498473",
+          "bytes": 2207
+        },
+        {
+          "name": "s02b-sdk-privacy.json",
+          "sha256": "93637e04bd9cc044750fd1349dbcff61a4d377b62bbc63aaf4e4eb6b9dcbac7f",
+          "bytes": 3880
+        },
+        {
+          "name": "s02b-method-coverage.json",
+          "sha256": "deabf03b4ed72ff969fb0b3302618163c5fe3b885e48d154d04dd8a39deb89f3",
+          "bytes": 4463
+        }
+      ],
+      "raw_summary_sha256": "bb9493b7ea7f68800d1d94de2027d0636854b5960627385275bba74d5e1b5b2d",
+      "artifact_zip_sha256": "b503241fa21a05f91dae390554ec6f7b17b6a7bf938ec0625e10f48361634802"
+    }
+  ]
+}

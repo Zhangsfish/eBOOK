@@ -144,7 +144,9 @@ public enum BookImporter {
                 let headings = TXTHeadings.detect(in: decoded.text)
                 var line = 0
                 var failure: Error?
-                if headings[0] == nil { try builder.beginChapter(headings.isEmpty ? "正文" : "开篇") }
+                if headings[0] == nil {
+                    try builder.beginChapter(ReaderLocalization.text(headings.isEmpty ? "正文" : "开篇"))
+                }
                 decoded.text.enumerateLines { value, stop in
                     do {
                         if let heading = headings[line] { try builder.beginChapter(heading) }
@@ -173,7 +175,7 @@ public enum BookImporter {
     }
 
     private static func boundedCopy(from source: URL, to destination: URL, limit: Int) throws {
-        guard FileManager.default.createFile(atPath: destination.path, contents: nil) else { throw ReaderError.invalid("无法创建本机副本。") }
+        guard FileManager.default.createFile(atPath: destination.path, contents: nil) else { throw ReaderError.invalid("无法保存书籍文件。") }
         let input = try FileHandle(forReadingFrom: source)
         defer { try? input.close() }
         let output = try FileHandle(forWritingTo: destination)

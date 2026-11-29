@@ -1,0 +1,99 @@
+{
+  "app_review": "NOT_SUBMITTED_BY_THIS_WORKFLOW",
+  "apple_processing": {
+    "build": "52.1",
+    "buildAudienceType": "APP_STORE_ELIGIBLE",
+    "processingState": "VALID",
+    "queryDate": "2026-11-28T15:21:07Z",
+    "version": "1.0"
+  },
+  "apple_validation": "PASS",
+  "build": "52.1",
+  "china_us_public_availability": "NOT_VERIFIED_BY_THIS_WORKFLOW",
+  "ipa": {
+    "bytes": 69154423,
+    "matching_digest_checks": 3,
+    "same_signed_validated_uploaded_ipa": true,
+    "sha256": "058bf3dd53b2b8f480245176718e891465abad45d5be5a47302b6ec4f0c1ca5b"
+  },
+  "marketing_version": "1.0",
+  "observed_at_utc": "2026-11-28T15:22:53.510802+00:00",
+  "packaging_guard": {
+    "app_bytes_after": 93185161,
+    "app_executable_sha256": "89c5d75fc5289e1188c3eadb224cad6afcb90749a7d1e297e0bcb613cb4dd8fa",
+    "app_executable_unchanged": true,
+    "dynamic_onnx_dependency": false,
+    "no_map_baseline_sha256": "89c5d75fc5289e1188c3eadb224cad6afcb90749a7d1e297e0bcb613cb4dd8fa",
+    "removed_bytes": 33798,
+    "removed_framework_binary_sha256": "d80efd946e971ce24e9d95afd26b2ca2b2cc623d39ea1e108db1c25af5ba3c47",
+    "static_OrtGetApiBase_defined": true,
+    "static_link_proof": "ACTIVE_STATIC_ARCHIVE_LINK_MAP"
+  },
+  "paired_archive": {
+    "build": "52.1",
+    "no_map_sha256": "89c5d75fc5289e1188c3eadb224cad6afcb90749a7d1e297e0bcb613cb4dd8fa",
+    "source_sha": "59e68cf42d7e0b42eb637e59cc6049281c24577d",
+    "with_map_sha256": "89c5d75fc5289e1188c3eadb224cad6afcb90749a7d1e297e0bcb613cb4dd8fa"
+  },
+  "prepare": {
+    "build": "51.1",
+    "paired_unsigned_archives_and_packaging": "PASS",
+    "raw_log_sha256": "c0fb34e6756c98b0c0bb55ef08f8c7cd1a590225030aa933c0c95c578fa6eaa5",
+    "reader_sha": "59e68cf42d7e0b42eb637e59cc6049281c24577d",
+    "run_id": 46158034911,
+    "signing_or_upload": "NOT_RUN_PREPARE_ONLY",
+    "swift_negative_selftest_cases": 8,
+    "url": "https://github.com/Zhangsfish/lecture-asset/actions/runs/46158034911",
+    "version": "1.0"
+  },
+  "raw_log": {
+    "bytes": 63450,
+    "sha256": "cd2264fda25a4ebab51b0cb6de62628aaa349f116036580068f773938c4dd7a3",
+    "storage": "LOCAL_GIT_IGNORED_ONLY"
+  },
+  "reader_sha": "59e68cf42d7e0b42eb637e59cc6049281c24577d",
+  "run": {
+    "bridge_sha": "79b4a4f12b720a96f9a5df137d2538d2d5e9e5b9",
+    "conclusion": "success",
+    "created_at": "2026-11-28T15:12:26Z",
+    "event": "workflow_dispatch",
+    "id": 46158631882,
+    "status": "completed",
+    "updated_at": "2026-11-28T15:21:13Z",
+    "url": "https://github.com/Zhangsfish/lecture-asset/actions/runs/46158631882"
+  },
+  "schema_version": 1,
+  "signed_contract": {
+    "appReview": "NOT_SUBMITTED_BY_THIS_WORKFLOW",
+    "app_store_profile": true,
+    "build": "52.1",
+    "compiled_age_runtime_absent": true,
+    "ipa_bytes": 69154423,
+    "ipa_sha256": "058bf3dd53b2b8f480245176718e891465abad45d5be5a47302b6ec4f0c1ca5b",
+    "metadata_verified": true,
+    "profile_not_expired": true,
+    "signed_age_key_absent": true,
+    "signed_distribution_verified": true,
+    "source_sha": "59e68cf42d7e0b42eb637e59cc6049281c24577d",
+    "version": "1.0"
+  },
+  "stages_passed_in_order": [
+    "archive-NO",
+    "archive-YES",
+    "packaging",
+    "export",
+    "signed-audit",
+    "validate",
+    "upload"
+  ],
+  "tooling_checks": {
+    "python_contract_tests_passed": 6,
+    "real_swift_typecheck": "PASS_WORKFLOW_TOOLING_STEP",
+    "scope": "Release tooling contracts, not iPhone/iPad app UI tests",
+    "swift_readback_selftest_negative_cases_passed": 8,
+    "xcode_versions_observed": [
+      "26.6"
+    ]
+  },
+  "upload": "ACCEPTED"
+}
