@@ -135,7 +135,7 @@ def main():
         subprocess.run(['xcrun', 'simctl', 'install', device['udid'], str(app)], env=env, check=True)
         container = Path(output(['xcrun', 'simctl', 'get_app_container', device['udid'], 'com.zhangsfish.ebook', 'data']))
         documents = container / 'Documents'; documents.mkdir(exist_ok=True)
-        for source in [ROOT / '.local-test-data/synthetic_long_gb18030.txt', ROOT / 'Tests/Fixtures/sample_utf8.txt', ROOT / 'Tests/Fixtures/synthetic.epub', ROOT / 'Tests/Fixtures/compat_void.epub']:
+        for source in [ROOT / '.local-test-data/synthetic_long_gb18030.txt', ROOT / 'Tests/Fixtures/sample_utf8.txt', ROOT / 'Tests/Fixtures/speech_mandarin.txt', ROOT / 'Tests/Fixtures/synthetic.epub', ROOT / 'Tests/Fixtures/compat_void.epub']:
             shutil.copyfile(source, documents / source.name)
     command = common + ['-configuration', 'Debug', '-resultBundlePath', 'build/S02B-tests.xcresult']
     if args.scope == 'frontend':

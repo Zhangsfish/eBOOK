@@ -5,7 +5,10 @@ on:
     paths:
       - '.github/workflows/sdk-source-ios.yml'
       - 'tools/suxin/scripts/*source_runtime.py'
+      - 'tools/suxin/scripts/ci_integration.py'
       - 'tools/suxin/privacy/source/**'
+      - 'Tests/UITests/ReaderUITests.swift'
+      - 'Tests/Fixtures/speech_mandarin.txt'
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,7 +24,6 @@ jobs:
         with:
           persist-credentials: false
       - name: Compile pinned CPU runtime for device and simulator
-        id: compile-sdk
         run: |
           python3 tools/suxin/scripts/build_source_runtime.py \
             --work-dir "$RUNNER_TEMP/ebook-ort-source" \

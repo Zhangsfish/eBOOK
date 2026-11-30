@@ -282,11 +282,12 @@ final class ReaderUITests: XCTestCase {
     }
 
     func testVoiceControlsSwitchWhilePlaybackRemainsActive() throws {
-        // Original generated Chinese text is long enough to remain in real
-        // playback while both sheets are opened; no fake speech state/voice.
-        let app = launch("synthetic_long_gb18030.txt")
+        // Pure Mandarin remains in real playback while both sheets are open.
+        // The separate large import fixture has six-digit record IDs which
+        // correctly route those unsupported spans to Apple system speech.
+        let app = launch("speech_mandarin.txt")
         defer { app.terminate() }
-        open(app, title: "synthetic_long_gb18030")
+        open(app, title: "speech_mandarin")
         showControls(app)
         let readingAnchor = app.staticTexts["reader.anchor"].label
         app.buttons["reader.settings"].tap()
@@ -310,13 +311,20 @@ final class ReaderUITests: XCTestCase {
             XCTAssertTrue(option.waitForExistence(timeout: 10))
             var lastFrame: CGRect?, stableSince: Date?
             let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-                guard options.count == 1, option.exists, option.isEnabled else {
-                    lastFrame = nil; stableSince = nil; return false
+                // Off-screen AX entries and the picker itself are not targets.
+                // Accept only one distinct valid on-screen row, never guess.
+                let candidates = options.allElementsBoundByIndex
+                guard candidates.count <= 64 else { return false }
+                let appFrame = app.frame
+                var frames: [CGRect] = []
+                for candidate in candidates where candidate.exists && candidate.isEnabled {
+                    guard candidate.identifier != "settings.voice" else { continue }
+                    let frame = candidate.frame
+                    guard !frame.isNull, !frame.isInfinite, frame.width > 10, frame.height > 10,
+                          frame.midX.isFinite, frame.midY.isFinite, appFrame.contains(frame) else { continue }
+                    if !frames.contains(frame) { frames.append(frame) }
                 }
-                let frame = option.frame
-                guard !frame.isNull, !frame.isInfinite, frame.width > 10, frame.height > 10,
-                      frame.midX.isFinite, frame.midY.isFinite,
-                      app.frame.contains(frame) else {
+                guard frames.count == 1, let frame = frames.first else {
                     lastFrame = nil; stableSince = nil; return false
                 }
                 if lastFrame != frame {
@@ -324,11 +332,12 @@ final class ReaderUITests: XCTestCase {
                 }
                 return stableSince.map { Date().timeIntervalSince($0) >= 0.25 } ?? false
             }, object: option)
-            XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 12), .completed,
-                           "The exact voice option must settle in a visible, reachable menu row")
+            let readiness = XCTWaiter.wait(for: [ready], timeout: 12)
             // isHittable/element.tap can share iOS26's invalid AX activation
             // point. Use only the exact row's verified, stable on-screen frame.
-            guard let frame = lastFrame else { return XCTFail("No verified voice-option frame") }
+            guard readiness == .completed, let frame = lastFrame else {
+                return XCTFail("The exact voice option must settle in one verified on-screen menu row")
+            }
             app.coordinate(withNormalizedOffset: .zero)
                 .withOffset(CGVector(dx: frame.midX - app.frame.minX, dy: frame.midY - app.frame.minY)).tap()
             let selected = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in

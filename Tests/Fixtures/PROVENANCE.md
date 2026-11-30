@@ -6,6 +6,10 @@ for S00. No commercial ebook or external prose was used. Recreate with
 
 - `sample_*.txt`: six encoding variants; GB18030 also contains supplementary
   Unicode characters that cannot be encoded as GBK.
+- `speech_mandarin.txt`: a small original Mandarin-only text repeated to keep
+  actual playback active throughout the live voice-switch UI test. It contains
+  no English or ASCII record IDs. The separate large GB18030 fixture retains
+  its encoding, import, memory and reading-progress coverage unchanged.
 - `synthetic.epub`: EPUB 3 nav, fragment links, inline text and a single test pixel.
 - `synthetic_ncx.epub`: EPUB 2 NCX.
 - `unsafe_path.epub`, `unsafe_entity.epub`, `bad_spine.epub`: deliberate errors.
