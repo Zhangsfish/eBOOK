@@ -36,9 +36,11 @@ jobs:
           python3 tools/suxin/scripts/inspect_runtime.py --source-package .local-test-data/s02b/source-runtime
           python3 scripts/generate_long_gb18030_fixture.py
           python3 scripts/generate_xcode_project.py --source-runtime
-      - name: Run real iOS tests and audit the device archive
+      - name: Run real iOS tests and prepare the device archive
+        run: python3 tools/suxin/scripts/ci_integration.py --scope formats --source-runtime
+      - name: Inspect actual SDK files and the device link
+        if: ${{ !cancelled() && hashFiles('build/s02b-device-archive.json') != '' }}
         run: |
-          python3 tools/suxin/scripts/ci_integration.py --scope formats --source-runtime
           python3 tools/suxin/scripts/audit_source_runtime.py \
             --app build/S02B-device.xcarchive/Products/Applications/eBOOK.app \
             --source-package .local-test-data/s02b/source-runtime \
@@ -53,6 +55,7 @@ jobs:
             ${{ runner.temp }}/ebook-ort-source/logs/*.public.log
             build/source-sdk-audit.json
             build/s02b-build.log
+            build/s02b-device-archive.log
             build/s02b-test.log
             build/s02b-method-coverage.json
             build/s02b-result.json

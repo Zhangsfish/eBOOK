@@ -252,7 +252,10 @@ def main():
         shutil.copyfile(source, build / 'reader-metrics.json')
         subprocess.run([sys.executable, 'scripts/check_reader_metrics.py'], cwd=ROOT, env=env, check=True)
         shutil.copyfile(build / 'reader-metrics-summary.json', build / 's02b-reader-metrics-summary.json')
-    if args.scope in ['all', 'integration'] or (args.scope in ['picker', 'reading', 'epub', 'licensing', 'localization', 'formats'] and not code):
+    # The source-runtime audit needs device bundle evidence independently of
+    # simulator behavior. Any test failure still fails the run below.
+    archive_after_tests = not code or args.source_runtime
+    if args.scope in ['all', 'integration'] or (args.scope in ['picker', 'reading', 'epub', 'licensing', 'localization', 'formats'] and archive_after_tests):
         archive = ['xcodebuild', '-project', 'eBOOK.xcodeproj', '-scheme', 'eBOOK', '-configuration', 'Release',
                    '-destination', 'generic/platform=iOS', '-archivePath', 'build/S02B-device.xcarchive',
                    '-derivedDataPath', 'build/S02B-DerivedData', 'CODE_SIGNING_ALLOWED=NO', 'CODE_SIGNING_REQUIRED=NO',

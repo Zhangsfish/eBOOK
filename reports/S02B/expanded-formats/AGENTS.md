@@ -20,3 +20,8 @@ records are outside this task. `tasks/OWNER_EXPANDED_FORMATS.md` defines scope.
 - `KINDLE_FIXTURES.md` records the original MOBI6/KF8/dual fixture inputs and
   reproducibility. `KINDLE_DELIVERY.md` records Kindle implementation provenance
   and current CI separately from the initial format regression above.
+- `VOICE_PLAYBACK_REPAIR.md` records iPhone acceptance of 1.0 (55.1).
+  `SDK_RELEASE_REMEDIATION.md` is the current record for public SDK materials,
+  Xcode source-runtime results and the remaining signing work. Keep evidence for
+  the existing runtime separate from evidence for the source-built candidate.
+  The owner's recording and downloaded CI artifacts are local ignored files.
