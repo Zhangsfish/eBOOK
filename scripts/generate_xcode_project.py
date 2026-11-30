@@ -13,7 +13,7 @@ def uid(label): return hashlib.sha1(label.encode()).hexdigest()[:24].upper()
 def quoted(value): return json.dumps(str(value), ensure_ascii=False)
 
 
-def generate():
+def generate(source_runtime=False):
     objects = {}
     def obj(label, isa, **fields):
         key = uid(label)
@@ -106,8 +106,11 @@ def generate():
         'LD_RUNPATH_SEARCH_PATHS': ['$(inherited)', '@executable_path/Frameworks', '@loader_path/Frameworks']})
     ui_config = configurations('ui', {**base, 'PRODUCT_BUNDLE_IDENTIFIER': 'com.zhangsfish.ebook.uitests',
         'GENERATE_INFOPLIST_FILE': 'YES', 'TEST_TARGET_NAME': 'eBOOK'})
-    ort_package = obj('package:ort', 'XCRemoteSwiftPackageReference', repositoryURL='https://github.com/csukuangfj/onnxruntime-libs',
-                      requirement={'kind': 'revision', 'revision': '8ebc5ebf92190903c274a7621ba4c96a732335ec'})
+    if source_runtime:
+        ort_package = obj('package:ort', 'XCLocalSwiftPackageReference', relativePath='.local-test-data/s02b/source-runtime')
+    else:
+        ort_package = obj('package:ort', 'XCRemoteSwiftPackageReference', repositoryURL='https://github.com/csukuangfj/onnxruntime-libs',
+                          requirement={'kind': 'revision', 'revision': '8ebc5ebf92190903c274a7621ba4c96a732335ec'})
     ort_product = obj('package-product:ort', 'XCSwiftPackageProductDependency', package=ort_package, productName='onnxruntime-ios')
     ort_build = obj('build:ort', 'PBXBuildFile', productRef=ort_product)
     frameworks = obj('frameworks:app', 'PBXFrameworksBuildPhase', buildActionMask='2147483647', files=[ort_build], runOnlyForDeploymentPostprocessing='0')
@@ -151,8 +154,9 @@ class Ref(str): pass
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true')
+    parser.add_argument('--source-runtime', action='store_true', help='Use the locally compiled SDK in the isolated source-build candidate')
     args = parser.parse_args()
-    for relative, content in generate().items():
+    for relative, content in generate(args.source_runtime).items():
         path = ROOT / relative
         if args.check:
             previous = path.read_text(encoding='utf-8') if path.exists() else ''

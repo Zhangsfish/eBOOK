@@ -1,0 +1,65 @@
+name: eBOOK SDK source-build validation
+on:
+  push:
+    branches: [codex/expanded-book-formats]
+    paths:
+      - '.github/workflows/sdk-source-ios.yml'
+      - 'tools/suxin/scripts/build_source_runtime.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-runtime:
+    if: github.event.repository.private == false
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      S02B_EXPECTED_RUNTIME: '26.5'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Compile pinned CPU runtime for device and simulator
+        run: |
+          python3 tools/suxin/scripts/build_source_runtime.py \
+            --work-dir "$RUNNER_TEMP/ebook-ort-source" \
+            --output-dir "$PWD/.local-test-data/s02b/source-runtime" \
+            --source-repository https://github.com/csukuangfj/onnxruntime.git --parallel 3
+      - name: Use the local XCFramework in the original eBOOK target
+        run: |
+          cat > .local-test-data/s02b/source-runtime/Package.swift <<'SWIFT'
+          // swift-tools-version: 5.9
+          import PackageDescription
+          let package = Package(
+              name: "eBOOK-SourceRuntime",
+              platforms: [.iOS(.v17)],
+              products: [.library(name: "onnxruntime-ios", targets: ["OnnxruntimeIOS"])],
+              targets: [.binaryTarget(name: "OnnxruntimeIOS", path: "onnxruntime.xcframework")]
+          )
+          SWIFT
+          python3 tools/suxin/scripts/prepare_resources.py
+          python3 tools/suxin/scripts/inspect_runtime.py --source-package .local-test-data/s02b/source-runtime
+          python3 scripts/generate_long_gb18030_fixture.py
+          python3 scripts/generate_xcode_project.py --source-runtime
+      - name: Run real iOS tests and audit the device archive
+        run: |
+          python3 tools/suxin/scripts/ci_integration.py --scope formats --source-runtime
+          python3 tools/suxin/scripts/audit_source_runtime.py \
+            --app build/S02B-device.xcarchive/Products/Applications/eBOOK.app \
+            --source-package .local-test-data/s02b/source-runtime \
+            --link-map build/source-runtime-link-map.txt --output build/source-sdk-audit.json
+      - name: Retain bounded build and audit evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ebook-sdk-source-evidence-${{ github.sha }}
+          path: |
+            .local-test-data/s02b/source-runtime/SOURCE_RUNTIME.json
+            build/source-sdk-audit.json
+            build/s02b-build.log
+            build/s02b-test.log
+            build/s02b-method-coverage.json
+            build/s02b-result.json
+            build/s02b-device-archive.json
+          if-no-files-found: warn
+          retention-days: 7

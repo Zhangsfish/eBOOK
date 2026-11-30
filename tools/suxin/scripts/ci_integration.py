@@ -20,7 +20,10 @@ ROOT = Path(__file__).resolve().parents[3]
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--scope', choices=['frontend', 'integration', 'picker', 'reading', 'epub', 'licensing', 'localization', 'formats', 'all'], default='integration')
+    parser.add_argument('--source-runtime', action='store_true')
     args = parser.parse_args()
+    if args.source_runtime:
+        subprocess.run([sys.executable, 'scripts/generate_xcode_project.py', '--check', '--source-runtime'], cwd=ROOT, check=True)
     build = ROOT / 'build'; build.mkdir(exist_ok=True)
     env = dict(os.environ)
     if Path('/Applications/Xcode_16.4.app').is_dir():
@@ -120,8 +123,9 @@ def main():
         return result.returncode
     if execute(common + ['-configuration', 'Debug', 'build-for-testing'], 'build', 900):
         raise RuntimeError('Actual App/test compilation failed')
-    subprocess.run([sys.executable, 'tools/suxin/scripts/inspect_runtime.py', '--verify-spm-dir',
-                    'build/S02B-DerivedData/SourcePackages'], cwd=ROOT, env=env, check=True)
+    if not args.source_runtime:
+        subprocess.run([sys.executable, 'tools/suxin/scripts/inspect_runtime.py', '--verify-spm-dir',
+                        'build/S02B-DerivedData/SourcePackages'], cwd=ROOT, env=env, check=True)
     if args.scope in ['all', 'picker', 'reading', 'epub', 'licensing', 'localization', 'formats']:
         app = build / 'S02B-DerivedData/Build/Products/Debug-iphonesimulator/eBOOK.app'
         if args.scope == 'localization':
@@ -252,9 +256,12 @@ def main():
         archive = ['xcodebuild', '-project', 'eBOOK.xcodeproj', '-scheme', 'eBOOK', '-configuration', 'Release',
                    '-destination', 'generic/platform=iOS', '-archivePath', 'build/S02B-device.xcarchive',
                    '-derivedDataPath', 'build/S02B-DerivedData', 'CODE_SIGNING_ALLOWED=NO', 'CODE_SIGNING_REQUIRED=NO',
-                   *candidate_settings, 'archive']
+                   *candidate_settings]
+        if args.source_runtime:
+            archive += ['LD_GENERATE_MAP_FILE=YES', f'LD_MAP_FILE_PATH={build / "source-runtime-link-map.txt"}']
+        archive += ['archive']
         # The existing device entry uses the historical 0.1.0 settings.
-        legacy_entry = sdk[0] >= 26 and not candidate_build
+        legacy_entry = sdk[0] >= 26 and not candidate_build and not args.source_runtime
         if legacy_entry:
             if execute(['bash', 'scripts/ci_device.sh'], 'device-entry', 900):
                 raise RuntimeError('Actual original device-package entry failed')

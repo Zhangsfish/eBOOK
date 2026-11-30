@@ -1,5 +1,9 @@
 # SDK privacy material remediation — 2026-11-29
 
+The November 30 owner request authorizes the pinned-source runtime and privacy
+work in `tasks/OWNER_SDK_RELEASE_REMEDIATION.md` on the expanded-formats branch.
+The constraints below describe the earlier 55.1 packaging assessment.
+
 Authorized by ../../../tasks/OWNER_RELEASE_REMEDIATION.md. Do not change SDK/model
 binaries or dependencies. This directory contains small privacy materials only.
 
