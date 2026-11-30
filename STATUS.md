@@ -2,8 +2,9 @@
 
 ## Expanded imports branch
 
-- **VOICE_REPAIR_VERIFIED / UPLOAD_ACCEPTED / OWNER_GROUP_PENDING_LOGIN**.
-  Apple processed signed eBOOK **1.0 (55.1)**. The owner's 54.1 phone report identified a
+- **VOICE_REPAIR_VERIFIED / TESTFLIGHT_AVAILABLE / WAITING_OWNER_FEEDBACK**.
+  Apple confirmed signed eBOOK **1.0 (55.1)** in the existing owner group and
+  `IN_BETA_TESTING`. The owner's 54.1 phone report identified a
   live voice selection problem and excessive system-voice fallback. Tested
   repair `401ff88fbb2a905e1a296aec071bb2b27629c2d4` passed 91/91 on both
   simulators, including actual voice switching, PCM, and Release archives.

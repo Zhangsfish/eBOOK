@@ -40,3 +40,8 @@ reading anchor and paused state independent of voice selection. Verify with
 original text, including mixed text and a real Suxin PCM check, on the existing
 free macOS workflow. Record the exact tested revision and retain the App Store
 preparation draft on its existing build.
+
+The owner authorizes direct internal TestFlight delivery when a verified update
+needs a phone trial. Use the existing signing bridge and its `public-owner-group`
+operation for the exact Apple build. Verify the group association and
+`IN_BETA_TESTING` before giving the owner the version to test.

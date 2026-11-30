@@ -62,4 +62,8 @@ Apple accepted **1.0 (55.1)** and reported `VALID / APP_STORE_ELIGIBLE` at
 resource verification and Apple preflight passed. The verified IPA was
 69,251,278 bytes and had SHA-256
 `749979a71d5d69d23a8cc494eda67140dacdc5413cf611f90b1e2f4182a17582`.
-Existing internal group assignment awaits renewed App Store Connect login.
+The [owner group delivery run](https://github.com/Zhangsfish/lecture-asset/actions/runs/46359487400)
+used bridge `015071031d9760343a445485462aed6f2749b785`. Apple confirmed the
+existing internal group relationship and `IN_BETA_TESTING` at 13:26 Beijing
+time on November 30. Build **55.1** is available in TestFlight. Physical iPhone
+playback and the owner's preferred voices await confirmation.
