@@ -54,3 +54,12 @@ The input text in regression tests is original. Physical-phone audio and the
 owner's imported book remain device checks. The existing
 [signing bridge run](https://github.com/Zhangsfish/lecture-asset/actions/runs/46356869164)
 uses the exact tested revision.
+
+## Signed candidate
+
+Apple accepted **1.0 (55.1)** and reported `VALID / APP_STORE_ELIGIBLE` at
+13:15 Beijing time on November 30, 2026. Release archives, signed export,
+resource verification and Apple preflight passed. The verified IPA was
+69,251,278 bytes and had SHA-256
+`749979a71d5d69d23a8cc494eda67140dacdc5413cf611f90b1e2f4182a17582`.
+Existing internal group assignment awaits renewed App Store Connect login.

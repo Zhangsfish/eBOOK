@@ -2,14 +2,14 @@
 
 ## Expanded imports branch
 
-- **VOICE_REPAIR_VERIFIED**. The owner's 54.1 phone report identified a
+- **VOICE_REPAIR_VERIFIED / UPLOAD_ACCEPTED / OWNER_GROUP_PENDING_LOGIN**.
+  Apple processed signed eBOOK **1.0 (55.1)**. The owner's 54.1 phone report identified a
   live voice selection problem and excessive system-voice fallback. Tested
   repair `401ff88fbb2a905e1a296aec071bb2b27629c2d4` passed 91/91 on both
   simulators, including actual voice switching, PCM, and Release archives.
   [Repair and tests](reports/S02B/expanded-formats/VOICE_PLAYBACK_REPAIR.md).
-- **TESTFLIGHT_AVAILABLE / WAITING_OWNER_FEEDBACK**. eBOOK **1.0 (54.1)** is
-  available in the existing Owner iPhone internal group and displays
-  “正在测试”. Physical iPhone testing is pending.
+- Previous **1.0 (54.1)** was delivered in the Owner iPhone internal group.
+  The owner reported the voice behavior on this build.
   [Phone delivery](reports/S02B/expanded-formats/PHONE_DELIVERY.md).
 - **READY_FOR_AUDIT**. MOBI/AZW/AZW3 tested at
   `f13754ce4cf2703f141851ef7566354a3b94fc17`. iOS 18.5 and 26.5 each passed
