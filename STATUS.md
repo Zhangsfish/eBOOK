@@ -2,6 +2,14 @@
 
 ## Expanded imports branch
 
+- **SDK_SIGNATURE_VERIFIED / TESTFLIGHT_AVAILABLE / WAITING_OWNER_FEEDBACK**.
+  Apple confirmed eBOOK **1.0 (63.1)** is `VALID`, `APP_STORE_ELIGIBLE` and
+  `IN_BETA_TESTING` in the existing owner group on December 1 at 06:16 Beijing
+  time. The owner-authorized Apple Distribution identity signed the source-built
+  SDK. The signed build from `ba82ecf9f1a435af48d4d85aeacc35e55cfb3a5a` passed
+  all 91 iOS 26.5 tests, Release export and signed-package privacy audits.
+  The 63.1 phone test and App Review submission are pending.
+  [Release evidence](reports/S02B/expanded-formats/SDK_RELEASE_REMEDIATION.md).
 - **OWNER_TRIAL_ACCEPTED / REVIEW_ATTACHMENT_PREPARED**. The owner confirmed
   the 55.1 phone trial and authorized App Review on November 30. The supplied
   iPhone video was compressed and verified locally. The recording and compressed

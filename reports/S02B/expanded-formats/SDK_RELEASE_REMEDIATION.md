@@ -40,6 +40,7 @@ model SHA-256 `5dbe3500e7d36835e073dad4f3502a579ae497f62c0a6574c736345237e1e7aa`
 | Source runtime with corrected fixture | Both XCFramework slices and the App built. Actual Suxin audio had the same WAV hash as above. iOS 26.5 passed 89/91, with failures in Apple's system-speech callback test and the voice-menu accessibility test. The archive was skipped by the workflow after those failures. | [e727208 source-runtime run](https://github.com/Zhangsfish/eBOOK/actions/runs/46382521936) |
 | Source runtime with independent device audit | iOS 26.5 passed 90/91 and generated the same Suxin WAV. The voice-menu test passed. Apple's warmup produced start, range and finish events. A second synthesizer received no callbacks in the allotted time. The independent unsigned arm64 archive passed. Its SDK audit proved the live ONNX Runtime link, 2,844 Abseil and 1,963 Protobuf link-map symbols and all three SDK privacy materials in the app bundle. | [79b4ab1 source-runtime run](https://github.com/Zhangsfish/eBOOK/actions/runs/46467327288) |
 | Existing runtime comparison | iOS 18.5 and 26.5 each passed the 91-method suite. | [79b4ab1 default-runtime run](https://github.com/Zhangsfish/eBOOK/actions/runs/46467327174) |
+| Final callback test with the existing runtime | Reader `ba82ecf9f1a435af48d4d85aeacc35e55cfb3a5a` passed 91/91 on both iOS 18.5 and 26.5. Both runs generated real Suxin audio and passed unsigned Release archive checks. | [ba82ecf default-runtime run](https://github.com/Zhangsfish/eBOOK/actions/runs/46482050009) |
 
 ## Signing
 
@@ -57,3 +58,42 @@ It records and tries a second genuine utterance only if the first misses the
 callback contract. The signing bridge runs the actual regression against the
 owner-signed SDK before exporting or uploading the app. Certificate issuance,
 SDK and IPA signatures, and Apple processing each have separate receipts.
+
+The [first signed-package attempt](https://github.com/Zhangsfish/lecture-asset/actions/runs/46482150622)
+built the pinned SDK and resolved the exact new identity in a temporary macOS
+keychain. `codesign` returned a failure before the SDK signing receipt, App
+export, or TestFlight upload. The legacy successful iPhone trial is still 55.1.
+
+The macOS signing probe reproduced that failure as `no identity found` despite
+the valid keychain identity. Registering the temporary keychain in the user
+search list and selecting the exact certificate fingerprint succeeded. The
+[completed diagnostic](https://github.com/Zhangsfish/lecture-asset/actions/runs/46498249112)
+verified the Apple anchor, team, leaf certificate, secure timestamp and intact
+sample contents. The search list was restored and the keychain deleted. These
+receipt fields correspond to the small diagnostic XCFramework.
+
+## Signed candidate 1.0 (63.1)
+
+- Reader `ba82ecf9f1a435af48d4d85aeacc35e55cfb3a5a`, bridge
+  `a7c20dd7c42486e254970cf9b8a5ba5eb9884d12`. The full XCFramework was signed
+  and independently read back with the new Apple Distribution leaf, a secure
+  timestamp, the Apple anchor and exact team match. The SDK's original files
+  retained their SHA-256 digests. The temporary keychain was removed.
+- The signed SDK ran on iOS 26.5 with Xcode 26.6 (`17F113`). All 91 tests
+  passed, with zero failures or skips. The real Suxin test WAV matched the prior
+  sample checksum. The Device Release archive and the signed IPA passed their
+  audits. The signed app carries the host, ORT, Protobuf and Abseil manifests.
+  Its executable UUID and code sections matched the audited archive.
+- Apple validation and upload passed on the same 68,273,812-byte IPA,
+  SHA-256 `1cbbd3e216fddfc5606457516abb0ede07a729e96b584f9f73aeb6af84452009`.
+  Apple accepted the upload at 05:45:28 Beijing time on December 1. The
+  [upload run](https://github.com/Zhangsfish/lecture-asset/actions/runs/46499024158)
+  reached the runner time limit during the processing poll. A separate
+  [owner-group readback](https://github.com/Zhangsfish/lecture-asset/actions/runs/46525207095)
+  confirmed `VALID`, `APP_STORE_ELIGIBLE` and `IN_BETA_TESTING` in the existing
+  internal group at 06:16:26 Beijing time. That run checks the exact 63.1 build
+  already accepted by Apple. It did not upload a second copy.
+
+63.1 is ready for owner iPhone testing. The documented 55.1 phone acceptance
+applies to the earlier build. The compressed demo is still local. App Review
+has not been submitted.
