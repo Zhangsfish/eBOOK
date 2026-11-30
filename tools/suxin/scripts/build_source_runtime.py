@@ -59,7 +59,9 @@ CMAKE_DEFINES = {
     "onnxruntime_ENABLE_INSTRUMENT": "OFF",
     "onnxruntime_ENABLE_MICROSOFT_INTERNAL": "OFF",
     "onnxruntime_BUILD_UNIT_TESTS": "OFF",
-    "onnxruntime_BUILD_SHARED_LIB": "OFF",
+    # Upstream attaches the static-framework packaging commands to this target.
+    # Only the separately prelinked static framework is staged for the App.
+    "onnxruntime_BUILD_SHARED_LIB": "ON",
     "onnxruntime_BUILD_APPLE_FRAMEWORK": "ON",
     "onnxruntime_MINIMAL_BUILD": "OFF",
     "onnxruntime_EXTENDED_MINIMAL_BUILD": "OFF",
@@ -505,6 +507,7 @@ class ContractTests(unittest.TestCase):
         self.assertNotIn("--minimal_build", command)
         self.assertNotIn("--use_coreml", command)
         self.assertIn("onnxruntime_USE_TELEMETRY=OFF", command)
+        self.assertIn("onnxruntime_BUILD_SHARED_LIB=ON", command)
         self.assertIn("--skip_pip_install", command)
         self.assertIn("onnxruntime_DISABLE_EXCEPTIONS=OFF", command)
         self.assertIn("onnxruntime_USE_FULL_PROTOBUF=OFF", command)
