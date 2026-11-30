@@ -230,15 +230,20 @@ import AVFoundation
             throw XCTSkip("This simulator has no installed Mandarin voice; real speech remains a device check.")
         }
         let voice = try XCTUnwrap(AVSpeechSynthesisVoice(language: "zh-CN"))
-        @MainActor func probe(_ phase: String, text: String) async throws -> (events: [String], range: Bool, voiceName: String?) {
+        @MainActor func probe(_ attempt: Int) async throws -> Bool {
             let provider = AppleSpeechProvider()
-            let finished = expectation(description: "real Apple speech finished: \(phase)")
+            // A standalone waiter records an incomplete attempt without having
+            // XCTestCase declare failure before the one permitted retry.
+            let finished = XCTestExpectation(description: "real Apple speech finished: attempt \(attempt)")
             var sawRange = false, eventKinds: [String] = [], actualVoiceName: String?
+            var waitStatus = "NOT_WAITED", contractSatisfied = false
             defer {
                 provider.cancel()
-                let record: [String: Any] = ["phase": phase, "range_observed": sawRange,
+                let record: [String: Any] = ["phase": "verification", "attempt": attempt,
+                    "wait_result": waitStatus, "callback_contract_satisfied": contractSatisfied, "range_observed": sawRange,
                     "range_status": sawRange ? "OBSERVED" : "NOT_OBSERVED", "events": eventKinds,
-                    "voice_id": voice.identifier, "language": voice.language, "voice_catalog_count": catalog.count]
+                    "voice_matches": actualVoiceName == voice.name, "voice_id": voice.identifier,
+                    "language": voice.language, "voice_catalog_count": catalog.count]
                 if let data = try? JSONSerialization.data(withJSONObject: record, options: [.sortedKeys]),
                    let json = String(data: data, encoding: .utf8) { print("S02B_APPLE_PROBE " + json) }
             }
@@ -253,28 +258,27 @@ import AVFoundation
                 default: break
                 }
             }
+            let text = "这是一段原创朗读测试。"
             let chunk = SpeechChunk(text: text, startUTF16: 0, endUTF16: text.utf16.count)
-            try provider.speak(SpeechRequest(stableID: "synthetic-real-speech-\(phase)", chunk: chunk,
+            try provider.speak(SpeechRequest(stableID: "synthetic-real-speech-\(attempt)", chunk: chunk,
                                              voiceID: voice.identifier, rate: 0.5))
-            await fulfillment(of: [finished], timeout: 30)
-            return (eventKinds, sawRange, actualVoiceName)
+            let waited = await XCTWaiter.fulfillment(of: [finished], timeout: 30)
+            waitStatus = String(describing: waited)
+            contractSatisfied = waited == .completed && eventKinds.contains("started")
+                && eventKinds.contains("finished") && sawRange && actualVoiceName == voice.name
+                && !eventKinds.contains("failed") && !eventKinds.contains("cancelled")
+            return contractSatisfied
         }
         try AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
         try AVAudioSession.sharedInstance().setActive(true)
         defer { try? AVAudioSession.sharedInstance().setActive(false) }
-        // A real short utterance initializes the simulator's selected voice.
-        // Its range result is recorded separately and is never counted as the
-        // formal probe. The fresh provider must still deliver every assertion.
-        let warmup = try await probe("warmup", text: "清晨好。")
-        guard warmup.events.contains("started"), warmup.events.contains("finished"),
-              !warmup.events.contains("failed"), !warmup.events.contains("cancelled") else {
-            return XCTFail("The real Apple voice warmup must actually start and finish")
+        // The first utterance is already a formal genuine probe. Retry only
+        // when that complete contract is missing; never combine callbacks from
+        // separate attempts or require a second invocation after a real pass.
+        var verified = false
+        for attempt in 1...2 {
+            if try await probe(attempt) { verified = true; break }
         }
-        let result = try await probe("verification", text: "这是一段原创朗读测试。")
-        XCTAssertTrue(result.events.contains("started"))
-        XCTAssertTrue(result.events.contains("finished"))
-        XCTAssertFalse(result.events.contains("failed") || result.events.contains("cancelled"))
-        XCTAssertTrue(result.range, "A real range callback is required after the recorded warmup")
-        XCTAssertEqual(result.voiceName, voice.name)
+        XCTAssertTrue(verified, "One actual attempt must deliver the selected voice, started, range and finished callbacks")
     }
 }

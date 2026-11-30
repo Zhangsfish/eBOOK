@@ -38,11 +38,22 @@ model SHA-256 `5dbe3500e7d36835e073dad4f3502a579ae497f62c0a6574c736345237e1e7aa`
 | Existing runtime repeat | Both simulators generated real Suxin audio and passed 90/91. The same voice-switching UI method failed in two different assertions. The run was retried at the identical SHA. | [ef3d2a0 default-runtime run](https://github.com/Zhangsfish/eBOOK/actions/runs/46378147735) |
 | Voice test correction | The previous large TXT includes six-digit record numbers that correctly route to Apple voice. The no-fallback test now uses a separate original Mandarin fixture and waits for a distinct on-screen menu row. With the existing runtime, both iOS 18.5 and 26.5 passed 91/91 with real Suxin audio and unsigned arm64 Release archives. | [e727208 default-runtime run](https://github.com/Zhangsfish/eBOOK/actions/runs/46382522059) |
 | Source runtime with corrected fixture | Both XCFramework slices and the App built. Actual Suxin audio had the same WAV hash as above. iOS 26.5 passed 89/91, with failures in Apple's system-speech callback test and the voice-menu accessibility test. The archive was skipped by the workflow after those failures. | [e727208 source-runtime run](https://github.com/Zhangsfish/eBOOK/actions/runs/46382521936) |
+| Source runtime with independent device audit | iOS 26.5 passed 90/91 and generated the same Suxin WAV. The voice-menu test passed. Apple's warmup produced start, range and finish events. A second synthesizer received no callbacks in the allotted time. The independent unsigned arm64 archive passed. Its SDK audit proved the live ONNX Runtime link, 2,844 Abseil and 1,963 Protobuf link-map symbols and all three SDK privacy materials in the app bundle. | [79b4ab1 source-runtime run](https://github.com/Zhangsfish/eBOOK/actions/runs/46467327288) |
+| Existing runtime comparison | iOS 18.5 and 26.5 each passed the 91-method suite. | [79b4ab1 default-runtime run](https://github.com/Zhangsfish/eBOOK/actions/runs/46467327174) |
 
-The existing-runtime regression and the owner's 55.1 trial apply to those
-versions. The source-built candidate has a separate test, signature, and Apple
-processing record. The existing signing bridge exports signed apps through
-Apple's cloud signing. It has no verified keychain identity for signing the
-source XCFramework. The source-built candidate requires that identity or a
-validated source integration that does not consume a separate binary SDK.
-No replacement was selected for App Review in this round.
+## Signing
+
+After the owner's authorization on December 1, Apple issued and read back one
+new Apple Distribution certificate. The returned DER, the original CSR public
+key and the Apple WWDR G3 issuer were verified. The leaf SHA-256 is
+`fc3b5307cee5affbf26a7ddc210dafc5ab4bdc36e5d3fdaaabd8969df1bbf7f8`.
+The local recovery material uses Windows DPAPI. The existing signing bridge
+holds the protected identity for temporary keychain use during its signing step.
+The [certificate run](https://github.com/Zhangsfish/lecture-asset/actions/runs/46479872058)
+records issuance and Apple readback.
+
+The Apple callback test now checks a full formal probe on the first utterance.
+It records and tries a second genuine utterance only if the first misses the
+callback contract. The signing bridge runs the actual regression against the
+owner-signed SDK before exporting or uploading the app. Certificate issuance,
+SDK and IPA signatures, and Apple processing each have separate receipts.
