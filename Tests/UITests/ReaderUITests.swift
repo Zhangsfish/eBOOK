@@ -305,41 +305,82 @@ final class ReaderUITests: XCTestCase {
         }
         func chooseVoice(_ label: String) {
             let picker = app.buttons["settings.voice"]
-            makeHittable(picker); picker.tap()
+            makeHittable(picker)
+            // Query the screen once before the menu. Repeated app-frame AX
+            // requests can consume several seconds while real audio plays.
+            let appFrame = app.frame
+            picker.tap()
             let options = app.buttons.matching(NSPredicate(format: "label == %@", label))
             let option = options.firstMatch
             XCTAssertTrue(option.waitForExistence(timeout: 10))
             var lastFrame: CGRect?, stableSince: Date?
+            var polls = 0, candidateCount = 0
+            var lastReason = "not_polled", candidateEvidence: [[String: Any]] = []
+            func sameRow(_ lhs: CGRect, _ rhs: CGRect) -> Bool {
+                abs(lhs.minX - rhs.minX) <= 1 && abs(lhs.minY - rhs.minY) <= 1
+                    && abs(lhs.width - rhs.width) <= 1 && abs(lhs.height - rhs.height) <= 1
+            }
             let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
                 // Off-screen AX entries and the picker itself are not targets.
                 // Accept only one distinct valid on-screen row, never guess.
+                polls += 1
                 let candidates = options.allElementsBoundByIndex
-                guard candidates.count <= 64 else { return false }
-                let appFrame = app.frame
+                candidateCount = candidates.count; candidateEvidence = []
+                guard candidates.count <= 64 else {
+                    lastFrame = nil; stableSince = nil; lastReason = "candidate_limit"; return false
+                }
                 var frames: [CGRect] = []
-                for candidate in candidates where candidate.exists && candidate.isEnabled {
-                    guard candidate.identifier != "settings.voice" else { continue }
+                for (index, candidate) in candidates.enumerated() {
+                    // Each attribute is sampled once per poll; no debug tree,
+                    // book contents or device identifiers enter diagnostics.
+                    let enabled = candidate.isEnabled
+                    let isPicker = candidate.identifier == "settings.voice"
                     let frame = candidate.frame
-                    guard !frame.isNull, !frame.isInfinite, frame.width > 10, frame.height > 10,
-                          frame.midX.isFinite, frame.midY.isFinite, appFrame.contains(frame) else { continue }
-                    if !frames.contains(frame) { frames.append(frame) }
+                    let numeric = [Double(frame.minX), Double(frame.minY), Double(frame.width), Double(frame.height)]
+                    let finite = numeric.allSatisfy(\.isFinite)
+                    let inside = finite && !frame.isNull && !frame.isInfinite && appFrame.contains(frame)
+                    let reason: String
+                    if !enabled { reason = "disabled" }
+                    else if isPicker { reason = "picker" }
+                    else if !finite { reason = "non_finite" }
+                    else if frame.width <= 10 || frame.height <= 10 { reason = "too_small" }
+                    else if !inside { reason = "outside_screen" }
+                    else { reason = "valid" }
+                    if index < 8 {
+                        var row: [String: Any] = ["index": index, "enabled": enabled, "is_picker": isPicker,
+                                                  "frame_finite": finite, "inside_screen": inside, "reason": reason]
+                        if finite { row["frame"] = numeric }
+                        candidateEvidence.append(row)
+                    }
+                    guard reason == "valid" else { continue }
+                    if !frames.contains(where: { sameRow($0, frame) }) { frames.append(frame) }
                 }
                 guard frames.count == 1, let frame = frames.first else {
-                    lastFrame = nil; stableSince = nil; return false
+                    lastFrame = nil; stableSince = nil
+                    lastReason = frames.isEmpty ? "no_visible_row" : "ambiguous_visible_rows"; return false
                 }
-                if lastFrame != frame {
-                    lastFrame = frame; stableSince = Date(); return false
+                if lastFrame.map({ sameRow($0, frame) }) != true {
+                    lastFrame = frame; stableSince = Date(); lastReason = "row_not_yet_stable"; return false
                 }
+                lastFrame = frame; lastReason = "stable_row"
                 return stableSince.map { Date().timeIntervalSince($0) >= 0.25 } ?? false
             }, object: option)
-            let readiness = XCTWaiter.wait(for: [ready], timeout: 12)
+            // Logs show individual AX polls taking up to six seconds. Keep a
+            // bounded budget that permits multiple actual observations.
+            let readiness = XCTWaiter.wait(for: [ready], timeout: 45)
             // isHittable/element.tap can share iOS26's invalid AX activation
             // point. Use only the exact row's verified, stable on-screen frame.
             guard readiness == .completed, let frame = lastFrame else {
+                let evidence: [String: Any] = ["target": label == "苏心" ? "suxin" : "default",
+                    "polls": polls, "candidate_count": candidateCount, "reason": lastReason,
+                    "screen": [Double(appFrame.minX), Double(appFrame.minY), Double(appFrame.width), Double(appFrame.height)],
+                    "candidates": candidateEvidence]
+                if let data = try? JSONSerialization.data(withJSONObject: evidence, options: [.sortedKeys]),
+                   let json = String(data: data, encoding: .utf8) { print("S02B_VOICE_MENU_PROBE " + json) }
                 return XCTFail("The exact voice option must settle in one verified on-screen menu row")
             }
             app.coordinate(withNormalizedOffset: .zero)
-                .withOffset(CGVector(dx: frame.midX - app.frame.minX, dy: frame.midY - app.frame.minY)).tap()
+                .withOffset(CGVector(dx: frame.midX - appFrame.minX, dy: frame.midY - appFrame.minY)).tap()
             let selected = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
                 guard picker.exists else { return false }
                 let selection = picker.label + " " + (picker.value as? String ?? "")

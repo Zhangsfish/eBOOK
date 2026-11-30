@@ -225,42 +225,56 @@ import AVFoundation
     }
 
     func testActualAppleSynthesizerCallbacksWhenSimulatorHasVoiceAssets() async throws {
-        guard AVSpeechSynthesisVoice.speechVoices().contains(where: { $0.language.hasPrefix("zh") }) else {
+        let catalog = AVSpeechSynthesisVoice.speechVoices()
+        guard catalog.contains(where: { $0.language.hasPrefix("zh") }) else {
             throw XCTSkip("This simulator has no installed Mandarin voice; real speech remains a device check.")
         }
-        let provider = AppleSpeechProvider()
-        let finished = expectation(description: "real Apple speech finished")
-        var sawRange = false, eventKinds: [String] = []
         let voice = try XCTUnwrap(AVSpeechSynthesisVoice(language: "zh-CN"))
-        var actualVoiceName: String?
-        defer {
-            let probe: [String: Any] = ["range_observed": sawRange, "events": eventKinds,
-                "voice_id": voice.identifier, "language": voice.language,
-                "voice_catalog_count": AVSpeechSynthesisVoice.speechVoices().count]
-            if let data = try? JSONSerialization.data(withJSONObject: probe, options: [.sortedKeys]),
-               let json = String(data: data, encoding: .utf8) { print("S02B_APPLE_PROBE " + json) }
-        }
-        provider.onEvent = { event in
-            switch event {
-            case .voice(let name): actualVoiceName = name
-            case .started: eventKinds.append("started")
-            case .range: eventKinds.append("range")
-            case .finished: eventKinds.append("finished")
-            case .cancelled: eventKinds.append("cancelled")
-            case .failed: eventKinds.append("failed")
-            default: break
+        @MainActor func probe(_ phase: String, text: String) async throws -> (events: [String], range: Bool, voiceName: String?) {
+            let provider = AppleSpeechProvider()
+            let finished = expectation(description: "real Apple speech finished: \(phase)")
+            var sawRange = false, eventKinds: [String] = [], actualVoiceName: String?
+            defer {
+                provider.cancel()
+                let record: [String: Any] = ["phase": phase, "range_observed": sawRange,
+                    "range_status": sawRange ? "OBSERVED" : "NOT_OBSERVED", "events": eventKinds,
+                    "voice_id": voice.identifier, "language": voice.language, "voice_catalog_count": catalog.count]
+                if let data = try? JSONSerialization.data(withJSONObject: record, options: [.sortedKeys]),
+                   let json = String(data: data, encoding: .utf8) { print("S02B_APPLE_PROBE " + json) }
             }
-            if case .range = event { sawRange = true }
-            if event == .finished { finished.fulfill() }
+            provider.onEvent = { event in
+                switch event {
+                case .voice(let name): actualVoiceName = name
+                case .started: eventKinds.append("started")
+                case .range: eventKinds.append("range"); sawRange = true
+                case .finished: eventKinds.append("finished"); finished.fulfill()
+                case .cancelled: eventKinds.append("cancelled")
+                case .failed: eventKinds.append("failed")
+                default: break
+                }
+            }
+            let chunk = SpeechChunk(text: text, startUTF16: 0, endUTF16: text.utf16.count)
+            try provider.speak(SpeechRequest(stableID: "synthetic-real-speech-\(phase)", chunk: chunk,
+                                             voiceID: voice.identifier, rate: 0.5))
+            await fulfillment(of: [finished], timeout: 30)
+            return (eventKinds, sawRange, actualVoiceName)
         }
         try AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
         try AVAudioSession.sharedInstance().setActive(true)
-        defer { provider.cancel(); try? AVAudioSession.sharedInstance().setActive(false) }
-        let text = "这是一段原创朗读测试。"
-        let chunk = SpeechChunk(text: text, startUTF16: 0, endUTF16: text.utf16.count)
-        try provider.speak(SpeechRequest(stableID: "synthetic-real-speech", chunk: chunk, voiceID: voice.identifier, rate: 0.5))
-        await fulfillment(of: [finished], timeout: 30)
-        XCTAssertTrue(sawRange)
-        XCTAssertEqual(actualVoiceName, voice.name)
+        defer { try? AVAudioSession.sharedInstance().setActive(false) }
+        // A real short utterance initializes the simulator's selected voice.
+        // Its range result is recorded separately and is never counted as the
+        // formal probe. The fresh provider must still deliver every assertion.
+        let warmup = try await probe("warmup", text: "清晨好。")
+        guard warmup.events.contains("started"), warmup.events.contains("finished"),
+              !warmup.events.contains("failed"), !warmup.events.contains("cancelled") else {
+            return XCTFail("The real Apple voice warmup must actually start and finish")
+        }
+        let result = try await probe("verification", text: "这是一段原创朗读测试。")
+        XCTAssertTrue(result.events.contains("started"))
+        XCTAssertTrue(result.events.contains("finished"))
+        XCTAssertFalse(result.events.contains("failed") || result.events.contains("cancelled"))
+        XCTAssertTrue(result.range, "A real range callback is required after the recorded warmup")
+        XCTAssertEqual(result.voiceName, voice.name)
     }
 }
