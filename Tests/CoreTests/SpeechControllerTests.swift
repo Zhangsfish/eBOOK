@@ -59,6 +59,67 @@ import AVFoundation
         XCTAssertEqual(reopened.books[0].listening, controller.position)
     }
 
+    func testVoiceSwitchRestartsAtLiveOffsetAndInvalidatesPreviousCallbacks() throws {
+        let (library, book, doc, storage) = try context()
+        let fake = FakeSpeechProvider()
+        let controller = SpeechController(provider: fake, managesAudio: false)
+        controller.attach(library); controller.load(book, document: doc, storage: storage); controller.play()
+        fake.onEvent?(.voice("Previous voice"))
+        fake.onEvent?(.range(startUTF16: 3, length: 1))
+        let live = controller.position
+        let previous = fake.onEvent
+
+        var preferences = library.state.preferences
+        preferences.voiceIdentifier = SuxinSpeechProvider.voiceID
+        preferences.suxinRate = 1.4
+        controller.updatePreferences(preferences)
+
+        XCTAssertEqual(controller.status, .playing)
+        XCTAssertEqual(fake.requests.last?.voiceID, SuxinSpeechProvider.voiceID)
+        XCTAssertEqual(fake.requests.last?.rate, 1.4)
+        XCTAssertEqual(fake.requests.last?.chunk.startUTF16, live.utf16Offset)
+        XCTAssertEqual(try storage.loadLibrary().preferences.voiceIdentifier, SuxinSpeechProvider.voiceID)
+        previous?(.voice("Previous voice")); previous?(.finished)
+        XCTAssertEqual(controller.position, live)
+        XCTAssertNil(controller.activeVoiceName)
+        fake.onEvent?(.voice("Suxin"))
+        XCTAssertEqual(controller.activeVoiceName, "Suxin")
+    }
+
+    func testVoiceSwitchWhilePausedWaitsAndResumesAtSavedOffset() throws {
+        let (library, book, doc, storage) = try context()
+        let fake = FakeSpeechProvider()
+        let controller = SpeechController(provider: fake, managesAudio: false)
+        controller.attach(library); controller.load(book, document: doc, storage: storage); controller.play()
+        fake.onEvent?(.range(startUTF16: 4, length: 1))
+        controller.pause()
+        let live = controller.position
+        var preferences = library.state.preferences
+        preferences.voiceIdentifier = "explicit-system-voice"
+        preferences.speechRate = 0.58
+        controller.updatePreferences(preferences)
+        XCTAssertEqual(controller.status, .paused)
+        XCTAssertEqual(fake.requests.count, 1)
+        XCTAssertEqual(controller.position, live)
+
+        controller.play()
+        XCTAssertEqual(fake.resumes, 0)
+        XCTAssertEqual(fake.requests.last?.voiceID, "explicit-system-voice")
+        XCTAssertEqual(fake.requests.last?.chunk.startUTF16, live.utf16Offset)
+        XCTAssertEqual(fake.requests.last?.rate, 0.58)
+    }
+
+    func testUnavailableExplicitAppleVoiceReportsErrorWithoutStartingDefault() throws {
+        let provider = AppleSpeechProvider()
+        var events: [SpeechEvent] = []
+        provider.onEvent = { events.append($0) }
+        let text = "原创语音测试。"
+        let chunk = SpeechChunk(text: text, startUTF16: 0, endUTF16: text.utf16.count)
+        XCTAssertThrowsError(try provider.speak(SpeechRequest(stableID: "missing-voice", chunk: chunk,
+                                                             voiceID: "ebook.test.missing.apple.voice", rate: 0.5)))
+        XCTAssertTrue(events.isEmpty)
+    }
+
     func testInterruptionOnlyResumesWhenPermittedAndRouteLossPauses() throws {
         let (library, book, doc, storage) = try context()
         let controller = SpeechController(provider: FakeSpeechProvider(), managesAudio: false)
@@ -170,16 +231,18 @@ import AVFoundation
         let provider = AppleSpeechProvider()
         let finished = expectation(description: "real Apple speech finished")
         var sawRange = false, eventKinds: [String] = []
-        let voice = AVSpeechSynthesisVoice(language: "zh-CN")
+        let voice = try XCTUnwrap(AVSpeechSynthesisVoice(language: "zh-CN"))
+        var actualVoiceName: String?
         defer {
             let probe: [String: Any] = ["range_observed": sawRange, "events": eventKinds,
-                "voice_id": voice?.identifier ?? "missing", "language": voice?.language ?? "missing",
+                "voice_id": voice.identifier, "language": voice.language,
                 "voice_catalog_count": AVSpeechSynthesisVoice.speechVoices().count]
             if let data = try? JSONSerialization.data(withJSONObject: probe, options: [.sortedKeys]),
                let json = String(data: data, encoding: .utf8) { print("S02B_APPLE_PROBE " + json) }
         }
         provider.onEvent = { event in
             switch event {
+            case .voice(let name): actualVoiceName = name
             case .started: eventKinds.append("started")
             case .range: eventKinds.append("range")
             case .finished: eventKinds.append("finished")
@@ -195,8 +258,9 @@ import AVFoundation
         defer { provider.cancel(); try? AVAudioSession.sharedInstance().setActive(false) }
         let text = "这是一段原创朗读测试。"
         let chunk = SpeechChunk(text: text, startUTF16: 0, endUTF16: text.utf16.count)
-        try provider.speak(SpeechRequest(stableID: "synthetic-real-speech", chunk: chunk, voiceID: nil, rate: 0.5))
+        try provider.speak(SpeechRequest(stableID: "synthetic-real-speech", chunk: chunk, voiceID: voice.identifier, rate: 0.5))
         await fulfillment(of: [finished], timeout: 30)
         XCTAssertTrue(sawRange)
+        XCTAssertEqual(actualVoiceName, voice.name)
     }
 }

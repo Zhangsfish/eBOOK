@@ -29,3 +29,14 @@ tested source `f13754ce4cf2703f141851ef7566354a3b94fc17` using the existing brid
 and make it available to the existing internal phone group. Keep the App Store
 draft on 53.1 and leave PR #14 open. Record the actual build and group status in
 `reports/S02B/expanded-formats/PHONE_DELIVERY.md`, then wait for phone feedback.
+
+## Voice playback follow-up
+
+The owner tested 54.1 and reported ineffective voice changes, unavailable
+system voices, and system speech while Suxin was selected. Repair the live
+switch at the saved listening offset. Keep supported Mandarin on Suxin, route
+only unsupported spans to Apple, and display the voice in use. Keep both the
+reading anchor and paused state independent of voice selection. Verify with
+original text, including mixed text and a real Suxin PCM check, on the existing
+free macOS workflow. Record the exact tested revision and retain the App Store
+preparation draft on its existing build.

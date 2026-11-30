@@ -16,8 +16,10 @@ LOCALIZATION_READER_METHODS = {EPUB_UI_METHOD, 'testSuxinVoiceAndSeparateRatePer
 LOCALIZATION_MODE_METHOD = 'testShelfAppearanceAndReaderThemePersistIndependently'
 FORMAT_CORE_CLASSES = {'PDFBookImportTests', 'StructuredBookImportTests', 'ComicBookImportTests',
                        'AdditionalFormatImportTests', 'ReaderCoreTests', 'EPUBCompatibilityTests',
-                       'KindleBookImportTests'}
-FORMAT_UI_METHODS = {'testFilesPickerImportsTextPDFAndOpensReader', 'testFilesPickerImportsKF8AndOpensReader'}
+                       'KindleBookImportTests', 'SpeechControllerTests', 'AppleSpeechLanguageTests',
+                       'SuxinIntegrationTests', 'SuxinProductionBoundaryTests'}
+FORMAT_UI_METHODS = {'testFilesPickerImportsTextPDFAndOpensReader', 'testFilesPickerImportsKF8AndOpensReader',
+                     'testVoiceControlsSwitchWhilePlaybackRemainsActive'}
 
 
 def method_coverage(root, build, scope, summary):

@@ -41,7 +41,7 @@ jobs:
           python3 scripts/generate_localizations.py --check
           python3 -m unittest discover -s Tests/Packaging -v
           node tools/kindle/test_decoder.cjs
-      - name: Test real iOS imports and archive the app
+      - name: Test real imports, live voice controls and Suxin PCM, then archive
         run: python3 tools/suxin/scripts/ci_integration.py --scope formats
       - name: Retain original-fixture results
         if: always()

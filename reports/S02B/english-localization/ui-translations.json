@@ -322,5 +322,25 @@
   "无法读取随 App 提供的许可文本。": {
     "en": "Couldn’t open the included license text.",
     "zh-Hans": "无法读取随 App 提供的许可文本。"
+  },
+  "当前语音：%@": {
+    "en": "Current voice: %@",
+    "zh-Hans": "当前语音：%@"
+  },
+  "增强": {
+    "en": "Enhanced",
+    "zh-Hans": "增强"
+  },
+  "优质": {
+    "en": "Premium",
+    "zh-Hans": "优质"
+  },
+  "语音不可用": {
+    "en": "Voice unavailable",
+    "zh-Hans": "语音不可用"
+  },
+  "所选语音不可用，请选择其他语音。": {
+    "en": "The selected voice is unavailable. Choose another voice.",
+    "zh-Hans": "所选语音不可用，请选择其他语音。"
   }
 }

@@ -115,18 +115,53 @@ private final class OutputProbe: @unchecked Sendable {
         await fulfillment(of: [unsupported], timeout: 30)
         provider.cancel()
     }
-    func testMixedEnglishUsesVisibleWholeSpanAppleFallback() async throws {
+    func testMixedEnglishUsesAppleOnlyForEnglishBetweenRealSuxinAudio() async throws {
+        try activateAudio()
         let apple = RecordingSystemSpeech()
-        let router = LocalSpeechProvider(apple: apple, suxin: SuxinSpeechProvider(cacheRoot: temporary.appendingPathComponent("fallback")))
+        let model = SuxinSpeechProvider(cacheRoot: temporary.appendingPathComponent("fallback"))
+        let probe = OutputProbe()
+        model.installTestOutputProbe { buffer, _ in probe.receive(buffer) }
+        let router = LocalSpeechProvider(apple: apple, suxin: model)
+        defer { router.cancel(); model.removeTestOutputProbe(); try? AVAudioSession.sharedInstance().setActive(false) }
         let shown = expectation(description: "explicit fallback notice")
-        var notices: [String] = []
-        router.onEvent = { if case .notice(let message) = $0, let message { notices.append(message); shown.fulfill() } }
-        let mixed = request("请按Play开始，明天再听。", rate: 1.5)
-        try router.speak(mixed); router.pause()
-        await fulfillment(of: [shown], timeout: 30)
-        XCTAssertEqual(apple.requests.first?.chunk, mixed.chunk)
-        XCTAssertEqual(apple.pauses, 1); XCTAssertEqual(notices.count, 1)
-        router.cancel()
+        let finished = expectation(description: "all mixed-text parts completed")
+        var modelStarts = 0, notices = 0
+        var offsets: [Int] = []
+        router.onEvent = { event in
+            if case .notice(.some) = event { notices += 1; shown.fulfill() }
+            if case .voice(let name) = event, name == ReaderLocalization.text("苏心") { modelStarts += 1 }
+            if case .range(let offset, _) = event { offsets.append(offset) }
+            if case .failed(let message) = event { XCTFail(message) }
+            if event == .finished { finished.fulfill() }
+        }
+        let text = "请按Play开始，明天再听。"
+        let prefix = "上一句。"
+        let start = prefix.utf16.count
+        let chunk = SpeechChunk(text: text, startUTF16: start, endUTF16: start + text.utf16.count)
+        let mixed = SpeechRequest(stableID: "mixed-context", chunk: chunk, voiceID: SuxinSpeechProvider.voiceID,
+                                  rate: 1.5, contextText: prefix + text)
+        try router.speak(mixed)
+        await fulfillment(of: [shown], timeout: 40)
+        let english = try XCTUnwrap(apple.requests.first)
+        XCTAssertEqual(english.chunk.text, "Play")
+        XCTAssertEqual(english.chunk.startUTF16, start + 2)
+        XCTAssertNotNil(probe.firstTime)
+        XCTAssertEqual(modelStarts, 1)
+
+        router.pause()
+        XCTAssertEqual(apple.pauses, 1)
+        let fallbackEvent = apple.onEvent
+        fallbackEvent?(.range(startUTF16: 0, length: 4))
+        try router.resume()
+        fallbackEvent?(.finished)
+        fallbackEvent?(.range(startUTF16: 100, length: 0))
+        await fulfillment(of: [finished], timeout: 40)
+
+        XCTAssertEqual(apple.requests.count, 1)
+        XCTAssertEqual(notices, 1)
+        XCTAssertEqual(modelStarts, 2)
+        XCTAssertEqual(offsets, offsets.sorted())
+        XCTAssertEqual(offsets.last, text.utf16.count)
     }
     func testMissingModelResourcesFailWithoutPretendingToSynthesize() async throws {
         let model = SuxinModel(root: temporary.appendingPathComponent("missing"))

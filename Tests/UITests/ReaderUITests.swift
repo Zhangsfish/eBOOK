@@ -281,6 +281,98 @@ final class ReaderUITests: XCTestCase {
         reopened.buttons["完成"].tap(); assertImmersive(reopened)
     }
 
+    func testVoiceControlsSwitchWhilePlaybackRemainsActive() throws {
+        // Original generated Chinese text is long enough to remain in real
+        // playback while both sheets are opened; no fake speech state/voice.
+        let app = launch("synthetic_long_gb18030.txt")
+        defer { app.terminate() }
+        open(app, title: "synthetic_long_gb18030")
+        showControls(app)
+        let readingAnchor = app.staticTexts["reader.anchor"].label
+        app.buttons["reader.settings"].tap()
+
+        func makeHittable(_ element: XCUIElement) {
+            XCTAssertTrue(element.waitForExistence(timeout: 15))
+            for _ in 0..<4 {
+                if element.isHittable { break }
+                // Scroll inside Form content, away from the sheet drag handle
+                // and toolbar. Upward drags cannot dismiss the sheet downward.
+                app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75))
+                    .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)))
+            }
+            XCTAssertTrue(element.isHittable)
+        }
+        func chooseVoice(_ label: String) {
+            let picker = app.buttons["settings.voice"]
+            makeHittable(picker); picker.tap()
+            let option = app.buttons[label]
+            XCTAssertTrue(option.waitForExistence(timeout: 10)); option.tap()
+        }
+        func showPlayback() {
+            let done = app.buttons["完成"]
+            let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in done.exists && done.isHittable }, object: done)
+            XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 10), .completed)
+            done.tap()
+            assertImmersive(app); showControls(app)
+            app.buttons["reader.speech"].tap()
+            makeHittable(app.buttons["speech.play"])
+        }
+        func showPreferencesWhilePlaying() {
+            app.buttons["speech.dismiss"].tap()
+            assertSpeechPanelHidden(app); assertImmersive(app); showControls(app)
+            XCTAssertEqual(app.staticTexts["reader.anchor"].label, readingAnchor,
+                           "Changing voices must not move the separate reading anchor")
+            app.buttons["reader.settings"].tap()
+        }
+        func waitForPlayingVoice(suxin: Bool) {
+            let status = app.descendants(matching: .any).matching(identifier: "speech.status").firstMatch
+            let voice = app.staticTexts["speech.activeVoice"]
+            let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                guard status.exists, status.label.contains("正在朗读"), voice.exists else { return false }
+                return voice.label.contains("苏心") == suxin && !voice.label.isEmpty
+            }, object: voice)
+            XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 60), .completed,
+                           "Real provider start/voice reporting must reflect the current selection")
+            XCTAssertEqual(app.buttons["speech.play"].label, "暂停")
+            if suxin {
+                XCTAssertFalse(app.staticTexts["speech.notice"].exists,
+                               "This original Mandarin span must use Suxin without a fallback notice")
+            }
+        }
+
+        chooseVoice("苏心")
+        XCTAssertTrue(app.sliders["settings.suxinRate"].waitForExistence(timeout: 10))
+        showPlayback()
+        let playbackStarted = Date()
+        app.buttons["speech.play"].tap()
+        waitForPlayingVoice(suxin: true)
+
+        showPreferencesWhilePlaying()
+        chooseVoice("默认语音")
+        let appleRate = app.sliders["settings.speechRate"]
+        makeHittable(appleRate)
+        appleRate.adjust(toNormalizedSliderPosition: 0.5)
+        showPlayback()
+        waitForPlayingVoice(suxin: false)
+
+        showPreferencesWhilePlaying()
+        chooseVoice("苏心")
+        let suxinRate = app.sliders["settings.suxinRate"]
+        makeHittable(suxinRate)
+        suxinRate.adjust(toNormalizedSliderPosition: 0.6)
+        showPlayback()
+        waitForPlayingVoice(suxin: true)
+        snapshot("voice-switched-during-real-playback", app)
+        app.buttons["speech.play"].tap()
+        let paused = app.descendants(matching: .any).matching(identifier: "speech.status").firstMatch
+        let stopped = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", "已暂停"), object: paused)
+        XCTAssertEqual(XCTWaiter.wait(for: [stopped], timeout: 10), .completed)
+        let observation: [String: Any] = ["playback_seconds": Date().timeIntervalSince(playbackStarted),
+            "voice_switches": 2, "rate_changes": 2, "physical_audio_quality": "NOT_VERIFIED"]
+        let data = try JSONSerialization.data(withJSONObject: observation, options: [.sortedKeys])
+        print("S02B_VOICE_UI " + String(decoding: data, as: UTF8.self))
+    }
+
     private func chooseExternalBook(_ filename: String, expectedTitle: String, in app: XCUIApplication) {
         let button = app.buttons["library.import"].firstMatch
         XCTAssertTrue(button.waitForExistence(timeout: 30)); button.tap()

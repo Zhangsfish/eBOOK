@@ -1,8 +1,77 @@
 import Foundation
 
+struct SuxinRoutingPart: Sendable {
+    /// Relative to the selected outer request, not the complete source block.
+    let chunk: SpeechChunk
+    let useSystemVoice: Bool
+}
+
 /// Bounded clauses retain every scalar and its original UTF-16 address. Prefer
 /// punctuation; never cut a contiguous ASCII number/date/time in the middle.
 enum SuxinSegmentation {
+    /// Split only at already resolved frontend-unit boundaries. This chooses a
+    /// provider, not a new pronunciation or a model-input segmentation scheme.
+    static func routing(_ text: String, units: [SuxinFrontend.Unit]) throws -> [SuxinRoutingPart] {
+        let length = text.utf16.count
+        guard length <= 4800, units.count <= 9600 else { throw SuxinFrontend.Failure.unsupportedText }
+        if text.isEmpty { return [] }
+        var characterEnds: Set<Int> = [0]
+        var characterOffset = 0
+        for character in text {
+            characterOffset += String(character).utf16.count
+            characterEnds.insert(characterOffset)
+        }
+        var spans: [(lower: Int, upper: Int, system: Bool)] = []
+        var end = 0, groupStart = 0, groupUsesSystem = false
+        for unit in units {
+            guard unit.source.lowerBound == end, unit.source.upperBound > end,
+                  unit.source.upperBound <= length else {
+                throw SuxinFrontend.Failure.unsupportedText
+            }
+            groupUsesSystem = groupUsesSystem || unit.symbols == nil
+            end = unit.source.upperBound
+            // A frontend unit is scalar-based; a voice boundary must also be a
+            // Character boundary. Keep emoji/ZWJ/accents intact, and use Apple
+            // for the complete grapheme if any intersecting unit is unknown.
+            guard characterEnds.contains(end) else { continue }
+            if let last = spans.last, last.system == groupUsesSystem {
+                spans[spans.count - 1].upper = end
+            } else { spans.append((groupStart, end, groupUsesSystem)) }
+            groupStart = end; groupUsesSystem = false
+        }
+        guard end == length, groupStart == length else { throw SuxinFrontend.Failure.unsupportedText }
+
+        func substring(_ lower: Int, _ upper: Int) -> String {
+            // Every span endpoint was checked against the original String.
+            let range = Range(NSRange(location: lower, length: upper - lower), in: text)!
+            return String(text[range])
+        }
+        var routed: [(lower: Int, upper: Int, system: Bool)] = []
+        var leading: Int?
+        for span in spans {
+            let spoken = substring(span.lower, span.upper).unicodeScalars.contains {
+                CharacterSet.alphanumerics.contains($0)
+            }
+            // Known punctuation/space does not need its own voice request.
+            // Unsupported symbols are preserved for Apple, never discarded.
+            if !span.system && !spoken {
+                if routed.isEmpty { leading = leading ?? span.lower }
+                else { routed[routed.count - 1].upper = span.upper }
+                continue
+            }
+            let lower = leading ?? span.lower
+            leading = nil
+            if let last = routed.last, last.system == span.system {
+                routed[routed.count - 1].upper = span.upper
+            } else { routed.append((lower, span.upper, span.system)) }
+        }
+        if routed.isEmpty { routed = [(0, length, false)] }
+        return routed.map { span in
+            SuxinRoutingPart(chunk: SpeechChunk(text: substring(span.lower, span.upper),
+                startUTF16: span.lower, endUTF16: span.upper), useSystemVoice: span.system)
+        }
+    }
+
     static func windows(_ text: String, startUTF16: Int = 0) -> [SpeechChunk] {
         let parts = TextChunker.chunks(text, maximumUTF16: 240, startUTF16: startUTF16, protectNumbers: true)
         var result: [SpeechChunk] = [], leading: SpeechChunk?

@@ -15,6 +15,7 @@ import MediaPlayer
     @Published var error: String?
     @Published private(set) var preparing = false
     @Published private(set) var notice: String?
+    @Published private(set) var activeVoiceName: String?
     let provider: SpeechProvider
     private weak var library: LibraryModel?
     private var storage: BookStorage?
@@ -70,6 +71,7 @@ import MediaPlayer
 
     func stop() {
         persist(); generation += 1; provider.cancel(); hasUtterance = false; status = .stopped; preparing = false; notice = nil
+        activeVoiceName = nil
         if managesAudio { try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation) }
         updateNowPlaying()
     }
@@ -83,6 +85,7 @@ import MediaPlayer
         guard let document else { return }
         let shouldPlay = status == .playing
         generation += 1; provider.cancel(); hasUtterance = false; preparing = false; notice = nil
+        activeVoiceName = nil
         position = document.clamped(target); persist()
         if shouldPlay {
             do { try speakNext() } catch { fail(error) }
@@ -141,8 +144,14 @@ import MediaPlayer
         seek(TextPosition(block: document.chapters[target].firstBlock))
     }
 
-    func preferencesChanged() {
-        if book != nil { seek(position) }
+    func updatePreferences(_ preferences: ReaderPreferences) {
+        guard let library else { return }
+        let previous = library.state.preferences
+        library.setPreferences(preferences)
+        let updated = library.state.preferences
+        guard book != nil, previous.voiceIdentifier != updated.voiceIdentifier || speechRate(previous) != speechRate(updated) else { return }
+        error = nil
+        seek(position)
     }
 
     func interruptionBegan() {
@@ -174,6 +183,8 @@ import MediaPlayer
                     switch event {
                     case .preparing(let value): self.preparing = value
                     case .notice(let value): self.notice = value
+                    case .voice(let name):
+                        if self.activeVoiceName != name { self.activeVoiceName = name }
                     case .started: break
                     case .range(let start, _):
                         self.position.utf16Offset = min(block.utf16Count, chunk.startUTF16 + start)
@@ -185,7 +196,9 @@ import MediaPlayer
                         if self.status == .playing {
                             do { try self.speakNext() } catch { self.fail(error) }
                         }
-                    case .cancelled: self.hasUtterance = false; self.status = .paused; self.persist(); self.updateNowPlaying()
+                    case .cancelled:
+                        self.hasUtterance = false; self.status = .paused; self.preparing = false
+                        self.activeVoiceName = nil; self.persist(); self.updateNowPlaying()
                     case .failed(let message): self.fail(ReaderError.invalid(message))
                     }
                 }
@@ -208,6 +221,7 @@ import MediaPlayer
             else {
                 position = TextPosition(block: position.block, utf16Offset: block.utf16Count)
                 status = .stopped; hasUtterance = false; persist()
+                notice = nil; activeVoiceName = nil
                 if managesAudio { try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation) }
                 updateNowPlaying(); return
             }
@@ -215,9 +229,12 @@ import MediaPlayer
     }
 
     private func request(_ chunk: SpeechChunk, block: Int, book: BookRecord, preferences: ReaderPreferences, context: String) -> SpeechRequest {
-        let rate = preferences.voiceIdentifier == SuxinSpeechProvider.voiceID ? preferences.suxinRate : preferences.speechRate
+        let rate = speechRate(preferences)
         let stableID = "\(book.fingerprint):\(block):\(chunk.startUTF16):\(preferences.voiceIdentifier ?? "zh-CN"):\(rate)"
         return SpeechRequest(stableID: stableID, chunk: chunk, voiceID: preferences.voiceIdentifier, rate: rate, contextText: context)
+    }
+    private func speechRate(_ preferences: ReaderPreferences) -> Float {
+        preferences.voiceIdentifier == SuxinSpeechProvider.voiceID ? preferences.suxinRate : preferences.speechRate
     }
     private func speechChunks(_ text: String, preferences: ReaderPreferences, start: Int) -> [SpeechChunk] {
         let model = preferences.voiceIdentifier == SuxinSpeechProvider.voiceID
@@ -227,6 +244,7 @@ import MediaPlayer
 
     private func fail(_ error: Error) {
         self.error = error.localizedDescription
+        generation += 1; notice = nil; activeVoiceName = nil
         provider.cancel(); hasUtterance = false; status = .paused; preparing = false; persist(); updateNowPlaying()
         if managesAudio { try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation) }
     }

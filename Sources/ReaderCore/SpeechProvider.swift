@@ -26,6 +26,7 @@ public struct SpeechRequest: Sendable {
 public enum SpeechEvent: Sendable, Equatable {
     case preparing(Bool)
     case notice(String?)
+    case voice(String?)
     case started
     case range(startUTF16: Int, length: Int)
     case finished

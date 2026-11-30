@@ -57,9 +57,9 @@ public struct SuxinFrontend: Sendable {
     /// Resolve the bounded source paragraph once, including phrase matching and
     /// tone sandhi. Production chunks slice these units, never rerun local G2P.
     public func units(_ input: String) throws -> [Unit] {
-        // Markup is not an input language override in the reader; do not speak
-        // or silently remove unknown tag bodies as if native English worked.
-        guard !input.contains("<en>"), !input.contains("<zh>") else { throw Failure.unsupportedText }
+        // Markup is not a language override. Its ASCII letters remain explicit
+        // unsupported units, so prepare/phonemes still refuse it. Keeping those
+        // source spans allows unrelated Mandarin to retain its own voice.
         var atoms: [Atom] = [], offset = 0
         for scalar in input.unicodeScalars {
             let end = offset + (scalar.value > 0xFFFF ? 2 : 1)

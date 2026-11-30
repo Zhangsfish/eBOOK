@@ -96,24 +96,46 @@ actor SuxinModel {
     func preflight(_ text: String) throws -> [SpeechChunk] {
         try plan(text).map(\.chunk)
     }
-    func plan(_ text: String, context: String? = nil, startUTF16: Int = 0) throws -> [SuxinPreparedPart] {
-        guard text.unicodeScalars.contains(where: { CharacterSet.alphanumerics.contains($0) }) else {
-            throw SuxinFrontend.Failure.unsupportedText
-        }
+    private func selectedUnits(_ text: String, context: String?, startUTF16: Int) throws -> (start: Int, units: [SuxinFrontend.Unit]) {
         if resources == nil { resources = try SuxinResources(root: root) }
         let whole = context ?? text, start = context == nil ? 0 : startUTF16
-        guard whole.utf16.count <= 4800,
-              let selected = Range(NSRange(location: start, length: text.utf16.count), in: whole),
-              String(whole[selected]) == text else { throw SuxinFrontend.Failure.unsupportedText }
+        guard whole.utf16.count <= 4800, start >= 0, start <= whole.utf16.count,
+              text.utf16.count <= whole.utf16.count - start else { throw SuxinFrontend.Failure.unsupportedText }
+        let end = start + text.utf16.count, original = Array(whole.utf16)
+        func insideSurrogate(_ offset: Int) -> Bool {
+            offset > 0 && offset < original.count && (0xD800...0xDBFF).contains(original[offset - 1])
+                && (0xDC00...0xDFFF).contains(original[offset])
+        }
+        guard !insideSurrogate(start), !insideSurrogate(end), original[start..<end].elementsEqual(text.utf16) else {
+            throw SuxinFrontend.Failure.unsupportedText
+        }
         let all: [SuxinFrontend.Unit]
         if let cached = preparedContext, cached.0 == whole { all = cached.1 }
         else { all = try resources!.frontend.units(whole); preparedContext = (whole, all) }
-        let end = start + text.utf16.count
-        guard !all.contains(where: { ($0.source.lowerBound < start && start < $0.source.upperBound) || ($0.source.lowerBound < end && end < $0.source.upperBound) }) else {
-            throw SuxinFrontend.Failure.unsupportedText
+        if all.contains(where: { ($0.source.lowerBound < start && start < $0.source.upperBound) || ($0.source.lowerBound < end && end < $0.source.upperBound) }) {
+            // A live Apple callback may resume inside a normalized number or
+            // another multi-scalar source unit. It is a valid remaining text
+            // slice, but the whole unit's phonemes cannot be sliced faithfully.
+            // Normalize only that remainder; aligned spans retain full context.
+            return (0, try resources!.frontend.units(text))
         }
-        let units = all.filter { $0.source.lowerBound >= start && $0.source.upperBound <= end }
+        return (start, all.filter { $0.source.lowerBound >= start && $0.source.upperBound <= end })
+    }
+    func routing(_ text: String, context: String? = nil, startUTF16: Int = 0) throws -> [SuxinRoutingPart] {
+        let selection = try selectedUnits(text, context: context, startUTF16: startUTF16)
+        let relative = selection.units.map {
+            SuxinFrontend.Unit(symbols: $0.symbols,
+                source: ($0.source.lowerBound - selection.start)..<($0.source.upperBound - selection.start))
+        }
+        return try SuxinSegmentation.routing(text, units: relative)
+    }
+    func plan(_ text: String, context: String? = nil, startUTF16: Int = 0) throws -> [SuxinPreparedPart] {
+        let selection = try selectedUnits(text, context: context, startUTF16: startUTF16)
+        let start = selection.start, units = selection.units
         guard units.allSatisfy({ $0.symbols != nil }) else { throw SuxinFrontend.Failure.unsupportedText }
+        // A known punctuation-only span advances silently; it must not start
+        // neural inference or trigger a different voice for a separator.
+        guard text.unicodeScalars.contains(where: { CharacterSet.alphanumerics.contains($0) }) else { return [] }
         let ranges = units.map { ($0.source.lowerBound - start)..<($0.source.upperBound - start) }
         return try SuxinSegmentation.chunks(text, protectedRanges: ranges).map { chunk in
             let symbols = units.filter { $0.source.lowerBound >= start + chunk.startUTF16 && $0.source.upperBound <= start + chunk.endUTF16 }.flatMap { $0.symbols! }

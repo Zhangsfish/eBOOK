@@ -1,4 +1,5 @@
 import SwiftUI
+import AVFoundation
 
 struct ReaderView: View {
     let bookID: UUID
@@ -216,10 +217,13 @@ struct ReaderView: View {
         let active = speech.book?.id == bookID
         return VStack(spacing: 4) {
             if active && speech.preparing { ProgressView("正在准备朗读…").font(.caption) }
-            if active, let notice = speech.notice { Text(notice).font(.caption).foregroundStyle(.secondary) }
+            if active, let notice = speech.notice {
+                Text(notice).font(.caption).foregroundStyle(.secondary).accessibilityIdentifier("speech.notice")
+            }
             HStack {
                 Label(active ? speech.status.title : ReaderLocalization.text("未播放"), systemImage: "waveform")
                     .font(.caption).foregroundStyle(.secondary)
+                    .accessibilityIdentifier("speech.status")
                 Spacer()
                 if active {
                     Button("查看听书位置") {
@@ -227,6 +231,12 @@ struct ReaderView: View {
                         showingSpeech = false
                     }.font(.caption)
                 }
+            }
+            if active, speech.status == .playing, let name = speech.activeVoiceName {
+                Text(name).font(.caption).foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityLabel(ReaderLocalization.format("当前语音：%@", name))
+                    .accessibilityIdentifier("speech.activeVoice")
             }
             HStack(spacing: 12) {
                 Button { ensureSpeech(document, storage); speech.skipChapter(-1) } label: { Image(systemName: "backward.end.fill").frame(minWidth: 44, minHeight: 44) }.accessibilityLabel("上一章")
@@ -258,6 +268,8 @@ struct ReaderSettings: View {
     @EnvironmentObject private var library: LibraryModel
     @EnvironmentObject private var speech: SpeechController
     @Environment(\.dismiss) private var dismiss
+    @State private var voiceChoices: [VoiceDescriptor] = []
+    @State private var voiceNames: [String: String] = [:]
     var body: some View {
         NavigationStack {
             Form {
@@ -274,23 +286,48 @@ struct ReaderSettings: View {
                     if library.state.preferences.voiceIdentifier == SuxinSpeechProvider.voiceID {
                         LabeledContent("苏心语速", value: String(format: "%.2f×", library.state.preferences.suxinRate))
                         Slider(value: Binding(get: { Double(library.state.preferences.suxinRate) }, set: {
-                            var value = library.state.preferences; value.suxinRate = Float($0); library.setPreferences(value); speech.preferencesChanged()
+                            var value = library.state.preferences; value.suxinRate = Float($0); speech.updatePreferences(value)
                         }), in: 0.5...2, step: 0.05).accessibilityLabel("苏心朗读语速").accessibilityIdentifier("settings.suxinRate")
                     } else {
-                    LabeledContent("语速", value: String(format: "%.2f", library.state.preferences.speechRate))
-                    Slider(value: Binding(get: { Double(library.state.preferences.speechRate) }, set: {
-                        var value = library.state.preferences; value.speechRate = Float($0); library.setPreferences(value); speech.preferencesChanged()
-                    }), in: 0.35...0.65, step: 0.025).accessibilityLabel("朗读语速")
+                        LabeledContent("语速", value: String(format: "%.2f", library.state.preferences.speechRate))
+                        Slider(value: Binding(get: { Double(library.state.preferences.speechRate) }, set: {
+                            var value = library.state.preferences; value.speechRate = Float($0); speech.updatePreferences(value)
+                        }), in: 0.35...0.65, step: 0.025).accessibilityLabel("朗读语速").accessibilityIdentifier("settings.speechRate")
                     }
                     Picker("语音", selection: Binding(get: { library.state.preferences.voiceIdentifier ?? "" }, set: {
-                        var value = library.state.preferences; value.voiceIdentifier = $0.isEmpty ? nil : $0; library.setPreferences(value); speech.preferencesChanged()
+                        var value = library.state.preferences; value.voiceIdentifier = $0.isEmpty ? nil : $0; speech.updatePreferences(value)
                     })) {
                         Text("默认语音").tag("")
-                        ForEach(speech.provider.voices.filter { $0.language.hasPrefix("zh") || $0.language.hasPrefix("en") }) { Text($0.name).tag($0.id) }
+                        ForEach(voiceChoices) { Text(voiceNames[$0.id] ?? $0.name).tag($0.id) }
+                        if let selected = library.state.preferences.voiceIdentifier,
+                           !voiceChoices.contains(where: { $0.id == selected }) {
+                            Text("语音不可用").tag(selected)
+                        }
                     }.accessibilityIdentifier("settings.voice")
                 }
             }.navigationTitle("阅读设置").toolbar { ToolbarItem(placement: .topBarTrailing) { Button("完成") { dismiss() } } }
         }
+        .onAppear(perform: reloadVoices)
+        .onReceive(NotificationCenter.default.publisher(for: AVSpeechSynthesizer.availableVoicesDidChangeNotification)
+            .receive(on: RunLoop.main)) { _ in reloadVoices() }
+    }
+    private func reloadVoices() {
+        let choices = speech.provider.voices.filter { $0.language.hasPrefix("zh") || $0.language.hasPrefix("en") }
+        var names: [String: String] = [:]
+        for voice in choices {
+            if voice.id == SuxinSpeechProvider.voiceID { names[voice.id] = voice.name; continue }
+            let language = Locale.current.localizedString(forIdentifier: voice.language) ?? voice.language
+            var parts = ["Apple", voice.name, language]
+            if let systemVoice = AVSpeechSynthesisVoice(identifier: voice.id) {
+                switch systemVoice.quality {
+                case .enhanced: parts.append(ReaderLocalization.text("增强"))
+                case .premium: parts.append(ReaderLocalization.text("优质"))
+                default: break
+                }
+            }
+            names[voice.id] = parts.joined(separator: " · ")
+        }
+        voiceChoices = choices; voiceNames = names
     }
     private func setting<T>(_ keyPath: WritableKeyPath<ReaderPreferences, T>) -> Binding<T> {
         Binding(get: { library.state.preferences[keyPath: keyPath] }, set: {

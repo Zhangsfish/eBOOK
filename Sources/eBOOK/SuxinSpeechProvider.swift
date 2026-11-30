@@ -30,6 +30,10 @@ import AVFoundation
         engine.attach(player)
         engine.connect(player, to: engine.mainMixerNode, format: format)
     }
+    func routing(_ request: SpeechRequest) async throws -> [SuxinRoutingPart] {
+        guard let model else { throw ReaderError.invalid("苏心资源缺失，请选择系统语音。") }
+        return try await model.routing(request.chunk.text, context: request.contextText, startUTF16: request.chunk.startUTF16)
+    }
     func speak(_ request: SpeechRequest) throws {
         invalidate(stopEngine: false)
         guard let model else { throw ReaderError.invalid("苏心资源缺失，请选择系统语音。") }
@@ -40,8 +44,8 @@ import AVFoundation
         task = Task { [weak self] in
             guard let self else { return }
             do {
-                // Validate the entire outer request before speaking any of it.
-                // Mixed English/unknown symbols explicitly route the whole span.
+                // The router isolates known unsupported spans first. Keep this
+                // strict preflight as a defensive refusal before scheduling PCM.
                 let parts = try await model.plan(request.chunk.text, context: request.contextText, startUTF16: request.chunk.startUTF16)
                 try Task.checkCancellation()
                 guard self.token == current else { return }

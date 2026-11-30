@@ -90,10 +90,12 @@
 "仅支持 TXT 和 EPUB 文件。" = "Choose a TXT or EPUB file.";
 "从“文件”导入书籍。" = "Import a book from Files.";
 "从当前阅读位置开始朗读" = "Listen from here";
+"优质" = "Premium";
 "关闭播放器" = "Close player";
 "取消" = "Cancel";
 "同时移除阅读和听书进度。" = "Reading and listening progress will also be removed.";
 "在书架设置里选择上下滚动或左右翻页。左右模式也可以点页面两侧翻页。" = "Choose Scroll or Turn Pages in library settings. In page mode, swipe or tap either side to turn the page.";
+"增强" = "Enhanced";
 "复制后的文件大小超出限制。" = "The copied file exceeds the size limit.";
 "复制邮箱" = "Copy email";
 "夜间" = "Night";
@@ -112,9 +114,11 @@
 "开始阅读" = "Start reading";
 "开源许可" = "Open Source Licenses";
 "开篇" = "Opening";
+"当前语音：%@" = "Current voice: %@";
 "当前阅读章节" = "Current chapter";
 "当前页面无法排版，请调整字号或阅读方式。" = "This page couldn’t be laid out. Try a different text size or reading mode.";
 "意见反馈" = "Feedback";
+"所选语音不可用，请选择其他语音。" = "The selected voice is unavailable. Choose another voice.";
 "打开返回、目录、字号、朗读和进度" = "Show back, chapters, text size, listening, and progress";
 "找不到 EPUB ZIP 目录。" = "The EPUB archive's directory could not be found.";
 "把好书放进书架" = "Bring your books";
@@ -207,6 +211,7 @@
 "行距" = "Line Spacing";
 "语速" = "Speed";
 "语音" = "Voice";
+"语音不可用" = "Voice unavailable";
 "请选择非空的普通文件。" = "Choose a non-empty file.";
 "读累了，就听一会儿" = "Rest your eyes and listen";
 "跟随系统" = "System";

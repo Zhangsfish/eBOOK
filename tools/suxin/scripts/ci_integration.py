@@ -211,7 +211,7 @@ def main():
         result['status'] = 'PASS_NATIVE_FORMAT_IMPORT'
     (build / 's02b-result.json').write_text(json.dumps(result, indent=2) + '\n')
     print(json.dumps(result), flush=True)
-    if args.scope in ['integration', 'all'] and (not neural or len(metrics) != 2):
+    if args.scope in ['integration', 'all', 'formats'] and (not neural or len(metrics) != 2):
         errors.append('Missing actual native waveform or PCM mixer evidence')
     result['validation_errors'] = errors
     if errors: result['status'] = 'FAIL_INCOMPLETE_METHOD_OR_NEURAL_EVIDENCE'
