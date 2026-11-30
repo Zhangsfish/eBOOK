@@ -2,6 +2,11 @@
 
 ## Expanded imports branch
 
+- **VOICE_REPAIR_VERIFIED**. The owner's 54.1 phone report identified a
+  live voice selection problem and excessive system-voice fallback. Tested
+  repair `401ff88fbb2a905e1a296aec071bb2b27629c2d4` passed 91/91 on both
+  simulators, including actual voice switching, PCM, and Release archives.
+  [Repair and tests](reports/S02B/expanded-formats/VOICE_PLAYBACK_REPAIR.md).
 - **TESTFLIGHT_AVAILABLE / WAITING_OWNER_FEEDBACK**. eBOOK **1.0 (54.1)** is
   available in the existing Owner iPhone internal group and displays
   “正在测试”. Physical iPhone testing is pending.

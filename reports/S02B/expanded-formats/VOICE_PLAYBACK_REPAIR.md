@@ -34,5 +34,23 @@ iOS 26.5 passed 90/91. It produced real Suxin audio, but XCTest could
 not compute the activation point of the default-voice option during playback.
 The settings isolation and a tap on the actual visible option frame address
 that path in the follow-up run.
+The [follow-up iOS run](https://github.com/Zhangsfish/eBOOK/actions/runs/46355284784)
+tested `401ff88fbb2a905e1a296aec071bb2b27629c2d4`.
+
+| Simulator | Xcode | XCTest | Unsigned Release | Artifact |
+| --- | --- | --- | --- | --- |
+| iPhone 16 Pro, iOS 18.5 | 16.4 (16F6) | 91 passed, 0 failed, 0 skipped | arm64 verified | 15348149303 |
+| iPhone 17 Pro, iOS 26.5 | 26.6 (17F113) | 91 passed, 0 failed, 0 skipped | arm64 verified | 15347944479 |
+
+Each run actually switched from Suxin to Apple and back with playback active,
+changed rates twice, and checked the separate reading anchor. Native tests
+produced Suxin waveforms and confirmed nonzero PCM playback before routing the
+English fragment and resuming Suxin. The mixed-span test uses a recording stub
+for the English request. Separate tests verify real Apple voice callbacks and
+the Apple leg of the UI switch. Both archives verified the same model hash
+reported above, Kindle resources, and bilingual strings.
+
 The input text in regression tests is original. Physical-phone audio and the
-owner's imported book remain device checks.
+owner's imported book remain device checks. The existing
+[signing bridge run](https://github.com/Zhangsfish/lecture-asset/actions/runs/46356869164)
+uses the exact tested revision.

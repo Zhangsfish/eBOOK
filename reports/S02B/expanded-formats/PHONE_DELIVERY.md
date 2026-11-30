@@ -32,4 +32,5 @@ archive. [Native test and archive evidence](KINDLE_DELIVERY.md).
 Update from TestFlight, open the bookshelf and confirm that existing books and
 positions are still present. Tap **+** to import a PDF with a text layer and a
 DRM-free MOBI, AZW or AZW3. Open the book, jump with its table of contents and
-try narration. iPhone installation and these phone checks await owner feedback.
+try narration. The owner later reported a voice-switching issue on this build.
+[Voice playback diagnosis and repair](VOICE_PLAYBACK_REPAIR.md).
