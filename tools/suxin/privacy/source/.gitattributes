@@ -1,0 +1,3 @@
+*.plist text eol=lf
+*.xcprivacy text eol=lf
+*.md text eol=lf

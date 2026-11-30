@@ -54,13 +54,16 @@ def generate(source_runtime=False):
             all_files.append(variant)
             builds.append(obj('localized-resource:' + name + filename, 'PBXBuildFile', fileRef=variant))
         return obj('resources:' + name, 'PBXResourcesBuildPhase', buildActionMask='2147483647', files=builds, runOnlyForDeploymentPostprocessing='0')
-    app_resources = resources('app', [('Sources/eBOOK/PrivacyInfo.xcprivacy', 'text.xml'),
-                                      ('Sources/eBOOK/Assets.xcassets', 'folder.assetcatalog'),
-                                      ('tools/kindle/Kindle', 'folder'),
-                                      ('tools/suxin/privacy/AbseilPrivacy.bundle', 'wrapper.cfbundle'),
-                                      ('.local-test-data/s02b/bundle/Suxin', 'folder'),
-                                      ('.local-test-data/s02b/bundle/NativeNotices', 'folder')],
-                              localized=['Localizable.strings', 'InfoPlist.strings'])
+    app_files = [('Sources/eBOOK/PrivacyInfo.xcprivacy', 'text.xml'),
+                 ('Sources/eBOOK/Assets.xcassets', 'folder.assetcatalog'),
+                 ('tools/kindle/Kindle', 'folder'),
+                 ('tools/suxin/privacy/AbseilPrivacy.bundle', 'wrapper.cfbundle'),
+                 ('.local-test-data/s02b/bundle/Suxin', 'folder'),
+                 ('.local-test-data/s02b/bundle/NativeNotices', 'folder')]
+    if source_runtime:
+        app_files.extend((f'tools/suxin/privacy/source/{name}.bundle', 'wrapper.cfbundle')
+                         for name in ['ONNXRuntimePrivacy', 'ProtobufPrivacy'])
+    app_resources = resources('app', app_files, localized=['Localizable.strings', 'InfoPlist.strings'])
     unit_resources = resources('unit', [('Tests/Fixtures', 'folder'), ('.local-test-data/synthetic_long_gb18030.txt', 'text')])
     ui_resources = resources('ui', [])
     products = []

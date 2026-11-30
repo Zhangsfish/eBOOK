@@ -4,7 +4,8 @@ on:
     branches: [codex/expanded-book-formats]
     paths:
       - '.github/workflows/sdk-source-ios.yml'
-      - 'tools/suxin/scripts/build_source_runtime.py'
+      - 'tools/suxin/scripts/*source_runtime.py'
+      - 'tools/suxin/privacy/source/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,23 +21,15 @@ jobs:
         with:
           persist-credentials: false
       - name: Compile pinned CPU runtime for device and simulator
+        id: compile-sdk
         run: |
           python3 tools/suxin/scripts/build_source_runtime.py \
             --work-dir "$RUNNER_TEMP/ebook-ort-source" \
             --output-dir "$PWD/.local-test-data/s02b/source-runtime" \
+            --privacy-dir tools/suxin/privacy/source \
             --source-repository https://github.com/csukuangfj/onnxruntime.git --parallel 3
       - name: Use the local XCFramework in the original eBOOK target
         run: |
-          cat > .local-test-data/s02b/source-runtime/Package.swift <<'SWIFT'
-          // swift-tools-version: 5.9
-          import PackageDescription
-          let package = Package(
-              name: "eBOOK-SourceRuntime",
-              platforms: [.iOS(.v17)],
-              products: [.library(name: "onnxruntime-ios", targets: ["OnnxruntimeIOS"])],
-              targets: [.binaryTarget(name: "OnnxruntimeIOS", path: "onnxruntime.xcframework")]
-          )
-          SWIFT
           python3 tools/suxin/scripts/prepare_resources.py
           python3 tools/suxin/scripts/inspect_runtime.py --source-package .local-test-data/s02b/source-runtime
           python3 scripts/generate_long_gb18030_fixture.py
@@ -55,6 +48,7 @@ jobs:
           name: ebook-sdk-source-evidence-${{ github.sha }}
           path: |
             .local-test-data/s02b/source-runtime/SOURCE_RUNTIME.json
+            ${{ runner.temp }}/ebook-ort-source/logs/*.public.log
             build/source-sdk-audit.json
             build/s02b-build.log
             build/s02b-test.log

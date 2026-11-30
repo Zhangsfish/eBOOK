@@ -20,6 +20,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import plistlib
 import re
 import shutil
 import subprocess
@@ -36,6 +37,23 @@ SOURCE_MIRROR = "https://github.com/csukuangfj/onnxruntime.git"
 DEPS_SHA256 = "894bd3f342b9fa570301f1a62830751e50657ec98a22b210d176b7dbb354ccc2"
 VERSION = "1.28.2"
 DEPLOYMENT_TARGET = "17.0"
+PROTOBUF_PATCHES = {
+    "protobuf_cmake.patch": "15c25dc027cdae5fabe907d1ca9d9372c654277e82c50c3c706d4f5946a6933d",
+    "protobuf_android_log.patch": "89b3fae15ab93a394e5854bd0d1f1d63dedae12e7b638274e667b85debeffb94",
+    "protobuf_s390x.patch": "c648a9222b7dbfd7989c0f392c3f5774d4a95e217e0df193316c54389ad0387a",
+}
+# v21.12 map.h with the exact pinned protobuf_cmake.patch applied. This proves
+# this one header's resulting bytes, not a review of the entire dependency tree.
+PROTOBUF_PATCHED_MAP_SHA256 = "8b7f70ff6725e2c79f42d4970cc84911ac47ccb42f0acbdf2b7780e6ba1a016b"
+PACKAGE_SWIFT = '''// swift-tools-version: 5.9
+import PackageDescription
+let package = Package(
+    name: "eBOOK-SourceRuntime",
+    platforms: [.iOS(.v17)],
+    products: [.library(name: "onnxruntime-ios", targets: ["OnnxruntimeIOS"])],
+    targets: [.binaryTarget(name: "OnnxruntimeIOS", path: "onnxruntime.xcframework")]
+)
+'''
 CMAKE_DEFINES = {
     "onnxruntime_USE_TELEMETRY": "OFF",
     "onnxruntime_ENABLE_INSTRUMENT": "OFF",
@@ -51,6 +69,7 @@ CMAKE_DEFINES = {
     "onnxruntime_USE_XNNPACK": "OFF",
     "onnxruntime_USE_KLEIDIAI": "OFF",
     "onnxruntime_USE_VCPKG": "OFF",
+    "onnxruntime_USE_FULL_PROTOBUF": "OFF",
     "CMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED": "NO",
     "CMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_REQUIRED": "NO",
     "CMAKE_XCODE_ATTRIBUTE_CODE_SIGN_IDENTITY": "",
@@ -100,6 +119,41 @@ def write_json(path: Path, value: object) -> None:
     path.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
 
 
+def public_diagnostics(log_path: Path, work: Path) -> list[str]:
+    """Bounded public-source compiler context; never publish the raw log."""
+    with log_path.open("rb") as stream:
+        stream.seek(max(0, log_path.stat().st_size - 256 * 1024))
+        rows = stream.read().decode("utf-8", errors="replace").splitlines()
+    error = re.compile(r"CMake Error|fatal error:|\berror:|FAILED:|Undefined symbols|\bld:|"
+                       r"Could NOT find|CMake.*not found|Traceback \(most recent", re.I)
+    selected: set[int] = set()
+    for index, line in enumerate(rows):
+        if error.search(line):
+            selected.update(range(max(0, index - 1), min(len(rows), index + 5)))
+            if len(selected) >= 30:
+                break
+    if not selected:
+        selected.update(range(max(0, len(rows) - 16), len(rows)))
+    result = []
+    for index in sorted(selected)[:36]:
+        line = re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", rows[index])
+        if re.search(r"BEGIN .*PRIVATE KEY|Authorization:|Bearer\s|password|access_token|"
+                     r"client_secret|APP_STORE_CONNECT_PRIVATE_KEY", line, re.I):
+            line = "<PRIVATE_VALUE_LINE_SUPPRESSED>"
+        line = line.replace(str(work), "<WORK>").replace(str(Path.home()), "<HOME>")
+        line = re.sub(r"/(?:Users|home)/[^/\s]+", "<HOME>", line)
+        line = re.sub(r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}", "<UUID>", line)
+        line = re.sub(r"(https?://[^\s?]+)\?[^\s]+", r"\1?<QUERY_SUPPRESSED>", line)
+        result.append(line[:400])
+    return result
+
+
+def emit_failure_log(log_path: Path, work: Path, stage: str) -> None:
+    details = public_diagnostics(log_path, work)
+    log_path.with_suffix(".public.log").write_text("\n".join(details) + "\n", encoding="utf-8", newline="\n")
+    emit(stage, status="FAIL", diagnostic_scope="BOUNDED_PUBLIC_SOURCE_BUILD_ONLY", details=details)
+
+
 def run(command: list[str], *, cwd: Path, logs: Path, stage: str,
         timeout: int = 900, capture: bool = False) -> str:
     """Execute argv directly; never print command output, credentials or paths."""
@@ -137,8 +191,12 @@ def run(command: list[str], *, cwd: Path, logs: Path, stage: str,
                     else:
                         child.kill()
                     child.wait()
+            log.flush()
+            emit_failure_log(log_path, logs.parent, stage)
             raise
-    require(child.returncode == 0, stage.upper() + "_FAILED")
+    if child.returncode != 0:
+        emit_failure_log(log_path, logs.parent, stage)
+        raise BuildError(stage.upper() + "_FAILED")
     emit(stage, status="PASS", elapsed_seconds=round(time.monotonic() - started, 3))
     if capture:
         require(log_path.stat().st_size <= 32 * 1024 * 1024, "CAPTURE_OUTPUT_LIMIT")
@@ -167,6 +225,94 @@ def parse_dependencies(raw: str) -> list[dict[str, str]]:
 def parse_cache(text: str) -> dict[str, str]:
     return {m.group(1): m.group(2) for line in text.splitlines()
             if (m := re.fullmatch(r"([^#/:][^:=]*):[^=]+=(.*)", line))}
+
+
+def source_patch_evidence(source: Path) -> list[dict[str, object]]:
+    result = []
+    for name, expected in PROTOBUF_PATCHES.items():
+        path = source / "cmake/patches/protobuf" / name
+        require(path.is_file() and not path.is_symlink(), "PROTOBUF_SOURCE_PATCH_MISSING")
+        require(digest(path) == expected, "PROTOBUF_SOURCE_PATCH_HASH_MISMATCH")
+        result.append({"path": "cmake/patches/protobuf/" + name,
+                       "sha256": expected, "bytes": path.stat().st_size})
+    return result
+
+
+def postpatch_evidence(cache_text: str, build_dir: Path) -> dict[str, object]:
+    cache = parse_cache(cache_text)
+    require(cache.get("onnxruntime_USE_FULL_PROTOBUF") == "OFF", "PROTOBUF_LITE_NOT_CONFIGURED")
+    tool_key = next((key for key in ["Patch_EXECUTABLE", "PATCH_EXECUTABLE"]
+                     if cache.get(key) and not cache[key].endswith("-NOTFOUND")), None)
+    require(tool_key is not None, "CMAKE_PATCH_EXECUTABLE_NOT_FOUND")
+    tool = Path(cache[tool_key])
+    require(tool.is_file() and os.access(tool, os.X_OK), "CMAKE_PATCH_EXECUTABLE_UNAVAILABLE")
+    found_key = next((key for key in ["Patch_FOUND", "PATCH_FOUND"] if key in cache), None)
+    if found_key:
+        require(cache[found_key].upper() in ["ON", "TRUE", "1", "YES"], "CMAKE_PATCH_NOT_FOUND")
+    header = build_dir / "Release/_deps/protobuf-src/src/google/protobuf/map.h"
+    require(header.is_file() and not header.is_symlink(), "PROTOBUF_POSTPATCH_HEADER_MISSING")
+    require(header.resolve().is_relative_to(build_dir.resolve()), "PROTOBUF_POSTPATCH_PATH_ESCAPE")
+    require(digest(header) == PROTOBUF_PATCHED_MAP_SHA256, "PROTOBUF_POSTPATCH_HEADER_HASH_MISMATCH")
+    text = header.read_text(encoding="utf-8")
+    require("s += clock_gettime_nsec_np(CLOCK_UPTIME_RAW);" in text and "mach_absolute_time" not in text,
+            "PROTOBUF_POSTPATCH_CALL_MISMATCH")
+    evidence = {"scope": "EXACT_MAP_HEADER_ONLY_NOT_FULL_DEPENDENCY_TREE",
+                "cmake_use_full_protobuf": "OFF", "patch_executable_cache_key": tool_key,
+                "patch_executable_name": tool.name,
+                "patch_found_cache_value": cache.get(found_key) if found_key else None,
+                "patch_found_evidence": "CONFIGURED_EXECUTABLE_AND_EXACT_POSTPATCH_HEADER",
+                "postpatch_header": "Release/_deps/protobuf-src/src/google/protobuf/map.h",
+                "postpatch_header_sha256": digest(header), "postpatch_header_bytes": header.stat().st_size,
+                "apple_entropy_call": "clock_gettime_nsec_np(CLOCK_UPTIME_RAW)",
+                "mach_absolute_time_in_header": False,
+                "privacy_reason_acceptance": "NOT_INFERRED_FROM_PATCH"}
+    emit("protobuf_postpatch", status="PASS", header_sha256=evidence["postpatch_header_sha256"],
+         apple_entropy_call=evidence["apple_entropy_call"], use_full_protobuf=False)
+    return evidence
+
+
+def privacy_resources(directory: Path | None) -> list[tuple[Path, str]]:
+    """Accept only the two owner-audited source-variant privacy resource bundles."""
+    if directory is None:
+        return []
+    require(directory.is_dir() and not directory.is_symlink(), "PRIVACY_DIR_INVALID")
+    result = []
+    for name, suffix, version in [("ONNXRuntimePrivacy", "onnxruntime", "1.28.2"),
+                                  ("ProtobufPrivacy", "protobuf", "21.12")]:
+        bundle = directory / (name + ".bundle")
+        require(bundle.is_dir() and not bundle.is_symlink(), "PRIVACY_BUNDLE_MISSING")
+        files = list(bundle.iterdir())
+        require({p.name for p in files} == {"Info.plist", "PrivacyInfo.xcprivacy"}
+                and all(p.is_file() and not p.is_symlink() for p in files), "PRIVACY_RESOURCE_WHITELIST")
+        info = plistlib.loads((bundle / "Info.plist").read_bytes())
+        require(info.get("CFBundleIdentifier") == "com.zhangsfish.ebook.sdkprivacy.source." + suffix
+                and info.get("CFBundlePackageType") == "BNDL"
+                and info.get("CFBundleName") == name
+                and info.get("CFBundleShortVersionString") == version
+                and info.get("CFBundleVersion") == "1" and "CFBundleExecutable" not in info,
+                "PRIVACY_BUNDLE_IDENTITY_MISMATCH")
+        manifest = plistlib.loads((bundle / "PrivacyInfo.xcprivacy").read_bytes())
+        accessed = ([{"NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryFileTimestamp",
+                     "NSPrivacyAccessedAPITypeReasons": ["C617.1"]}] if name == "ONNXRuntimePrivacy" else [])
+        expected = {"NSPrivacyTracking": False, "NSPrivacyTrackingDomains": [],
+                    "NSPrivacyCollectedDataTypes": [], "NSPrivacyAccessedAPITypes": accessed}
+        require(manifest == expected and manifest.get("NSPrivacyTracking") is False,
+                "PRIVACY_MANIFEST_CONTENT_MISMATCH")
+        if name == "ONNXRuntimePrivacy":
+            result.append((bundle / "PrivacyInfo.xcprivacy", "PrivacyInfo.xcprivacy"))
+        else:
+            result.extend((bundle / filename, name + ".bundle/" + filename)
+                          for filename in ["Info.plist", "PrivacyInfo.xcprivacy"])
+    return result
+
+
+def copy_privacy_resources(framework: Path, resources: list[tuple[Path, str]]) -> None:
+    for source, relative in resources:
+        target = framework / relative
+        require(not target.exists() and not target.is_symlink(), "PRIVACY_TARGET_ALREADY_EXISTS")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, target)
+        require(digest(target) == digest(source), "PRIVACY_COPY_DIGEST_MISMATCH")
 
 
 def verify_cache(text: str, arch: str, sysroot: str) -> dict[str, str]:
@@ -203,6 +349,7 @@ def verify_source(source: Path, logs: Path) -> list[dict[str, str]]:
     require(all(not line or line.startswith(" ") for line in modules.splitlines()), "SUBMODULE_NOT_PINNED")
     require(digest(source / "cmake/deps.txt") == DEPS_SHA256, "DEPENDENCY_FILE_HASH_MISMATCH")
     require((source / "VERSION_NUMBER").read_text().strip() == VERSION, "SOURCE_VERSION_MISMATCH")
+    source_patch_evidence(source)
     return parse_dependencies((source / "cmake/deps.txt").read_text(encoding="utf-8"))
 
 
@@ -225,7 +372,9 @@ def inspect_slice(framework: Path, build_dir: Path, sysroot: str, arch: str,
     require(version is not None, "C_API_VERSION_MISSING")
     cache = build_dir / "Release/CMakeCache.txt"
     require(cache.is_file(), "CMAKE_CACHE_MISSING")
-    cache_evidence = verify_cache(cache.read_text(encoding="utf-8"), arch, sysroot)
+    cache_text = cache.read_text(encoding="utf-8")
+    cache_evidence = verify_cache(cache_text, arch, sysroot)
+    protobuf_evidence = postpatch_evidence(cache_text, build_dir)
     sdk = run(["xcrun", "--sdk", sysroot, "--show-sdk-path"], cwd=work, logs=logs,
               stage=prefix + "_sdk", capture=True).strip()
     require(Path(sdk).is_dir(), "SDK_PATH_INVALID")
@@ -249,6 +398,7 @@ def inspect_slice(framework: Path, build_dir: Path, sysroot: str, arch: str,
             "binary_bytes": binary.stat().st_size, "exported_c_api": "OrtGetApiBase",
             "c_api_version": int(version.group(1)), "c_api_link": "PASS_NOT_EXECUTED",
             "embedded_build_info": embedded_build_info(binary),
+            "postpatch_protobuf": protobuf_evidence,
             "cache": cache_evidence,
             "defined_component_symbol_counts": {
                 "Abseil": sum("absl" in line for line in defined.splitlines()),
@@ -261,6 +411,7 @@ def perform(args: argparse.Namespace) -> None:
     require(60 <= args.build_timeout_seconds <= 18000, "TIMEOUT_OUT_OF_RANGE")
     for command in ["git", "cmake", "xcrun", "xcodebuild"]:
         require(shutil.which(command) is not None, "MISSING_" + command.upper())
+    resources = privacy_resources(args.privacy_dir)
     work, output = args.work_dir.resolve(), args.output_dir.resolve()
     require(work != output and work not in output.parents and output not in work.parents,
             "WORK_OUTPUT_MUST_BE_DISJOINT")
@@ -296,6 +447,12 @@ def perform(args: argparse.Namespace) -> None:
         run(["git", "-c", "protocol.file.allow=never", "submodule", "update", "--init", "--recursive", "--depth", "1"],
             cwd=source, logs=logs, stage="source_submodule_checkout", timeout=1800)
         receipt["dependencies"] = verify_source(source, logs)
+        receipt["protobuf_source_patches"] = source_patch_evidence(source)
+        receipt["privacy_resources"] = [{"source_bundle": path.parent.name,
+                                         "source_filename": path.name,
+                                         "framework_path": relative,
+                                         "sha256": digest(path), "bytes": path.stat().st_size}
+                                        for path, relative in resources]
         slices = []
         commands = []
         for sysroot, arch in [("iphoneos", "arm64"), ("iphonesimulator", args.simulator_arch)]:
@@ -306,6 +463,7 @@ def perform(args: argparse.Namespace) -> None:
             run(command, cwd=source, logs=logs, stage=sysroot + "_build", timeout=args.build_timeout_seconds)
             found = [p for p in build_dir.rglob("onnxruntime.framework") if p.parent.name == "static_framework"]
             require(len(found) == 1, "STATIC_FRAMEWORK_COUNT")
+            copy_privacy_resources(found[0], resources)
             slices.append((found[0], inspect_slice(found[0], build_dir, sysroot, arch, work, logs)))
         verify_source(source, logs)
         receipt["build_commands"] = commands
@@ -314,7 +472,6 @@ def perform(args: argparse.Namespace) -> None:
         run(["xcodebuild", "-create-xcframework", *[value for framework, _ in slices
              for value in ["-framework", str(framework)]], "-output", str(xcframework)],
             cwd=work, logs=logs, stage="assemble_xcframework", timeout=300)
-        import plistlib
         info = plistlib.loads((xcframework / "Info.plist").read_bytes())
         libraries = info.get("AvailableLibraries", [])
         require(len(libraries) == 2, "XCFRAMEWORK_SLICE_COUNT")
@@ -325,6 +482,7 @@ def perform(args: argparse.Namespace) -> None:
         shutil.copy2(source / "LICENSE", output / "ORT-LICENSE.txt")
         shutil.copy2(source / "ThirdPartyNotices.txt", output / "ORT-ThirdPartyNotices.txt")
         shutil.copy2(source / "cmake/deps.txt", output / "ORT-deps.txt")
+        (output / "Package.swift").write_text(PACKAGE_SWIFT, encoding="utf-8", newline="\n")
         receipt["output_files"] = [{"path": str(p.relative_to(output)).replace("\\", "/"),
                                     "sha256": digest(p), "bytes": p.stat().st_size}
                                    for p in sorted(output.rglob("*")) if p.is_file()]
@@ -349,6 +507,8 @@ class ContractTests(unittest.TestCase):
         self.assertIn("onnxruntime_USE_TELEMETRY=OFF", command)
         self.assertIn("--skip_pip_install", command)
         self.assertIn("onnxruntime_DISABLE_EXCEPTIONS=OFF", command)
+        self.assertIn("onnxruntime_USE_FULL_PROTOBUF=OFF", command)
+        self.assertIn('name: "OnnxruntimeIOS", path: "onnxruntime.xcframework"', PACKAGE_SWIFT)
 
     def test_unpinned_dependency_rejected(self):
         for raw in ["a;http://example.com/a;" + "a" * 40,
@@ -392,6 +552,48 @@ class ContractTests(unittest.TestCase):
             with self.assertRaises(BuildError):
                 embedded_build_info(path)
 
+    def test_unpatched_header_cannot_pass(self):
+        with tempfile.TemporaryDirectory() as directory:
+            build = Path(directory)
+            header = build / "Release/_deps/protobuf-src/src/google/protobuf/map.h"
+            header.parent.mkdir(parents=True)
+            header.write_text("s += mach_absolute_time();\n", encoding="utf-8")
+            cache = "onnxruntime_USE_FULL_PROTOBUF:BOOL=OFF\nPatch_EXECUTABLE:FILEPATH=" + sys.executable
+            with self.assertRaisesRegex(BuildError, "POSTPATCH_HEADER_HASH_MISMATCH"):
+                postpatch_evidence(cache, build)
+
+    def test_missing_patch_tool_cannot_pass(self):
+        with self.assertRaisesRegex(BuildError, "PATCH_EXECUTABLE_NOT_FOUND"):
+            postpatch_evidence("onnxruntime_USE_FULL_PROTOBUF:BOOL=OFF\nPatch_EXECUTABLE:FILEPATH=Patch_EXECUTABLE-NOTFOUND",
+                               Path("unused"))
+
+    def test_diagnostics_are_bounded_and_private_values_suppressed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory)
+            log = work / "compile.log"
+            log.write_text("noise\n" * 100 + "CMake Error at " + str(work) + "/source/CMakeLists.txt:1\n"
+                           + "https://example.com/build?token=private\nAuthorization: Bearer private\n"
+                           + "/Users/private-owner/file.cpp\n" + "x" * 2000 + "\n", encoding="utf-8")
+            result = public_diagnostics(log, work)
+            text = "\n".join(result)
+            self.assertNotIn(str(work), text)
+            self.assertNotIn("private-owner", text)
+            self.assertNotIn("token=private", text)
+            self.assertNotIn("Bearer private", text)
+            self.assertLessEqual(len(result), 36)
+            self.assertTrue(all(len(line) <= 400 for line in result))
+
+    def test_privacy_copy_refuses_to_overwrite_framework_resource(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "PrivacyInfo.xcprivacy"
+            source.write_bytes(b"new")
+            framework = root / "onnxruntime.framework"
+            framework.mkdir()
+            (framework / "PrivacyInfo.xcprivacy").write_bytes(b"existing")
+            with self.assertRaisesRegex(BuildError, "PRIVACY_TARGET_ALREADY_EXISTS"):
+                copy_privacy_resources(framework, [(source, "PrivacyInfo.xcprivacy")])
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -402,6 +604,8 @@ def main() -> int:
     parser.add_argument("--source-repository", choices=[SOURCE_REPOSITORY, SOURCE_MIRROR], default=SOURCE_REPOSITORY,
                         help="Explicit source host; both require identical pinned commit/deps. No automatic fallback.")
     parser.add_argument("--parallel", type=int, default=2)
+    parser.add_argument("--privacy-dir", type=Path,
+                        help="Audited tools/suxin/privacy/source; copy ORT manifest and Protobuf bundle into both slices.")
     parser.add_argument("--build-timeout-seconds", type=int, default=9000)
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
