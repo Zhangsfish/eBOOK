@@ -305,8 +305,40 @@ final class ReaderUITests: XCTestCase {
         func chooseVoice(_ label: String) {
             let picker = app.buttons["settings.voice"]
             makeHittable(picker); picker.tap()
-            let option = app.buttons[label]
-            XCTAssertTrue(option.waitForExistence(timeout: 10)); option.tap()
+            let options = app.buttons.matching(NSPredicate(format: "label == %@", label))
+            let option = options.firstMatch
+            XCTAssertTrue(option.waitForExistence(timeout: 10))
+            var lastFrame: CGRect?, stableSince: Date?
+            let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                guard options.count == 1, option.exists, option.isEnabled else {
+                    lastFrame = nil; stableSince = nil; return false
+                }
+                let frame = option.frame
+                guard !frame.isNull, !frame.isInfinite, frame.width > 10, frame.height > 10,
+                      frame.midX.isFinite, frame.midY.isFinite,
+                      app.frame.contains(frame) else {
+                    lastFrame = nil; stableSince = nil; return false
+                }
+                if lastFrame != frame {
+                    lastFrame = frame; stableSince = Date(); return false
+                }
+                return stableSince.map { Date().timeIntervalSince($0) >= 0.25 } ?? false
+            }, object: option)
+            XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 12), .completed,
+                           "The exact voice option must settle in a visible, reachable menu row")
+            // isHittable/element.tap can share iOS26's invalid AX activation
+            // point. Use only the exact row's verified, stable on-screen frame.
+            guard let frame = lastFrame else { return XCTFail("No verified voice-option frame") }
+            app.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: frame.midX - app.frame.minX, dy: frame.midY - app.frame.minY)).tap()
+            let selected = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                guard picker.exists else { return false }
+                let selection = picker.label + " " + (picker.value as? String ?? "")
+                let rate = app.sliders[label == "苏心" ? "settings.suxinRate" : "settings.speechRate"]
+                return selection.contains(label) && rate.exists
+            }, object: picker)
+            XCTAssertEqual(XCTWaiter.wait(for: [selected], timeout: 12), .completed,
+                           "The picker must report the requested selection after its menu closes")
         }
         func showPlayback() {
             let done = app.buttons["完成"]

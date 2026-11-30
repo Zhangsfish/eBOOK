@@ -1,0 +1,38 @@
+# Voice playback follow-up after 54.1
+
+## Owner report and diagnosis
+
+On the installed 54.1 build, the owner reported that some voice choices did
+not take effect and that playback announced system speech with Suxin selected.
+The 53.1 and 54.1 archives contain the same validated Suxin ONNX model
+(`5dbe3500e7d36835e073dad4f3502a579ae497f62c0a6574c736345237e1e7aa`). The 54.1
+router sent the complete outer request to Apple when any unit was unsupported.
+A word such as `Play` could therefore change the voice for the Mandarin around it.
+An unresolvable explicit Apple voice ID also fell through to automatic selection.
+
+## Repair
+
+- Switching voice or the active rate while playing restarts at the latest
+  listening offset. Changing either while paused preserves the pause. The
+  generation guard rejects callbacks from the previous request.
+- Suxin retains supported Mandarin. Apple receives the unsupported spans,
+  with offsets mapped back to the same source text. The next supported span
+  returns to Suxin. Context still supplies pronunciations for aligned segments.
+- The voice picker refreshes from the iOS catalog and distinguishes language
+  and quality. An unavailable saved voice is marked and produces a selection
+  error when requested. Playback shows the voice started by the active provider.
+- The settings sheet keeps its editable preferences separate from live
+  listening progress so playback callbacks do not refresh the open picker.
+
+## Verification
+
+Local Windows checks passed for Xcode project generation, 230 bilingual strings,
+13 packaging tests, and 28 Kindle decoder checks. The
+[first iOS run](https://github.com/Zhangsfish/eBOOK/actions/runs/46353254186)
+at `b8321cde1b07633a65311cbd5bdcdf874508c8b1` passed 91/91 on iOS 18.5.
+iOS 26.5 passed 90/91. It produced real Suxin audio, but XCTest could
+not compute the activation point of the default-voice option during playback.
+The settings isolation and a tap on the actual visible option frame address
+that path in the follow-up run.
+The input text in regression tests is original. Physical-phone audio and the
+owner's imported book remain device checks.

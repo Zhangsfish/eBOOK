@@ -75,7 +75,7 @@ struct ReaderView: View {
         .statusBarHidden(true)
         .preferredColorScheme(library.state.preferences.theme == .dark ? .dark : .light)
         .sheet(isPresented: $showingTOC) { toc }
-        .sheet(isPresented: $showingSettings) { ReaderSettings().environmentObject(library).environmentObject(speech) }
+        .sheet(isPresented: $showingSettings) { ReaderSettings(library: library, speech: speech) }
         .sheet(isPresented: $showingSpeech) {
             if let document, let storage = library.storage {
                 NavigationStack {
@@ -265,41 +265,50 @@ struct ReaderView: View {
 }
 
 struct ReaderSettings: View {
-    @EnvironmentObject private var library: LibraryModel
-    @EnvironmentObject private var speech: SpeechController
+    private let library: LibraryModel
+    private let speech: SpeechController
     @Environment(\.dismiss) private var dismiss
+    @State private var preferences: ReaderPreferences
     @State private var voiceChoices: [VoiceDescriptor] = []
     @State private var voiceNames: [String: String] = [:]
+
+    init(library: LibraryModel, speech: SpeechController) {
+        self.library = library
+        self.speech = speech
+        // Listening progress changes often while this menu is open. Keep the
+        // settings form subscribed only to its own editable preference values.
+        _preferences = State(initialValue: library.state.preferences)
+    }
     var body: some View {
         NavigationStack {
             Form {
                 Section("阅读") {
-                    LabeledContent("字号", value: "\(Int(library.state.preferences.fontSize))")
+                    LabeledContent("字号", value: "\(Int(preferences.fontSize))")
                     Slider(value: setting(\.fontSize), in: 14...36, step: 1).accessibilityLabel("字号").accessibilityIdentifier("settings.font")
-                    LabeledContent("行距", value: "\(Int(library.state.preferences.lineSpacing))")
+                    LabeledContent("行距", value: "\(Int(preferences.lineSpacing))")
                     Slider(value: setting(\.lineSpacing), in: 0...24, step: 1).accessibilityLabel("行距")
                     Picker("主题", selection: setting(\.theme)) {
                         ForEach(ReaderTheme.allCases, id: \.self) { Text($0.title).tag($0) }
                     }.pickerStyle(.segmented).accessibilityIdentifier("settings.theme")
                 }
                 Section("朗读") {
-                    if library.state.preferences.voiceIdentifier == SuxinSpeechProvider.voiceID {
-                        LabeledContent("苏心语速", value: String(format: "%.2f×", library.state.preferences.suxinRate))
-                        Slider(value: Binding(get: { Double(library.state.preferences.suxinRate) }, set: {
-                            var value = library.state.preferences; value.suxinRate = Float($0); speech.updatePreferences(value)
+                    if preferences.voiceIdentifier == SuxinSpeechProvider.voiceID {
+                        LabeledContent("苏心语速", value: String(format: "%.2f×", preferences.suxinRate))
+                        Slider(value: Binding(get: { Double(preferences.suxinRate) }, set: {
+                            update(Float($0), at: \.suxinRate, affectsSpeech: true)
                         }), in: 0.5...2, step: 0.05).accessibilityLabel("苏心朗读语速").accessibilityIdentifier("settings.suxinRate")
                     } else {
-                        LabeledContent("语速", value: String(format: "%.2f", library.state.preferences.speechRate))
-                        Slider(value: Binding(get: { Double(library.state.preferences.speechRate) }, set: {
-                            var value = library.state.preferences; value.speechRate = Float($0); speech.updatePreferences(value)
+                        LabeledContent("语速", value: String(format: "%.2f", preferences.speechRate))
+                        Slider(value: Binding(get: { Double(preferences.speechRate) }, set: {
+                            update(Float($0), at: \.speechRate, affectsSpeech: true)
                         }), in: 0.35...0.65, step: 0.025).accessibilityLabel("朗读语速").accessibilityIdentifier("settings.speechRate")
                     }
-                    Picker("语音", selection: Binding(get: { library.state.preferences.voiceIdentifier ?? "" }, set: {
-                        var value = library.state.preferences; value.voiceIdentifier = $0.isEmpty ? nil : $0; speech.updatePreferences(value)
+                    Picker("语音", selection: Binding(get: { preferences.voiceIdentifier ?? "" }, set: {
+                        update($0.isEmpty ? nil : $0, at: \.voiceIdentifier, affectsSpeech: true)
                     })) {
                         Text("默认语音").tag("")
                         ForEach(voiceChoices) { Text(voiceNames[$0.id] ?? $0.name).tag($0.id) }
-                        if let selected = library.state.preferences.voiceIdentifier,
+                        if let selected = preferences.voiceIdentifier,
                            !voiceChoices.contains(where: { $0.id == selected }) {
                             Text("语音不可用").tag(selected)
                         }
@@ -327,11 +336,19 @@ struct ReaderSettings: View {
             }
             names[voice.id] = parts.joined(separator: " · ")
         }
-        voiceChoices = choices; voiceNames = names
+        if voiceChoices.map(\.id) != choices.map(\.id) || voiceNames != names {
+            voiceChoices = choices; voiceNames = names
+        }
     }
     private func setting<T>(_ keyPath: WritableKeyPath<ReaderPreferences, T>) -> Binding<T> {
-        Binding(get: { library.state.preferences[keyPath: keyPath] }, set: {
-            var value = library.state.preferences; value[keyPath: keyPath] = $0; library.setPreferences(value)
-        })
+        Binding(get: { preferences[keyPath: keyPath] }, set: { update($0, at: keyPath) })
+    }
+
+    private func update<T>(_ value: T, at keyPath: WritableKeyPath<ReaderPreferences, T>, affectsSpeech: Bool = false) {
+        var selection = library.state.preferences
+        selection[keyPath: keyPath] = value
+        if affectsSpeech { speech.updatePreferences(selection) }
+        else { library.setPreferences(selection) }
+        preferences = library.state.preferences
     }
 }
