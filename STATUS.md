@@ -2,7 +2,15 @@
 
 ## Expanded imports branch
 
-- **VOICE_REPAIR_VERIFIED / TESTFLIGHT_AVAILABLE / WAITING_OWNER_FEEDBACK**.
+- **OWNER_TRIAL_ACCEPTED / REVIEW_ATTACHMENT_PREPARED**. The owner confirmed
+  the 55.1 phone trial and authorized App Review on November 30. The supplied
+  iPhone video was compressed and verified locally. The recording and compressed
+  attachment are kept in ignored local storage. The official review draft
+  requires renewed Apple authentication before upload can be verified.
+  The actual signed 55.1 SDK audit reports `public_status: BLOCKED`, including
+  the unavailable exact Protobuf privacy manifest and unverified supplier
+  signature. The current review submission has not been sent.
+- **VOICE_REPAIR_VERIFIED / TESTFLIGHT_AVAILABLE**.
   Apple confirmed signed eBOOK **1.0 (55.1)** in the existing owner group and
   `IN_BETA_TESTING`. The owner's 54.1 phone report identified a
   live voice selection problem and excessive system-voice fallback. Tested

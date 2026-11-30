@@ -65,5 +65,9 @@ resource verification and Apple preflight passed. The verified IPA was
 The [owner group delivery run](https://github.com/Zhangsfish/lecture-asset/actions/runs/46359487400)
 used bridge `015071031d9760343a445485462aed6f2749b785`. Apple confirmed the
 existing internal group relationship and `IN_BETA_TESTING` at 13:26 Beijing
-time on November 30. Build **55.1** is available in TestFlight. Physical iPhone
-playback and the owner's preferred voices await confirmation.
+time on November 30. Build **55.1** is available in TestFlight. On November 30,
+the owner reported that their 55.1 iPhone trial had no issues and authorized
+submission of this build. The provided iPhone recording shows PDF import,
+reading settings and Suxin narration. This is owner acceptance and a short
+recorded demonstration. Long-duration, thermal and every-voice checks were
+outside the evidence provided.
