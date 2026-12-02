@@ -2,22 +2,29 @@
 
 ## Expanded imports branch
 
-- **SDK_SIGNATURE_VERIFIED / TESTFLIGHT_AVAILABLE / WAITING_OWNER_FEEDBACK**.
+- **SUBMITTED_WAITING_FOR_REVIEW / MANUAL_RELEASE / CHINA_COMPLIANCE_PENDING**.
+  The owner approved **1.0 (63.1)** for App Review on December 2. App Store
+  Connect reported one submitted iOS item and showed **Waiting for Review**.
+  The existing US storefront and manual release settings were confirmed.
+  The private reviewer attachment contains original Chinese and English test
+  books and the owner's 55.1 iPhone demo. China mainland is pending the
+  account-holder-signed ICP exception request and separate compliance review.
+  [Release evidence](reports/S02B/expanded-formats/SDK_RELEASE_REMEDIATION.md).
+- **SDK_SIGNATURE_VERIFIED / TESTFLIGHT_AVAILABLE**.
   Apple confirmed eBOOK **1.0 (63.1)** is `VALID`, `APP_STORE_ELIGIBLE` and
   `IN_BETA_TESTING` in the existing owner group on December 1 at 06:16 Beijing
   time. The owner-authorized Apple Distribution identity signed the source-built
   SDK. The signed build from `ba82ecf9f1a435af48d4d85aeacc35e55cfb3a5a` passed
   all 91 iOS 26.5 tests, Release export and signed-package privacy audits.
-  The 63.1 phone test and App Review submission are pending.
   [Release evidence](reports/S02B/expanded-formats/SDK_RELEASE_REMEDIATION.md).
 - **OWNER_TRIAL_ACCEPTED / REVIEW_ATTACHMENT_PREPARED**. The owner confirmed
   the 55.1 phone trial and authorized App Review on November 30. The supplied
   iPhone video was compressed and verified locally. The recording and compressed
-  attachment are kept in ignored local storage. The official review draft
-  requires renewed Apple authentication before upload can be verified.
+  attachment are kept in ignored local storage. The recording was later
+  attached to the 63.1 App Review submission with its original build labeled.
   The actual signed 55.1 SDK audit reports `public_status: BLOCKED`, including
   the unavailable exact Protobuf privacy manifest and unverified supplier
-  signature. The current review submission has not been sent.
+  signature. The review submission uses the replacement build 63.1.
 - **VOICE_REPAIR_VERIFIED / TESTFLIGHT_AVAILABLE**.
   Apple confirmed signed eBOOK **1.0 (55.1)** in the existing owner group and
   `IN_BETA_TESTING`. The owner's 54.1 phone report identified a

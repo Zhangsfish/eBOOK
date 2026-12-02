@@ -94,6 +94,27 @@ receipt fields correspond to the small diagnostic XCFramework.
   internal group at 06:16:26 Beijing time. That run checks the exact 63.1 build
   already accepted by Apple. It did not upload a second copy.
 
-63.1 is ready for owner iPhone testing. The documented 55.1 phone acceptance
-applies to the earlier build. The compressed demo is still local. App Review
-has not been submitted.
+## App Review submission, December 2
+
+- The owner approved 1.0 (63.1) for submission. The documented phone recording
+  and detailed acceptance evidence apply to the earlier build 55.1. Reviewer
+  notes identify both builds and describe the 63.1 SDK changes.
+- The attachment contains the owner's compressed 55.1 iPhone demo and the four
+  original review books in English and Simplified Chinese. The ZIP CRC, original
+  sample contents and contained video SHA-256 were verified locally. App Store
+  Connect displayed the uploaded attachment and retained it in the saved
+  draft. The recording and review ZIP are kept out of Git.
+- The saved 1.0 draft linked 63.1 and retained manual release. The availability
+  summary listed the United States as the sole selected storefront. App Store
+  Connect showed one item in the draft, iOS 1.0 (63.1). After submission at
+  about 20:52 Beijing time, it showed **1 item submitted** and
+  **Waiting for Review**. The private submission identifier is stored locally.
+  No public release occurred.
+- The 63.1 delivery email reported only ITMS-90725, a future iOS 27 SDK
+  requirement starting in April 2027. The existing build was accepted
+  and submitted. The supported Xcode and SDK must be checked before a
+  future distribution build.
+- Apple separately requested an account-holder-signed letter for this app's
+  China mainland ICP exception request. The case has reached the document
+  collection step. China mainland distribution and separate AIGC and security
+  declarations remain pending.
