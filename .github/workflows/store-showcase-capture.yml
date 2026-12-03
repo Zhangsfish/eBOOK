@@ -1,0 +1,46 @@
+name: Original Release store showcase capture
+# Keep new-runtime SpringBoard readiness bounded before authentic UI capture.
+on:
+  push:
+    branches: [codex/s02b-suxin-ios-integration]
+    paths: ['.github/workflows/store-showcase-capture.yml']
+permissions:
+  contents: read
+concurrency:
+  group: ebook-release-showcase-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  capture:
+    if: github.event.repository.private == false
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: capture-tools
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: Zhangsfish/eBOOK
+          ref: 59e68cf42d7e0b42eb637e59cc6049281c24577d
+          path: frozen-reader
+          persist-credentials: false
+      - name: Capture actual unchanged Release App through Files
+        run: |
+          python3 capture-tools/marketing/store-showcase-20261129/scripts/capture_release.py \
+            --reader "$GITHUB_WORKSPACE/frozen-reader" \
+            --output "$GITHUB_WORKSPACE/showcase-captures"
+      - name: Publish only selected original PNGs and safe provenance
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ebook-release-showcase-${{ github.sha }}
+          path: |
+            showcase-captures/iphone16pro/*.png
+            showcase-captures/iphone16pro/CAPTURES.json
+            showcase-captures/ipad13m4/*.png
+            showcase-captures/ipad13m4/CAPTURES.json
+            showcase-captures/PROVENANCE.json
+            showcase-captures/FAILURE.json
+          if-no-files-found: error
+          retention-days: 7

@@ -1,0 +1,5 @@
+# Xref table offsets depend on exact bytes.
+*.pdf binary
+# Original Calibre-generated PalmDB fixtures must retain their exact bytes.
+kindle_*.mobi binary
+kindle_*.azw3 binary

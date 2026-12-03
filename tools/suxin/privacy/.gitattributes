@@ -1,0 +1,3 @@
+# Preserve the exact supplier bytes whose SHA-256 is recorded in upstream.json.
+AbseilPrivacy.bundle/PrivacyInfo.xcprivacy -text
+ort-deps-33ca962.txt -text

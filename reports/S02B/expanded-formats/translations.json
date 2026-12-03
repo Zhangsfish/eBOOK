@@ -1,0 +1,170 @@
+{
+  "从“文件”导入书籍。": {
+    "en": "Import a book from Files.",
+    "zh-Hans": "从“文件”导入书籍。"
+  },
+  "点书架右上角的加号，从“文件”导入书籍。": {
+    "en": "Tap + in the library to import a book from Files.",
+    "zh-Hans": "点书架右上角的加号，从“文件”导入书籍。"
+  },
+  "显示阅读选项和进度": {
+    "en": "Shows reading options and progress",
+    "zh-Hans": "显示阅读选项和进度"
+  },
+  "不支持这个文件格式。": {
+    "en": "This file format is unsupported.",
+    "zh-Hans": "不支持这个文件格式。"
+  },
+  "文件过大。%@ 上限为 %d MiB。": {
+    "en": "File too large. The %@ limit is %d MiB.",
+    "zh-Hans": "文件过大。%@ 上限为 %d MiB。"
+  },
+  "文件不是有效的 RTF 文档。": {
+    "en": "This file is not a valid RTF document.",
+    "zh-Hans": "文件不是有效的 RTF 文档。"
+  },
+  "此 HTML 无法导入，请转为 EPUB 或 TXT。": {
+    "en": "This HTML file cannot be imported. Convert it to EPUB or TXT.",
+    "zh-Hans": "此 HTML 无法导入，请转为 EPUB 或 TXT。"
+  },
+  "无法读取 PDF，请检查文件是否完整。": {
+    "en": "Unable to read the PDF. Check that the file is complete.",
+    "zh-Hans": "无法读取 PDF，请检查文件是否完整。"
+  },
+  "PDF 已锁定，请导入无需密码的版本。": {
+    "en": "This PDF is locked. Import a password-free copy.",
+    "zh-Hans": "PDF 已锁定，请导入无需密码的版本。"
+  },
+  "这份 PDF 不允许提取文字。": {
+    "en": "This PDF does not permit text extraction.",
+    "zh-Hans": "这份 PDF 不允许提取文字。"
+  },
+  "PDF 没有可阅读的页面。": {
+    "en": "This PDF has no readable pages.",
+    "zh-Hans": "PDF 没有可阅读的页面。"
+  },
+  "PDF 页数过多，请分卷后导入。": {
+    "en": "Too many PDF pages. Split the file before importing.",
+    "zh-Hans": "PDF 页数过多，请分卷后导入。"
+  },
+  "PDF 页面无法读取，请检查文件是否完整。": {
+    "en": "Unable to read a PDF page. Check that the file is complete.",
+    "zh-Hans": "PDF 页面无法读取，请检查文件是否完整。"
+  },
+  "PDF 文字过多，请分卷后导入。": {
+    "en": "Too much PDF text. Split the file before importing.",
+    "zh-Hans": "PDF 文字过多，请分卷后导入。"
+  },
+  "PDF 没有可提取的文字，请使用含文字层的 PDF。": {
+    "en": "No extractable text. Choose a PDF with selectable text.",
+    "zh-Hans": "PDF 没有可提取的文字，请使用含文字层的 PDF。"
+  },
+  "PDF 目录过于复杂。": {
+    "en": "The PDF outline is too complex.",
+    "zh-Hans": "PDF 目录过于复杂。"
+  },
+  "第 %d 页": {
+    "en": "Page %d",
+    "zh-Hans": "第 %d 页"
+  },
+  "文档 XML 超过解析上限。": {
+    "en": "The document XML exceeds the import limit.",
+    "zh-Hans": "文档 XML 超过解析上限。"
+  },
+  "文档 XML 不允许文档类型或实体声明。": {
+    "en": "The document XML contains a document type or entity declaration.",
+    "zh-Hans": "文档 XML 不允许文档类型或实体声明。"
+  },
+  "文档 XML 格式损坏。": {
+    "en": "The document XML is malformed.",
+    "zh-Hans": "文档 XML 格式损坏。"
+  },
+  "文档结构过于复杂。": {
+    "en": "The document structure is too complex.",
+    "zh-Hans": "文档结构过于复杂。"
+  },
+  "文档正文或章节超过解析上限。": {
+    "en": "The document text or chapter count exceeds the import limit.",
+    "zh-Hans": "文档正文或章节超过解析上限。"
+  },
+  "文档容器无效或不受支持。": {
+    "en": "The document container is invalid or unsupported.",
+    "zh-Hans": "文档容器无效或不受支持。"
+  },
+  "文件不是有效的 FB2 文档。": {
+    "en": "This file is not a valid FB2 document.",
+    "zh-Hans": "文件不是有效的 FB2 文档。"
+  },
+  "文件不是有效的 DOCX 文档。": {
+    "en": "This file is not a valid DOCX document.",
+    "zh-Hans": "文件不是有效的 DOCX 文档。"
+  },
+  "文件不是有效的 ODT 文档。": {
+    "en": "This file is not a valid ODT document.",
+    "zh-Hans": "文件不是有效的 ODT 文档。"
+  },
+  "不支持此文档格式。": {
+    "en": "This document format is unsupported.",
+    "zh-Hans": "不支持此文档格式。"
+  },
+  "FBZ 必须只包含一个 FB2 文档。": {
+    "en": "An FBZ must contain exactly one FB2 document.",
+    "zh-Hans": "FBZ 必须只包含一个 FB2 文档。"
+  },
+  "CBZ 中没有可阅读的图片。": {
+    "en": "The CBZ contains no readable images.",
+    "zh-Hans": "CBZ 中没有可阅读的图片。"
+  },
+  "CBZ 包含不支持的页面格式，仅支持 PNG、JPEG 和 GIF。": {
+    "en": "This CBZ contains an unsupported image type. Use PNG, JPEG, or GIF pages.",
+    "zh-Hans": "CBZ 包含不支持的页面格式，仅支持 PNG、JPEG 和 GIF。"
+  },
+  "CBZ 页数超过 512 页。": {
+    "en": "The CBZ contains more than 512 pages.",
+    "zh-Hans": "CBZ 页数超过 512 页。"
+  },
+  "CBZ 图片损坏或格式与文件名不符。": {
+    "en": "A CBZ image is damaged or its type does not match its filename.",
+    "zh-Hans": "CBZ 图片损坏或格式与文件名不符。"
+  },
+  "CBZ 图片尺寸超过限制。": {
+    "en": "A CBZ image exceeds the dimension limit.",
+    "zh-Hans": "CBZ 图片尺寸超过限制。"
+  },
+  "CBZ 图片总量超过限制。": {
+    "en": "The CBZ exceeds the total image limit.",
+    "zh-Hans": "CBZ 图片总量超过限制。"
+  },
+  "CBZ 单页图片超过 8 MiB。": {
+    "en": "A CBZ page exceeds the 8 MiB limit.",
+    "zh-Hans": "CBZ 单页图片超过 8 MiB。"
+  },
+  "CBZ 文件无效或不受支持。": {
+    "en": "The CBZ file is invalid or unsupported.",
+    "zh-Hans": "CBZ 文件无效或不受支持。"
+  },
+  "无法加载 Kindle 解析器。": {
+    "en": "Unable to load the Kindle importer.",
+    "zh-Hans": "无法加载 Kindle 解析器。"
+  },
+  "这本 Kindle 电子书受保护，请选择无 DRM 的文件。": {
+    "en": "This Kindle book is protected. Choose a DRM-free file.",
+    "zh-Hans": "这本 Kindle 电子书受保护，请选择无 DRM 的文件。"
+  },
+  "这个 Kindle 文件的版本或排版暂不支持。": {
+    "en": "This Kindle version or layout is unsupported.",
+    "zh-Hans": "这个 Kindle 文件的版本或排版暂不支持。"
+  },
+  "Kindle 电子书超过导入上限，请分卷后重试。": {
+    "en": "The Kindle book exceeds the import limit. Try a smaller volume.",
+    "zh-Hans": "Kindle 电子书超过导入上限，请分卷后重试。"
+  },
+  "无法读取 Kindle 电子书的文字编码。": {
+    "en": "Unable to decode the text in this Kindle book.",
+    "zh-Hans": "无法读取 Kindle 电子书的文字编码。"
+  },
+  "Kindle 电子书格式损坏，无法导入。": {
+    "en": "The Kindle book is damaged and could not be imported.",
+    "zh-Hans": "Kindle 电子书格式损坏，无法导入。"
+  }
+}

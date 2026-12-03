@@ -1,0 +1,25 @@
+{
+  "origin": "New original fiction written for eBOOK showcase; no external/copyrighted book input",
+  "files": [
+    {
+      "file": "lighthouse.epub",
+      "bytes": 10506,
+      "sha256": "0d96dd85935830fb9d9e614eef36726d5dfca35660e7f2338bf472582af7df94"
+    },
+    {
+      "file": "slow-train.epub",
+      "bytes": 2047,
+      "sha256": "bc8370d3bc99e4f5793385fa1f109c356c393ad4cde9642ab3671b12484008ae"
+    },
+    {
+      "file": "河岸上的星期天.txt",
+      "bytes": 532,
+      "sha256": "1e258e8df5b96d3e5b898c86cefa05ae9dcf8eb319a0853a69417ff049b34a76"
+    },
+    {
+      "file": "雨停后的书店.txt",
+      "bytes": 580,
+      "sha256": "b482c31c218230a762ba5949d71d3d92a36b27acec74614c9e87e9173368b968"
+    }
+  ]
+}

@@ -1,0 +1,346 @@
+{
+  "把好书留在手边": {
+    "en": "Keep your books close",
+    "zh-Hans": "把好书留在手边"
+  },
+  "导入 EPUB 或 TXT，开始阅读。": {
+    "en": "Import an EPUB or TXT file to start reading.",
+    "zh-Hans": "导入 EPUB 或 TXT，开始阅读。"
+  },
+  "已读 %d%%": {
+    "en": "%d%% read",
+    "zh-Hans": "已读 %d%%"
+  },
+  "移除": {
+    "en": "Remove",
+    "zh-Hans": "移除"
+  },
+  "书架": {
+    "en": "Library",
+    "zh-Hans": "书架"
+  },
+  "翻页方式": {
+    "en": "Reading Mode",
+    "zh-Hans": "翻页方式"
+  },
+  "书架外观": {
+    "en": "Library Appearance",
+    "zh-Hans": "书架外观"
+  },
+  "新手教程": {
+    "en": "Quick Tour",
+    "zh-Hans": "新手教程"
+  },
+  "意见反馈": {
+    "en": "Feedback",
+    "zh-Hans": "意见反馈"
+  },
+  "开源许可": {
+    "en": "Open Source Licenses",
+    "zh-Hans": "开源许可"
+  },
+  "书架设置": {
+    "en": "Library Settings",
+    "zh-Hans": "书架设置"
+  },
+  "%@，书架%@": {
+    "en": "%@, library %@",
+    "zh-Hans": "%@，书架%@"
+  },
+  "暂停朗读": {
+    "en": "Pause listening",
+    "zh-Hans": "暂停朗读"
+  },
+  "继续朗读": {
+    "en": "Resume listening",
+    "zh-Hans": "继续朗读"
+  },
+  "关闭播放器": {
+    "en": "Close player",
+    "zh-Hans": "关闭播放器"
+  },
+  "正在导入…": {
+    "en": "Importing…",
+    "zh-Hans": "正在导入…"
+  },
+  "无法完成操作": {
+    "en": "Couldn’t complete the action",
+    "zh-Hans": "无法完成操作"
+  },
+  "好": {
+    "en": "OK",
+    "zh-Hans": "好"
+  },
+  "移除这本书？": {
+    "en": "Remove this book?",
+    "zh-Hans": "移除这本书？"
+  },
+  "取消": {
+    "en": "Cancel",
+    "zh-Hans": "取消"
+  },
+  "同时移除阅读和听书进度。": {
+    "en": "Reading and listening progress will also be removed.",
+    "zh-Hans": "同时移除阅读和听书进度。"
+  },
+  "导入书籍": {
+    "en": "Import Book",
+    "zh-Hans": "导入书籍"
+  },
+  "阅读控制": {
+    "en": "Reading controls",
+    "zh-Hans": "阅读控制"
+  },
+  "打开返回、目录、字号、朗读和进度": {
+    "en": "Show back, chapters, text size, listening, and progress",
+    "zh-Hans": "打开返回、目录、字号、朗读和进度"
+  },
+  "无法打开书籍": {
+    "en": "Couldn’t open the book",
+    "zh-Hans": "无法打开书籍"
+  },
+  "返回书架": {
+    "en": "Back to Library",
+    "zh-Hans": "返回书架"
+  },
+  "正在打开…": {
+    "en": "Opening…",
+    "zh-Hans": "正在打开…"
+  },
+  "朗读": {
+    "en": "Listen",
+    "zh-Hans": "朗读"
+  },
+  "收起": {
+    "en": "Hide",
+    "zh-Hans": "收起"
+  },
+  "正文读取失败": {
+    "en": "Couldn’t load the text",
+    "zh-Hans": "正文读取失败"
+  },
+  "朗读控制": {
+    "en": "Listening controls",
+    "zh-Hans": "朗读控制"
+  },
+  "目录": {
+    "en": "Chapters",
+    "zh-Hans": "目录"
+  },
+  "阅读设置": {
+    "en": "Reading Settings",
+    "zh-Hans": "阅读设置"
+  },
+  "收起阅读控制": {
+    "en": "Hide reading controls",
+    "zh-Hans": "收起阅读控制"
+  },
+  "暂无目录": {
+    "en": "No chapters available",
+    "zh-Hans": "暂无目录"
+  },
+  "当前阅读章节": {
+    "en": "Current chapter",
+    "zh-Hans": "当前阅读章节"
+  },
+  "查找章节": {
+    "en": "Find a chapter",
+    "zh-Hans": "查找章节"
+  },
+  "完成": {
+    "en": "Done",
+    "zh-Hans": "完成"
+  },
+  "正在准备朗读…": {
+    "en": "Preparing audio…",
+    "zh-Hans": "正在准备朗读…"
+  },
+  "未播放": {
+    "en": "Not playing",
+    "zh-Hans": "未播放"
+  },
+  "查看听书位置": {
+    "en": "Go to listening position",
+    "zh-Hans": "查看听书位置"
+  },
+  "上一章": {
+    "en": "Previous chapter",
+    "zh-Hans": "上一章"
+  },
+  "上一段": {
+    "en": "Previous paragraph",
+    "zh-Hans": "上一段"
+  },
+  "暂停": {
+    "en": "Pause",
+    "zh-Hans": "暂停"
+  },
+  "下一段": {
+    "en": "Next paragraph",
+    "zh-Hans": "下一段"
+  },
+  "下一章": {
+    "en": "Next chapter",
+    "zh-Hans": "下一章"
+  },
+  "从当前阅读位置开始朗读": {
+    "en": "Listen from here",
+    "zh-Hans": "从当前阅读位置开始朗读"
+  },
+  "阅读": {
+    "en": "Reading",
+    "zh-Hans": "阅读"
+  },
+  "字号": {
+    "en": "Text Size",
+    "zh-Hans": "字号"
+  },
+  "行距": {
+    "en": "Line Spacing",
+    "zh-Hans": "行距"
+  },
+  "主题": {
+    "en": "Theme",
+    "zh-Hans": "主题"
+  },
+  "苏心语速": {
+    "en": "Suxin Speed",
+    "zh-Hans": "苏心语速"
+  },
+  "苏心朗读语速": {
+    "en": "Suxin speaking speed",
+    "zh-Hans": "苏心朗读语速"
+  },
+  "语速": {
+    "en": "Speed",
+    "zh-Hans": "语速"
+  },
+  "朗读语速": {
+    "en": "Speaking speed",
+    "zh-Hans": "朗读语速"
+  },
+  "语音": {
+    "en": "Voice",
+    "zh-Hans": "语音"
+  },
+  "默认语音": {
+    "en": "Default Voice",
+    "zh-Hans": "默认语音"
+  },
+  "把好书放进书架": {
+    "en": "Bring your books",
+    "zh-Hans": "把好书放进书架"
+  },
+  "按自己的习惯翻页": {
+    "en": "Read your way",
+    "zh-Hans": "按自己的习惯翻页"
+  },
+  "需要时，打开阅读控制": {
+    "en": "Controls when you need them",
+    "zh-Hans": "需要时，打开阅读控制"
+  },
+  "读累了，就听一会儿": {
+    "en": "Rest your eyes and listen",
+    "zh-Hans": "读累了，就听一会儿"
+  },
+  "点书架右上角的加号，从“文件”导入 EPUB 或 TXT。": {
+    "en": "Tap + in the library to import an EPUB or TXT file from Files.",
+    "zh-Hans": "点书架右上角的加号，从“文件”导入 EPUB 或 TXT。"
+  },
+  "在书架设置里选择上下滚动或左右翻页。左右模式也可以点页面两侧翻页。": {
+    "en": "Choose Scroll or Turn Pages in library settings. In page mode, swipe or tap either side to turn the page.",
+    "zh-Hans": "在书架设置里选择上下滚动或左右翻页。左右模式也可以点页面两侧翻页。"
+  },
+  "点右下角三个点，打开返回、朗读、目录和字号。下方进度条可以跳转，点三个点收起。": {
+    "en": "Tap the three dots at the bottom right for back, listening, chapters, and text size. Use the slider to jump, or tap the dots to hide the controls.",
+    "zh-Hans": "点右下角三个点，打开返回、朗读、目录和字号。下方进度条可以跳转，点三个点收起。"
+  },
+  "点喇叭打开朗读面板，再点播放。在阅读设置里调整语音和语速，收起面板也能继续听。": {
+    "en": "Tap the speaker, then Listen. Choose a voice and speed in reading settings. You can hide the panel and keep listening.",
+    "zh-Hans": "点喇叭打开朗读面板，再点播放。在阅读设置里调整语音和语速，收起面板也能继续听。"
+  },
+  "上一步": {
+    "en": "Back",
+    "zh-Hans": "上一步"
+  },
+  "开始阅读": {
+    "en": "Start reading",
+    "zh-Hans": "开始阅读"
+  },
+  "下一步": {
+    "en": "Next",
+    "zh-Hans": "下一步"
+  },
+  "跳过": {
+    "en": "Skip",
+    "zh-Hans": "跳过"
+  },
+  "清晨随笔": {
+    "en": "Morning Notes",
+    "zh-Hans": "清晨随笔"
+  },
+  "清晨": {
+    "en": "Morning",
+    "zh-Hans": "清晨"
+  },
+  "晨光落在书页上，窗外的风轻轻吹过。把这一刻留给自己，慢慢读下去。": {
+    "en": "Morning light rests on the page. A breeze brushes the window. Take a quiet moment to read.",
+    "zh-Hans": "晨光落在书页上，窗外的风轻轻吹过。把这一刻留给自己，慢慢读下去。"
+  },
+  "左右翻页": {
+    "en": "Turn Pages",
+    "zh-Hans": "左右翻页"
+  },
+  "eBOOK 意见反馈": {
+    "en": "eBOOK feedback",
+    "zh-Hans": "eBOOK 意见反馈"
+  },
+  "联系我": {
+    "en": "Get in touch",
+    "zh-Hans": "联系我"
+  },
+  "已复制邮箱": {
+    "en": "Email copied",
+    "zh-Hans": "已复制邮箱"
+  },
+  "复制邮箱": {
+    "en": "Copy email",
+    "zh-Hans": "复制邮箱"
+  },
+  "个人主页": {
+    "en": "Website",
+    "zh-Hans": "个人主页"
+  },
+  "ONNX Runtime 第三方声明": {
+    "en": "ONNX Runtime third-party notices",
+    "zh-Hans": "ONNX Runtime 第三方声明"
+  },
+  "集成与源码说明": {
+    "en": "Integration and source information",
+    "zh-Hans": "集成与源码说明"
+  },
+  "无法读取随 App 提供的许可文本。": {
+    "en": "Couldn’t open the included license text.",
+    "zh-Hans": "无法读取随 App 提供的许可文本。"
+  },
+  "当前语音：%@": {
+    "en": "Current voice: %@",
+    "zh-Hans": "当前语音：%@"
+  },
+  "增强": {
+    "en": "Enhanced",
+    "zh-Hans": "增强"
+  },
+  "优质": {
+    "en": "Premium",
+    "zh-Hans": "优质"
+  },
+  "语音不可用": {
+    "en": "Voice unavailable",
+    "zh-Hans": "语音不可用"
+  },
+  "所选语音不可用，请选择其他语音。": {
+    "en": "The selected voice is unavailable. Choose another voice.",
+    "zh-Hans": "所选语音不可用，请选择其他语音。"
+  }
+}

@@ -1,4 +1,5 @@
 import SwiftUI
+import AVFoundation
 
 struct ReaderView: View {
     let bookID: UUID
@@ -20,19 +21,23 @@ struct ReaderView: View {
         Group {
             if let document, let storage = library.storage {
                 ZStack(alignment: .bottomTrailing) {
-                    ReaderTable(document: document, storage: storage, bookID: bookID,
-                                preferences: library.state.preferences, jump: jump) { anchor in
-                        current = anchor
-                        library.updateReading(bookID, anchor: anchor, progress: document.progress(block: anchor.block, fraction: anchor.fraction))
-                    } onError: { loadError = $0 }
+                    Group {
+                        if library.state.preferences.readingMode == .horizontal {
+                            ReaderPages(document: document, storage: storage, bookID: bookID,
+                                preferences: library.state.preferences, jump: jump,
+                                onPosition: { moved($0, document: document) }, onError: { loadError = $0 })
+                        } else {
+                            ReaderTable(document: document, storage: storage, bookID: bookID,
+                                preferences: library.state.preferences, jump: jump,
+                                onPosition: { moved($0, document: document) }, onError: { loadError = $0 })
+                        }
+                    }
                     // Keep the text viewport stable when controls appear/disappear.
                     // The quiet bottom margin also keeps the entry off the text.
                     .padding(.bottom, 44)
                     if showingControls {
                         readingControls(document)
-                            .padding(12)
-                            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
-                            .padding(12)
+                            .zIndex(1)
                     } else {
                         Button { showingControls = true } label: {
                             Image(systemName: "ellipsis")
@@ -44,7 +49,7 @@ struct ReaderView: View {
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("阅读控制")
-                        .accessibilityHint("打开返回、目录、字号、朗读和进度")
+                        .accessibilityHint("显示阅读选项和进度")
                         .accessibilityIdentifier("reader.controls")
                         .padding(.trailing, 8)
                     }
@@ -70,7 +75,7 @@ struct ReaderView: View {
         .statusBarHidden(true)
         .preferredColorScheme(library.state.preferences.theme == .dark ? .dark : .light)
         .sheet(isPresented: $showingTOC) { toc }
-        .sheet(isPresented: $showingSettings) { ReaderSettings().environmentObject(library).environmentObject(speech) }
+        .sheet(isPresented: $showingSettings) { ReaderSettings(library: library, speech: speech) }
         .sheet(isPresented: $showingSpeech) {
             if let document, let storage = library.storage {
                 NavigationStack {
@@ -95,7 +100,7 @@ struct ReaderView: View {
             do {
                 let loaded = try storage.document(for: bookID)
                 current = record.reading
-                jump = ReaderJump(block: current.block, fraction: current.fraction)
+                jump = ReaderJump(block: current.block, fraction: current.fraction, utf16Offset: current.utf16Offset)
                 document = loaded
             } catch { loadError = error.localizedDescription }
         }
@@ -105,50 +110,58 @@ struct ReaderView: View {
         } message: { Text(loadError ?? "") }
     }
 
+    private func moved(_ anchor: ReadingAnchor, document: BookDocument) {
+        current = anchor
+        library.updateReading(bookID, anchor: anchor, progress: document.progress(block: anchor.block, fraction: anchor.fraction))
+    }
+
     private func readingControls(_ document: BookDocument) -> some View {
-        VStack(spacing: 12) {
-            HStack {
+        VStack(spacing: 0) {
+            HStack(spacing: 16) {
                 Button { dismiss() } label: {
-                    Image(systemName: "chevron.left").frame(width: 44, height: 44)
+                    Image(systemName: "chevron.left").frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
                 }.accessibilityLabel("返回书架").accessibilityIdentifier("reader.back")
-                Text(library.record(bookID)?.title ?? "阅读").font(.headline).lineLimit(1)
-                Spacer(minLength: 0)
-                Button { showingControls = false } label: {
-                    Image(systemName: "xmark").frame(width: 44, height: 44)
-                }.accessibilityLabel("收起阅读控制").accessibilityIdentifier("reader.controls.dismiss")
-            }
-            HStack(spacing: 12) {
-                Button {
-                    showingControls = false; showingSpeech = true
-                } label: {
-                    Label("朗读", systemImage: speech.book?.id == bookID && speech.status == .playing ? "speaker.wave.2.fill" : "speaker.wave.2")
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                }.accessibilityLabel("朗读控制").accessibilityIdentifier("reader.speech")
+                if library.record(bookID)?.format != "CBZ" {
+                    Button {
+                        showingControls = false; showingSpeech = true
+                    } label: {
+                        Image(systemName: speech.book?.id == bookID && speech.status == .playing ? "speaker.wave.2.fill" : "speaker.wave.2")
+                            .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
+                    }.accessibilityLabel("朗读控制").accessibilityIdentifier("reader.speech")
+                }
                 Button {
                     tocQuery = ""
                     showingControls = false; showingTOC = true
                 } label: {
-                    Label("目录", systemImage: "list.bullet").frame(maxWidth: .infinity, minHeight: 44)
-                }.accessibilityIdentifier("reader.toc")
+                    Image(systemName: "list.bullet").frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
+                }.accessibilityLabel("目录").accessibilityIdentifier("reader.toc")
                 Button {
                     showingControls = false; showingSettings = true
                 } label: {
-                    Label("字号", systemImage: "textformat.size").frame(maxWidth: .infinity, minHeight: 44)
+                    Image(systemName: "textformat.size").frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
                 }.accessibilityLabel("阅读设置").accessibilityIdentifier("reader.settings")
-            }
-            HStack {
+            }.font(.system(size: 18, weight: .regular))
+            HStack(spacing: 8) {
                 Text("\(Int(document.progress(block: current.block, fraction: current.fraction) * 100))%")
                     .monospacedDigit().accessibilityIdentifier("reader.progress")
-                Slider(value: Binding(get: { document.progress(block: current.block, fraction: current.fraction) }, set: {
+                ReaderProgressSlider(value: Binding(get: { document.progress(block: current.block, fraction: current.fraction) }, set: {
                     jump = ReaderJump(block: document.block(atProgress: $0))
-                }), in: 0...1)
-                .accessibilityLabel("阅读进度").accessibilityIdentifier("reader.seek")
+                }), color: library.state.preferences.theme.foreground,
+                    increasedContrast: colorSchemeContrast == .increased)
+                .frame(maxWidth: .infinity).frame(height: 44)
                 Text("\(current.block + 1)/\(document.blocks.count)")
                     .monospacedDigit().accessibilityIdentifier("reader.anchor")
-            }.font(.caption)
+                Button { showingControls = false } label: {
+                    Image(systemName: "ellipsis").font(.system(size: 16))
+                        .frame(width: 44, height: 44).contentShape(Rectangle())
+                }.accessibilityLabel("收起阅读控制").accessibilityIdentifier("reader.controls.dismiss")
+            }.font(.caption2)
         }
         .buttonStyle(.plain)
-        .foregroundStyle(Color(library.state.preferences.theme.foreground))
+        .foregroundStyle(Color(library.state.preferences.theme.foreground)
+            .opacity(colorSchemeContrast == .increased ? 1 : 0.65))
+        .padding(.leading, 16).padding(.trailing, 8)
+        .background(Color(library.state.preferences.theme.background).opacity(0.97))
     }
 
     private var toc: some View {
@@ -157,11 +170,8 @@ struct ReaderView: View {
             ScrollViewReader { proxy in
                 List {
                     if let document {
-                        if document.heuristicTOC {
-                            Text("TXT 目录由标题格式推测，可能有遗漏。").font(.footnote).foregroundStyle(.secondary)
-                        }
                         if document.toc.isEmpty {
-                            Text("未检测到可靠章节，可使用阅读进度浏览全文。").foregroundStyle(.secondary)
+                            Text("暂无目录").foregroundStyle(.secondary)
                         }
                         ForEach(document.toc.filter { tocQuery.isEmpty || $0.title.localizedCaseInsensitiveContains(tocQuery) }) { entry in
                             Button {
@@ -181,7 +191,7 @@ struct ReaderView: View {
                             }
                             .id(entry.id)
                             .accessibilityIdentifier("toc.entry.\(entry.id)")
-                            .accessibilityValue(entry.id == currentEntryID ? "当前阅读章节" : "")
+                            .accessibilityValue(entry.id == currentEntryID ? ReaderLocalization.text("当前阅读章节") : "")
                             .accessibilityAddTraits(entry.id == currentEntryID ? .isSelected : [])
                         }
                     }
@@ -206,9 +216,14 @@ struct ReaderView: View {
     private func playback(_ document: BookDocument, storage: BookStorage) -> some View {
         let active = speech.book?.id == bookID
         return VStack(spacing: 4) {
+            if active && speech.preparing { ProgressView("正在准备朗读…").font(.caption) }
+            if active, let notice = speech.notice {
+                Text(notice).font(.caption).foregroundStyle(.secondary).accessibilityIdentifier("speech.notice")
+            }
             HStack {
-                Label(active ? speech.status.rawValue : "本机语音 · 不发送正文", systemImage: "waveform")
+                Label(active ? speech.status.title : ReaderLocalization.text("未播放"), systemImage: "waveform")
                     .font(.caption).foregroundStyle(.secondary)
+                    .accessibilityIdentifier("speech.status")
                 Spacer()
                 if active {
                     Button("查看听书位置") {
@@ -217,6 +232,12 @@ struct ReaderView: View {
                     }.font(.caption)
                 }
             }
+            if active, speech.status == .playing, let name = speech.activeVoiceName {
+                Text(name).font(.caption).foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityLabel(ReaderLocalization.format("当前语音：%@", name))
+                    .accessibilityIdentifier("speech.activeVoice")
+            }
             HStack(spacing: 12) {
                 Button { ensureSpeech(document, storage); speech.skipChapter(-1) } label: { Image(systemName: "backward.end.fill").frame(minWidth: 44, minHeight: 44) }.accessibilityLabel("上一章")
                 Button { ensureSpeech(document, storage); speech.skipParagraph(-1) } label: { Image(systemName: "gobackward").frame(minWidth: 44, minHeight: 44) }.accessibilityLabel("上一段")
@@ -224,7 +245,7 @@ struct ReaderView: View {
                     ensureSpeech(document, storage)
                     if speech.status == .playing { speech.pause() } else { speech.play() }
                 } label: {
-                    Label(active && speech.status == .playing ? "暂停" : "朗读", systemImage: active && speech.status == .playing ? "pause.fill" : "play.fill")
+                    Label(ReaderLocalization.text(active && speech.status == .playing ? "暂停" : "朗读"), systemImage: active && speech.status == .playing ? "pause.fill" : "play.fill")
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }.buttonStyle(.borderedProminent).accessibilityIdentifier("speech.play")
                 Button { ensureSpeech(document, storage); speech.skipParagraph(1) } label: { Image(systemName: "goforward").frame(minWidth: 44, minHeight: 44) }.accessibilityLabel("下一段")
@@ -233,7 +254,7 @@ struct ReaderView: View {
             Button("从当前阅读位置开始朗读") {
                 ensureSpeech(document, storage)
                 let length = document.blocks[current.block].utf16Count
-                speech.seek(TextPosition(block: current.block, utf16Offset: Int(Double(length) * current.fraction)))
+                speech.seek(TextPosition(block: current.block, utf16Offset: current.utf16Offset ?? Int(Double(length) * current.fraction)))
                 speech.play()
             }.font(.caption).padding(.bottom, 4)
         }.padding(.horizontal).background(.bar)
@@ -244,40 +265,90 @@ struct ReaderView: View {
 }
 
 struct ReaderSettings: View {
-    @EnvironmentObject private var library: LibraryModel
-    @EnvironmentObject private var speech: SpeechController
+    private let library: LibraryModel
+    private let speech: SpeechController
     @Environment(\.dismiss) private var dismiss
+    @State private var preferences: ReaderPreferences
+    @State private var voiceChoices: [VoiceDescriptor] = []
+    @State private var voiceNames: [String: String] = [:]
+
+    init(library: LibraryModel, speech: SpeechController) {
+        self.library = library
+        self.speech = speech
+        // Listening progress changes often while this menu is open. Keep the
+        // settings form subscribed only to its own editable preference values.
+        _preferences = State(initialValue: library.state.preferences)
+    }
     var body: some View {
         NavigationStack {
             Form {
                 Section("阅读") {
-                    LabeledContent("字号", value: "\(Int(library.state.preferences.fontSize))")
+                    LabeledContent("字号", value: "\(Int(preferences.fontSize))")
                     Slider(value: setting(\.fontSize), in: 14...36, step: 1).accessibilityLabel("字号").accessibilityIdentifier("settings.font")
-                    LabeledContent("行距", value: "\(Int(library.state.preferences.lineSpacing))")
+                    LabeledContent("行距", value: "\(Int(preferences.lineSpacing))")
                     Slider(value: setting(\.lineSpacing), in: 0...24, step: 1).accessibilityLabel("行距")
                     Picker("主题", selection: setting(\.theme)) {
                         ForEach(ReaderTheme.allCases, id: \.self) { Text($0.title).tag($0) }
                     }.pickerStyle(.segmented).accessibilityIdentifier("settings.theme")
                 }
-                Section("本机朗读") {
-                    Text("使用设备已有语音，不向云端发送书籍正文。语音质量取决于设备安装的语音。").font(.footnote).foregroundStyle(.secondary)
-                    LabeledContent("语速", value: String(format: "%.2f", library.state.preferences.speechRate))
-                    Slider(value: Binding(get: { Double(library.state.preferences.speechRate) }, set: {
-                        var value = library.state.preferences; value.speechRate = Float($0); library.setPreferences(value); speech.preferencesChanged()
-                    }), in: 0.35...0.65, step: 0.025).accessibilityLabel("朗读语速")
-                    Picker("语音", selection: Binding(get: { library.state.preferences.voiceIdentifier ?? "" }, set: {
-                        var value = library.state.preferences; value.voiceIdentifier = $0.isEmpty ? nil : $0; library.setPreferences(value); speech.preferencesChanged()
-                    })) {
-                        Text("默认中文语音").tag("")
-                        ForEach(speech.provider.voices.filter { $0.language.hasPrefix("zh") }) { Text("\($0.name) · \($0.language)").tag($0.id) }
+                Section("朗读") {
+                    if preferences.voiceIdentifier == SuxinSpeechProvider.voiceID {
+                        LabeledContent("苏心语速", value: String(format: "%.2f×", preferences.suxinRate))
+                        Slider(value: Binding(get: { Double(preferences.suxinRate) }, set: {
+                            update(Float($0), at: \.suxinRate, affectsSpeech: true)
+                        }), in: 0.5...2, step: 0.05).accessibilityLabel("苏心朗读语速").accessibilityIdentifier("settings.suxinRate")
+                    } else {
+                        LabeledContent("语速", value: String(format: "%.2f", preferences.speechRate))
+                        Slider(value: Binding(get: { Double(preferences.speechRate) }, set: {
+                            update(Float($0), at: \.speechRate, affectsSpeech: true)
+                        }), in: 0.35...0.65, step: 0.025).accessibilityLabel("朗读语速").accessibilityIdentifier("settings.speechRate")
                     }
+                    Picker("语音", selection: Binding(get: { preferences.voiceIdentifier ?? "" }, set: {
+                        update($0.isEmpty ? nil : $0, at: \.voiceIdentifier, affectsSpeech: true)
+                    })) {
+                        Text("默认语音").tag("")
+                        ForEach(voiceChoices) { Text(voiceNames[$0.id] ?? $0.name).tag($0.id) }
+                        if let selected = preferences.voiceIdentifier,
+                           !voiceChoices.contains(where: { $0.id == selected }) {
+                            Text("语音不可用").tag(selected)
+                        }
+                    }.accessibilityIdentifier("settings.voice")
                 }
             }.navigationTitle("阅读设置").toolbar { ToolbarItem(placement: .topBarTrailing) { Button("完成") { dismiss() } } }
         }
+        .onAppear(perform: reloadVoices)
+        .onReceive(NotificationCenter.default.publisher(for: AVSpeechSynthesizer.availableVoicesDidChangeNotification)
+            .receive(on: RunLoop.main)) { _ in reloadVoices() }
+    }
+    private func reloadVoices() {
+        let choices = speech.provider.voices.filter { $0.language.hasPrefix("zh") || $0.language.hasPrefix("en") }
+        var names: [String: String] = [:]
+        for voice in choices {
+            if voice.id == SuxinSpeechProvider.voiceID { names[voice.id] = voice.name; continue }
+            let language = Locale.current.localizedString(forIdentifier: voice.language) ?? voice.language
+            var parts = ["Apple", voice.name, language]
+            if let systemVoice = AVSpeechSynthesisVoice(identifier: voice.id) {
+                switch systemVoice.quality {
+                case .enhanced: parts.append(ReaderLocalization.text("增强"))
+                case .premium: parts.append(ReaderLocalization.text("优质"))
+                default: break
+                }
+            }
+            names[voice.id] = parts.joined(separator: " · ")
+        }
+        if voiceChoices.map(\.id) != choices.map(\.id) || voiceNames != names {
+            voiceChoices = choices; voiceNames = names
+        }
     }
     private func setting<T>(_ keyPath: WritableKeyPath<ReaderPreferences, T>) -> Binding<T> {
-        Binding(get: { library.state.preferences[keyPath: keyPath] }, set: {
-            var value = library.state.preferences; value[keyPath: keyPath] = $0; library.setPreferences(value)
-        })
+        Binding(get: { preferences[keyPath: keyPath] }, set: { update($0, at: keyPath) })
+    }
+
+    private func update<T>(_ value: T, at keyPath: WritableKeyPath<ReaderPreferences, T>, affectsSpeech: Bool = false) {
+        var selection = library.state.preferences
+        selection[keyPath: keyPath] = value
+        if affectsSpeech { speech.updatePreferences(selection) }
+        else { library.setPreferences(selection) }
+        preferences = library.state.preferences
     }
 }

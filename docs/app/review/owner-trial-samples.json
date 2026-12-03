@@ -1,0 +1,16 @@
+{
+  "file": "owner-trial-samples.zip",
+  "purpose": "Original English/Chinese book samples for owner trial and App Review",
+  "bytes": 20502,
+  "sha256": "b8af35f0ef9e062afff29fe5e70980ae81a381531ab301e18c2bfc1e0b4e201e",
+  "contains": [
+    "4 original EPUB/TXT books",
+    "bilingual README",
+    "sample provenance"
+  ],
+  "app_installer": false,
+  "model_audio_private_content": false,
+  "candidate_build": "PENDING_APPLE_READBACK",
+  "https_access_validation": "NOT_RUN_BY_THIS_WORKER",
+  "download_url": "https://zhangsfish.github.io/eBOOK/app/review/owner-trial-samples.zip"
+}

@@ -1,0 +1,17 @@
+{
+  "status": "PASS_LOCAL_TOOLING_ONLY",
+  "fixture_count": 4,
+  "main_chapter_count": 8,
+  "main_character_count": 9259,
+  "python_ast": "PASS",
+  "fixture_sha_bytes": "PASS",
+  "epub_crc_xml_language": "PASS",
+  "txt_lf": "PASS",
+  "repeat_generation": "PASS_IDENTICAL",
+  "argument_guards": "PASS_MALFORMED_OLD_SHA_AND_WINDOWS_REFUSED",
+  "exporter_ast_matches_previous_actual_capture": "PASS",
+  "english_scene_static_check": "PASS_7_SCENES",
+  "actual_ios_release_build": "NOT_RUN",
+  "actual_english_capture": "NOT_RUN",
+  "no_files_created_by_rejected_runs": true
+}
