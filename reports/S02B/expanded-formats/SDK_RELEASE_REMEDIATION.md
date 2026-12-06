@@ -115,6 +115,24 @@ receipt fields correspond to the small diagnostic XCFramework.
   and submitted. The supported Xcode and SDK must be checked before a
   future distribution build.
 - Apple separately requested an account-holder-signed letter for this app's
-  China mainland ICP exception request. The case has reached the document
-  collection step. China mainland distribution and separate AIGC and security
-  declarations remain pending.
+  China mainland ICP exception request. The owner signed the letter, and
+  Apple Support received it through the case's secure upload link.
+
+## Public App Store release, December 6
+
+- App Review accepted the same **1.0 (63.1)** on December 3. Apple Developer
+  Support separately approved this app's China mainland ICP exception that day.
+- On December 6 the China mainland storefront was added alongside the United
+  States. The security assessment field was saved as **No** for the tested
+  on-device playback app. App Store Connect showed that declaration as **Active**.
+- The owner authorized manual publication with both storefronts selected.
+  The version changed to **Ready for Distribution**. The United States and
+  China mainland each moved from **Processing to Available** to **Available**.
+  The public App Store pages each returned HTTP 200 for the exact app ID,
+  and the regional Apple lookup returned version 1.0 for that ID in both stores.
+  [United States](https://apps.apple.com/us/app/ebook-reader-lab/id6838578846) ·
+  [China mainland](https://apps.apple.com/cn/app/ebook-reader-lab/id6838578846).
+- The AIGC declaration showed **Missing Info** beforehand, and Apple's version
+  page still displayed the AIGC notice after release. The actual public
+  availability is recorded separately from that open declaration. No new
+  software build was needed for the release.

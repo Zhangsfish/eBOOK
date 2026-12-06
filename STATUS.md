@@ -2,14 +2,20 @@
 
 ## Expanded imports branch
 
-- **SUBMITTED_WAITING_FOR_REVIEW / MANUAL_RELEASE / CHINA_COMPLIANCE_PENDING**.
+- **APP_STORE_LIVE_US_AND_CN / CHINA_AIGC_OPEN**. The owner authorized manual
+  release of **1.0 (63.1)** on December 6. App Store Connect showed
+  **Ready for Distribution** and both storefronts **Available**. Apple's
+  public storefront pages returned HTTP 200 and regional lookup identified
+  version 1.0 for Apple ID 6838578846 in both markets. The China mainland
+  ICP exception was approved and the security assessment declaration is
+  active. The AIGC declaration remains open.
+  [Release evidence](reports/S02B/expanded-formats/SDK_RELEASE_REMEDIATION.md).
+- **APP_REVIEW_SUBMISSION_HISTORY**.
   The owner approved **1.0 (63.1)** for App Review on December 2. App Store
   Connect reported one submitted iOS item and showed **Waiting for Review**.
   The existing US storefront and manual release settings were confirmed.
   The private reviewer attachment contains original Chinese and English test
-  books and the owner's 55.1 iPhone demo. China mainland is pending the
-  account-holder-signed ICP exception request and separate compliance review.
-  [Release evidence](reports/S02B/expanded-formats/SDK_RELEASE_REMEDIATION.md).
+  books and the owner's 55.1 iPhone demo.
 - **SDK_SIGNATURE_VERIFIED / TESTFLIGHT_AVAILABLE**.
   Apple confirmed eBOOK **1.0 (63.1)** is `VALID`, `APP_STORE_ELIGIBLE` and
   `IN_BETA_TESTING` in the existing owner group on December 1 at 06:16 Beijing
