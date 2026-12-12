@@ -1,0 +1,135 @@
+{
+  "candidate_source_sha": "06c10399132e8bc82845345b22bc0e656baea417",
+  "candidate_build": "1.0(53.1)",
+  "actual_capture_source_sha": "c0c0a3aab58d0e7021b9a97a34c863ca9310ead9",
+  "reuse_basis_sources_diff": [
+    "Sources/eBOOK/PrivacyInfo.xcprivacy"
+  ],
+  "upload_state": "ACTUAL_ASC_EN_US_6_OF_10_ACCEPTED_AND_FIRST_PREVIEW_VISUALLY_VERIFIED",
+  "images": [
+    {
+      "file": "01-quiet-reading.png",
+      "sha256": "fbc9999a19776de0eb54be4e5fc0c103a32b564deff8558a6ca548c0cfaed838",
+      "bytes": 607080,
+      "pixels": [
+        1206,
+        2622
+      ],
+      "native_ui_language": "en"
+    },
+    {
+      "file": "02-import-a-book.png",
+      "sha256": "e318f5eac24a5273e5d7e7fdac68589fbc026eedc09a187678dadbe2df8041dd",
+      "bytes": 254190,
+      "pixels": [
+        1206,
+        2622
+      ],
+      "native_ui_language": "en"
+    },
+    {
+      "file": "03-listen-in-chinese.png",
+      "sha256": "c558cdd754cfb17876628d128f55b974a219d120b292ee59ea64e271246c45e9",
+      "bytes": 276604,
+      "pixels": [
+        1206,
+        2622
+      ],
+      "native_ui_language": "en"
+    },
+    {
+      "file": "04-chapter-and-place.png",
+      "sha256": "240846719433586650181f5bdad2e0c698e59cc19276ce8114d5da8faada00ff",
+      "bytes": 337546,
+      "pixels": [
+        1206,
+        2622
+      ],
+      "native_ui_language": "en"
+    },
+    {
+      "file": "05-reading-appearance.png",
+      "sha256": "f178481bd97787876382f7bf8aef0ef52b2319f2dfe47ce76affe032426547f8",
+      "bytes": 290076,
+      "pixels": [
+        1206,
+        2622
+      ],
+      "native_ui_language": "en"
+    },
+    {
+      "file": "06-reading-modes.png",
+      "sha256": "6c766fdbc6b311ed937cfe56d7656623b66e172aa69117ecf144a0b8978a9e8b",
+      "bytes": 624502,
+      "pixels": [
+        1206,
+        2622
+      ],
+      "native_ui_language": "en"
+    }
+  ],
+  "chinese_upload_state": "ACTUAL_ASC_ZH_HANS_6_OF_10_ACCEPTED",
+  "chinese_images": [
+    {
+      "file": "01-quiet-reading.png",
+      "bytes": 621516,
+      "sha256": "649a79e73f3ddc71b3e03a77a3630f4fb89e99e7ce46e99e73aba0f66cf08fc1",
+      "pixels": [
+        1206,
+        2622
+      ],
+      "native_ui_language": "zh-Hans"
+    },
+    {
+      "file": "02-import-a-book.png",
+      "bytes": 247908,
+      "sha256": "204d193c2930960c0a054c31fd1e0418b822cdf998a69dfcec8abf40b293ac83",
+      "pixels": [
+        1206,
+        2622
+      ],
+      "native_ui_language": "zh-Hans"
+    },
+    {
+      "file": "03-listen-in-chinese.png",
+      "bytes": 245761,
+      "sha256": "fdcf0c6a49615f8ae78c394a0caeb65726788ac226d64fb9f02127bc4364ab26",
+      "pixels": [
+        1206,
+        2622
+      ],
+      "native_ui_language": "zh-Hans"
+    },
+    {
+      "file": "04-chapter-and-place.png",
+      "bytes": 352834,
+      "sha256": "5f41bdb0ffaa314a961174a252883eb44ea6d96e2a70f84a5f821e7359c661bd",
+      "pixels": [
+        1206,
+        2622
+      ],
+      "native_ui_language": "zh-Hans"
+    },
+    {
+      "file": "05-reading-appearance.png",
+      "bytes": 244028,
+      "sha256": "9e2504a49c994e0ee6273cbf9147c99f95b64ef9da3ebd38a5a2329318372423",
+      "pixels": [
+        1206,
+        2622
+      ],
+      "native_ui_language": "zh-Hans"
+    },
+    {
+      "file": "06-reading-modes.png",
+      "bytes": 616314,
+      "sha256": "df85ad9935e09a66d52217fcfc6d0f34aee363236ac6fe8cf01afbdb2a1be5f5",
+      "pixels": [
+        1206,
+        2622
+      ],
+      "native_ui_language": "zh-Hans"
+    }
+  ],
+  "chinese_actual_capture_provenance": "Retained original first-release Chinese capture; not claimed as 06c recapture. See marketing/store-english-20261129/captures/INPUTS.json."
+}

@@ -1,0 +1,165 @@
+{
+  "status": "FAIL",
+  "stage": "ipad13m4-release-uitest",
+  "timeout": false,
+  "exit_code": 65,
+  "reader_sha": "06c10399132e8bc82845345b22bc0e656baea417",
+  "configuration": "Release",
+  "bounded_messages": [
+    {
+      "file": "StoreShowcaseCaptureTests.swift",
+      "line": 231,
+      "message": "-[EBookUITests.StoreShowcaseCaptureTests testCaptureSixAuthenticReleaseScenes] : XCTAssertTrue failed - library-import-completion"
+    }
+  ],
+  "last_capture_scene": "files-await-library-book",
+  "last_original_fixture": "river",
+  "native_files_list_roles_observed": [
+    "button"
+  ],
+  "selection_states": [
+    {
+      "alert_exists": false,
+      "app_foreground": true,
+      "book_exists": false,
+      "cell_tapped": false,
+      "file_cell_exists": true,
+      "file_cell_hittable": true,
+      "file_label_exists": true,
+      "filename_tapped": false,
+      "importing_label_exists": false,
+      "known_outcome_observed": false,
+      "library_import_hittable": false,
+      "open_exists": false,
+      "open_hittable": false,
+      "open_tapped": false,
+      "picker_file_view_exists": true,
+      "step": "before-file-activation"
+    },
+    {
+      "alert_exists": false,
+      "app_foreground": true,
+      "book_exists": true,
+      "cell_tapped": true,
+      "file_cell_exists": false,
+      "file_cell_hittable": false,
+      "file_label_exists": true,
+      "filename_tapped": false,
+      "importing_label_exists": false,
+      "known_outcome_observed": true,
+      "library_import_hittable": true,
+      "open_exists": false,
+      "open_hittable": false,
+      "open_tapped": false,
+      "picker_file_view_exists": false,
+      "step": "after-file-activation"
+    },
+    {
+      "alert_exists": false,
+      "app_foreground": true,
+      "book_exists": true,
+      "cell_tapped": true,
+      "file_cell_exists": false,
+      "file_cell_hittable": false,
+      "file_label_exists": true,
+      "filename_tapped": false,
+      "importing_label_exists": false,
+      "known_outcome_observed": true,
+      "library_import_hittable": true,
+      "open_exists": false,
+      "open_hittable": false,
+      "open_tapped": false,
+      "picker_file_view_exists": false,
+      "step": "after-import-wait"
+    },
+    {
+      "alert_exists": false,
+      "app_foreground": true,
+      "book_exists": false,
+      "cell_tapped": false,
+      "file_cell_exists": true,
+      "file_cell_hittable": true,
+      "file_label_exists": true,
+      "filename_tapped": false,
+      "importing_label_exists": false,
+      "known_outcome_observed": false,
+      "library_import_hittable": false,
+      "open_exists": false,
+      "open_hittable": false,
+      "open_tapped": false,
+      "picker_file_view_exists": true,
+      "step": "before-file-activation"
+    },
+    {
+      "alert_exists": false,
+      "app_foreground": true,
+      "book_exists": false,
+      "cell_tapped": true,
+      "file_cell_exists": true,
+      "file_cell_hittable": true,
+      "file_label_exists": true,
+      "filename_tapped": false,
+      "importing_label_exists": false,
+      "known_outcome_observed": false,
+      "library_import_hittable": false,
+      "open_exists": false,
+      "open_hittable": false,
+      "open_tapped": false,
+      "picker_file_view_exists": true,
+      "step": "after-file-activation"
+    },
+    {
+      "alert_exists": false,
+      "app_foreground": true,
+      "book_exists": false,
+      "cell_tapped": true,
+      "file_cell_exists": true,
+      "file_cell_hittable": true,
+      "file_label_exists": true,
+      "filename_tapped": false,
+      "importing_label_exists": false,
+      "known_outcome_observed": false,
+      "library_import_hittable": false,
+      "open_exists": false,
+      "open_hittable": false,
+      "open_tapped": false,
+      "picker_file_view_exists": true,
+      "step": "after-import-wait"
+    }
+  ],
+  "raw_logs_published": false,
+  "ui_trees_published": false,
+  "diagnostic_capture": {
+    "status": "EXPORTED_ACTUAL_MENU_DIAGNOSTICS_ONLY",
+    "screenshots": [
+      {
+        "file": "diagnostic-files-menu-before.png",
+        "attachment": "store-files-diagnostic-river-before",
+        "purpose": "DIAGNOSTIC_ONLY_NOT_A_SUCCESSFUL_CORE_CAPTURE",
+        "pixels": [
+          2064,
+          2752
+        ],
+        "bytes": 300915,
+        "sha256": "70ae813d7e6f969f0b8a5dd1657ec98cca10cb7c3dc86cc2446be5d60dc0efed"
+      },
+      {
+        "file": "diagnostic-files-menu-after.png",
+        "attachment": "store-files-diagnostic-river-after",
+        "purpose": "DIAGNOSTIC_ONLY_NOT_A_SUCCESSFUL_CORE_CAPTURE",
+        "pixels": [
+          2064,
+          2752
+        ],
+        "bytes": 549973,
+        "sha256": "bac14d5e9185d1f2fb0c089534b7dd874b6279121406225e74ebdfc235cb79b1"
+      }
+    ],
+    "successful_core_capture": false
+  },
+  "run_url": "https://github.com/Zhangsfish/eBOOK/actions/runs/46258055776",
+  "tool_sha": "924ed4f8619da2fa9f02742025ea3392b1b3f904",
+  "artifact_zip_sha256": "5a2e31ef1d459537ec58bd317252fee274fb15fae9aa1b30069da18907b7768c",
+  "successful_core_capture": false,
+  "root_conclusion": "Actual List role button observed; final river fixture did not produce the Library book. No complete seven-scene capture, no replacement English iPad store images. Exact cause of the final activation/import outcome is not established."
+}

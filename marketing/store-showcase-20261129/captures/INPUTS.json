@@ -1,0 +1,56 @@
+{
+  "source": {
+    "configuration": "Release",
+    "reader_sha": "59e68cf42d7e0b42eb637e59cc6049281c24577d",
+    "sources_git_tree": "ec6fcef6f9466baf2bf3e25e92fc18bec3d6bb05",
+    "native_ui_language": "zh-Hans",
+    "run_url": "https://github.com/Zhangsfish/eBOOK/actions/runs/46228771605",
+    "capture_tool_sha": "8d1cea52d0b690e564455d40232c5da8b63ba1a8",
+    "testability_enabled_for_capture_test": true,
+    "requested_devices": [
+      "iphone"
+    ],
+    "workflow_conclusion": "failure",
+    "evidence_scope": "Completed iPhone capture method only; later iPad method failed",
+    "signed_binary_byte_equivalence": "NOT_CLAIMED",
+    "app_store_upload": "NOT_RUN"
+  },
+  "devices": {
+    "iphone": {
+      "screens": {
+        "reader": "iphone/02-quiet-reading.png",
+        "library": "iphone/01-bookshelf.png",
+        "speech": "iphone/03-suxin-rate.png",
+        "toc": "iphone/04-current-chapter.png",
+        "typography": "iphone/05-reading-settings.png",
+        "modes": "iphone/06-shelf-modes.png"
+      },
+      "verified_screens": {
+        "reader": {
+          "sha256": "d1c6ffcb6a0217f5bf4c9d482e167bb76598c713cb7aafb9f0f50568a57362a0",
+          "bytes": 348269
+        },
+        "library": {
+          "sha256": "2caac9767eb5ea287790809fb7d10feddf6a7b2f7e461016610f57c9c0756587",
+          "bytes": 131034
+        },
+        "speech": {
+          "sha256": "a5b9365d0bf82e9b768f066e5d915a708b7ace4a2f72025f06281409283110ea",
+          "bytes": 134277
+        },
+        "toc": {
+          "sha256": "eacc51f821983720f0fb2123927d683940518af0d56ca144d7f1182a5409abe7",
+          "bytes": 197531
+        },
+        "typography": {
+          "sha256": "13929623c21477d5424da6d37abd6d37becf0335319968d14eee260d34633bb1",
+          "bytes": 135224
+        },
+        "modes": {
+          "sha256": "62d367f3757456101f1fcb73b9b4f43045ea7153ddb2d711fcebb302547e4da3",
+          "bytes": 726085
+        }
+      }
+    }
+  }
+}

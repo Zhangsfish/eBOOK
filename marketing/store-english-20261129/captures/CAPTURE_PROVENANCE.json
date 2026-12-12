@@ -1,0 +1,173 @@
+{
+  "english": {
+    "capture": {
+      "device": "iPhone 16 Pro",
+      "configuration": "Release",
+      "ui_language": "en",
+      "app_version": "1.0",
+      "build": "53.1",
+      "reader_sha": "c0c0a3aab58d0e7021b9a97a34c863ca9310ead9",
+      "capture_is_unsigned_simulator_rebuild": true,
+      "shipping_sources_git_tree": "79ce063ad9452a2f815a5747ff000acffba6b229",
+      "shipping_sources_unchanged": true,
+      "tool_sha": "0ce04b15a5e82980bb241adbec94efc680a891f2",
+      "runtime_version": "18.5",
+      "sdk": "18.5",
+      "xcode": "Xcode 16.4\nBuild version 16F6",
+      "test_count": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "screenshots": [
+        {
+          "file": "01-bookshelf.png",
+          "logical_name": "store-showcase-01-bookshelf",
+          "role": "core-scene",
+          "pixels": [
+            1206,
+            2622
+          ],
+          "bytes": 137476,
+          "sha256": "2b393aa113fee7e826bdc588199a6a865d301bbb572a5ab92861b14f29805f6a"
+        },
+        {
+          "file": "02-quiet-reading.png",
+          "logical_name": "store-showcase-02-quiet-reading",
+          "role": "core-scene",
+          "pixels": [
+            1206,
+            2622
+          ],
+          "bytes": 252479,
+          "sha256": "36c60ea0cda56e9cd8ea9ab25ea5cbb4688acc7da762f23d3a7d9f9a2776a5a7"
+        },
+        {
+          "file": "03-suxin-rate.png",
+          "logical_name": "store-showcase-03-suxin-rate",
+          "role": "core-scene",
+          "pixels": [
+            1206,
+            2622
+          ],
+          "bytes": 149075,
+          "sha256": "5c5f8dee1cc9bbec386c7075d706a95392211094ff77ce2bbd48520556643b59"
+        },
+        {
+          "file": "04-current-chapter.png",
+          "logical_name": "store-showcase-04-current-chapter",
+          "role": "core-scene",
+          "pixels": [
+            1206,
+            2622
+          ],
+          "bytes": 169389,
+          "sha256": "ad02efdac5e4718e852aa21fe422fc878227e8021ead0e7d0596f6a3837ee356"
+        },
+        {
+          "file": "05-reading-settings.png",
+          "logical_name": "store-showcase-05-reading-settings",
+          "role": "core-scene",
+          "pixels": [
+            1206,
+            2622
+          ],
+          "bytes": 149793,
+          "sha256": "d26ac222dde10b845fb0ce4acb9d2d7a098e3dfa55b747255918cc5d6b2641ad"
+        },
+        {
+          "file": "06-shelf-modes.png",
+          "logical_name": "store-showcase-06-shelf-modes",
+          "role": "core-scene",
+          "pixels": [
+            1206,
+            2622
+          ],
+          "bytes": 780230,
+          "sha256": "ac4c7ba2973da38b65747c2394815cdb8eec9b4f082eb861dbcea31672cb5f39"
+        },
+        {
+          "file": "07-speech-panel.png",
+          "logical_name": "store-showcase-07-speech-panel",
+          "role": "additional-playback-reference",
+          "pixels": [
+            1206,
+            2622
+          ],
+          "bytes": 257083,
+          "sha256": "0d96db53677ec5c1edba48cb9f5866642276af41a8365ab7d7ff2e9fd03ee3c4"
+        }
+      ],
+      "testability_enabled": true,
+      "debug_compilation_conditions": [],
+      "fixture_import": "User interface of the actual system Files picker from observed external LocalStorage",
+      "speech_synthesis_started": false,
+      "status_bar": {
+        "time": "9:41",
+        "wifi_bars": 3,
+        "battery_percent": 100
+      }
+    },
+    "provenance": {
+      "reader_sha": "c0c0a3aab58d0e7021b9a97a34c863ca9310ead9",
+      "tool_sha": "0ce04b15a5e82980bb241adbec94efc680a891f2",
+      "source_fixture_manifest": {
+        "origin": "New original English fiction written for eBOOK localization/store capture; no external or commercial book input",
+        "language": "en",
+        "main_book_title": "Letters by the Lighthouse",
+        "main_book_chapters": 8,
+        "main_book_characters": 9259,
+        "files": [
+          {
+            "file": "A Sunday by the River.txt",
+            "bytes": 1003,
+            "sha256": "bf4473d4941cbe83c0b6d138ae8a9072b3c51f81e84b9863188e386174c2b2a7"
+          },
+          {
+            "file": "The Bookshop After Rain.txt",
+            "bytes": 985,
+            "sha256": "a8692a91480e3a9068cc52667ce391a38f0d3ef8208611d3b81737c75e00ca29"
+          },
+          {
+            "file": "lighthouse.epub",
+            "bytes": 7760,
+            "sha256": "c9b9019ee9495addac7f95c28f7bbbaaec24994925169e54a241c91a34002f99"
+          },
+          {
+            "file": "slow-train.epub",
+            "bytes": 2141,
+            "sha256": "4cdc0733e1c7501f92a426ebfe289fb38ab9cafe423141ae9f1db631efaa8f63"
+          }
+        ]
+      },
+      "test_source_sha256": "ebc50f2ff641a0659a1a4005ced2b5d9856874bc128907bbea4bc34b22f772e8",
+      "devices": [
+        {
+          "device": "iPhone 16 Pro",
+          "screenshot_count": 7
+        }
+      ],
+      "run_id": "46233681449",
+      "configuration": "Release",
+      "ui_language": "en",
+      "app_version": "1.0",
+      "build": "53.1",
+      "no_app_model_audio_artifacts": true
+    }
+  },
+  "chinese": {
+    "configuration": "Release",
+    "reader_sha": "59e68cf42d7e0b42eb637e59cc6049281c24577d",
+    "sources_git_tree": "ec6fcef6f9466baf2bf3e25e92fc18bec3d6bb05",
+    "native_ui_language": "zh-Hans",
+    "run_url": "https://github.com/Zhangsfish/eBOOK/actions/runs/46228771605",
+    "capture_tool_sha": "8d1cea52d0b690e564455d40232c5da8b63ba1a8",
+    "testability_enabled_for_capture_test": true,
+    "requested_devices": [
+      "iphone"
+    ],
+    "workflow_conclusion": "failure",
+    "evidence_scope": "Completed iPhone capture method only; later iPad method failed",
+    "signed_binary_byte_equivalence": "NOT_CLAIMED",
+    "app_store_upload": "NOT_RUN"
+  }
+}

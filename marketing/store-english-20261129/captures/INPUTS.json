@@ -1,0 +1,100 @@
+{
+  "source": {
+    "configuration": "Release",
+    "native_ui_language": "per_locale",
+    "requested_devices": [
+      "iphone"
+    ],
+    "require_matching_ui_language": true,
+    "reader_sha": "c0c0a3aab58d0e7021b9a97a34c863ca9310ead9",
+    "capture_tool_sha": "0ce04b15a5e82980bb241adbec94efc680a891f2",
+    "run_url": "https://github.com/Zhangsfish/eBOOK/actions/runs/46233681449",
+    "workflow_conclusion": "success",
+    "evidence_scope": "Actual English iPhone capture; unchanged earlier Chinese art",
+    "source_versions": {
+      "en": "1.0(53.1)",
+      "zh-Hans": "1.0(52.1)"
+    },
+    "app_store_upload": "NOT_RUN"
+  },
+  "devices": {
+    "iphone": {
+      "screens": {
+        "reader": "zh-Hans/iphone/02-quiet-reading.png",
+        "library": "zh-Hans/iphone/01-bookshelf.png",
+        "speech": "zh-Hans/iphone/03-suxin-rate.png",
+        "toc": "zh-Hans/iphone/04-current-chapter.png",
+        "typography": "zh-Hans/iphone/05-reading-settings.png",
+        "modes": "zh-Hans/iphone/06-shelf-modes.png"
+      },
+      "verified_screens": {
+        "reader": {
+          "sha256": "d1c6ffcb6a0217f5bf4c9d482e167bb76598c713cb7aafb9f0f50568a57362a0",
+          "bytes": 348269
+        },
+        "library": {
+          "sha256": "2caac9767eb5ea287790809fb7d10feddf6a7b2f7e461016610f57c9c0756587",
+          "bytes": 131034
+        },
+        "speech": {
+          "sha256": "a5b9365d0bf82e9b768f066e5d915a708b7ace4a2f72025f06281409283110ea",
+          "bytes": 134277
+        },
+        "toc": {
+          "sha256": "eacc51f821983720f0fb2123927d683940518af0d56ca144d7f1182a5409abe7",
+          "bytes": 197531
+        },
+        "typography": {
+          "sha256": "13929623c21477d5424da6d37abd6d37becf0335319968d14eee260d34633bb1",
+          "bytes": 135224
+        },
+        "modes": {
+          "sha256": "62d367f3757456101f1fcb73b9b4f43045ea7153ddb2d711fcebb302547e4da3",
+          "bytes": 726085
+        }
+      },
+      "ui_language": "zh-Hans",
+      "reader_sha": "59e68cf42d7e0b42eb637e59cc6049281c24577d",
+      "localizations": {
+        "en": {
+          "screens": {
+            "reader": "en/iphone/02-quiet-reading.png",
+            "library": "en/iphone/01-bookshelf.png",
+            "speech": "en/iphone/03-suxin-rate.png",
+            "toc": "en/iphone/04-current-chapter.png",
+            "typography": "en/iphone/05-reading-settings.png",
+            "modes": "en/iphone/06-shelf-modes.png"
+          },
+          "verified_screens": {
+            "reader": {
+              "sha256": "36c60ea0cda56e9cd8ea9ab25ea5cbb4688acc7da762f23d3a7d9f9a2776a5a7",
+              "bytes": 252479
+            },
+            "library": {
+              "sha256": "2b393aa113fee7e826bdc588199a6a865d301bbb572a5ab92861b14f29805f6a",
+              "bytes": 137476
+            },
+            "speech": {
+              "sha256": "5c5f8dee1cc9bbec386c7075d706a95392211094ff77ce2bbd48520556643b59",
+              "bytes": 149075
+            },
+            "toc": {
+              "sha256": "ad02efdac5e4718e852aa21fe422fc878227e8021ead0e7d0596f6a3837ee356",
+              "bytes": 169389
+            },
+            "typography": {
+              "sha256": "d26ac222dde10b845fb0ce4acb9d2d7a098e3dfa55b747255918cc5d6b2641ad",
+              "bytes": 149793
+            },
+            "modes": {
+              "sha256": "ac4c7ba2973da38b65747c2394815cdb8eec9b4f082eb861dbcea31672cb5f39",
+              "bytes": 780230
+            }
+          },
+          "ui_language": "en",
+          "reader_sha": "c0c0a3aab58d0e7021b9a97a34c863ca9310ead9"
+        }
+      }
+    }
+  }
+}

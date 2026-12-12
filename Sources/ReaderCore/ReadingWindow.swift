@@ -9,6 +9,12 @@ public struct ReadingWindow: Equatable, Sendable {
     public let upperBound: Int
     public var count: Int { upperBound - lowerBound }
 
+    /// At the end, leave the top anchor clear of the backward-shift threshold.
+    public var minimumScrollableRow: Int {
+        if upperBound < total { return Self.maximumBlocks / 2 }
+        return lowerBound > 0 ? 3 : 0
+    }
+
     public init(total: Int, anchor: Int = 0) {
         self.total = max(0, total)
         let block = min(max(0, anchor), max(0, total - 1))

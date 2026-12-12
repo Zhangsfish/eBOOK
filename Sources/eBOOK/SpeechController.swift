@@ -4,25 +4,31 @@ import AVFoundation
 import MediaPlayer
 
 @MainActor final class SpeechController: ObservableObject {
-    enum Status: String { case stopped = "已停止", playing = "正在朗读", paused = "已暂停" }
+    enum Status: String {
+        case stopped = "已停止", playing = "正在朗读", paused = "已暂停"
+        var title: String { ReaderLocalization.text(rawValue) }
+    }
     @Published private(set) var status: Status = .stopped
     @Published private(set) var book: BookRecord?
     @Published private(set) var position = TextPosition()
     @Published private(set) var document: BookDocument?
     @Published var error: String?
+    @Published private(set) var preparing = false
+    @Published private(set) var notice: String?
+    @Published private(set) var activeVoiceName: String?
     let provider: SpeechProvider
     private weak var library: LibraryModel?
     private var storage: BookStorage?
     private var hasUtterance = false
     private var generation = 0
     private var lastSave = Date.distantPast
-    private var wasPlayingBeforeInterruption = false
+    private var interruptedGeneration: Int?
     private let managesAudio: Bool
     private var observers: [NSObjectProtocol] = []
     private var commands: [(MPRemoteCommand, Any)] = []
 
     init(provider: SpeechProvider? = nil, managesAudio: Bool = true) {
-        self.provider = provider ?? AppleSpeechProvider()
+        self.provider = provider ?? LocalSpeechProvider()
         self.managesAudio = managesAudio
         if managesAudio { configureSystemControls() }
     }
@@ -38,7 +44,8 @@ import MediaPlayer
     }
 
     func play() {
-        guard let document, book != nil else { return }
+        guard status != .playing, book != nil, let document, let last = document.blocks.last else { return }
+        interruptedGeneration = nil
         do {
             if managesAudio {
                 let session = AVAudioSession.sharedInstance()
@@ -48,7 +55,7 @@ import MediaPlayer
             status = .playing
             if hasUtterance { try provider.resume() }
             else {
-                if position.block == document.blocks.count - 1, position.utf16Offset >= document.blocks.last!.utf16Count {
+                if position.block == document.blocks.count - 1, position.utf16Offset >= last.utf16Count {
                     position = TextPosition()
                 }
                 try speakNext()
@@ -57,14 +64,30 @@ import MediaPlayer
         } catch { fail(error) }
     }
 
-    func pause(deactivate: Bool = true) {
-        guard book != nil else { return }
-        provider.pause(); status = .paused; persist(); updateNowPlaying()
+    func pause() {
+        // A lock-screen pause during a call supersedes the system's later resume hint.
+        interruptedGeneration = nil
+        guard status == .playing else { return }
+        provider.pause()
+        markPaused(deactivate: true)
+    }
+
+    private func markPaused(deactivate: Bool) {
+        status = .paused; persist(); updateNowPlaying()
         if managesAudio && deactivate { try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation) }
     }
 
+    private func discardUtterance() {
+        generation += 1
+        interruptedGeneration = nil
+        provider.cancel()
+        hasUtterance = false; preparing = false; notice = nil
+        activeVoiceName = nil
+    }
+
     func stop() {
-        persist(); generation += 1; provider.cancel(); hasUtterance = false; status = .stopped
+        discardUtterance()
+        status = .stopped; persist()
         if managesAudio { try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation) }
         updateNowPlaying()
     }
@@ -77,7 +100,7 @@ import MediaPlayer
     func seek(_ target: TextPosition) {
         guard let document else { return }
         let shouldPlay = status == .playing
-        generation += 1; provider.cancel(); hasUtterance = false
+        discardUtterance()
         position = document.clamped(target); persist()
         if shouldPlay {
             do { try speakNext() } catch { fail(error) }
@@ -88,7 +111,8 @@ import MediaPlayer
     func skipParagraph(_ delta: Int) {
         guard let document, let storage, let book, document.blocks.indices.contains(position.block) else { return }
         do {
-            let text = try storage.text(for: document.blocks[position.block], book: book.id)
+            let currentBlock = document.blocks[position.block]
+            let text = currentBlock.imagePath == nil ? try storage.text(for: currentBlock, book: book.id) : ""
             let expression = try NSRegularExpression(pattern: "\\n{2,}")
             let length = text.utf16.count
             let starts = [0] + expression.matches(in: text, range: NSRange(location: 0, length: length))
@@ -97,13 +121,13 @@ import MediaPlayer
                 if let next = starts.first(where: { $0 > position.utf16Offset }) {
                     seek(TextPosition(block: position.block, utf16Offset: next))
                 } else {
-                    var next = position.block + 1
-                    while next < document.blocks.count {
+                    var index = position.block + 1
+                    while let next = document.nextTextBlock(from: index) {
                         let candidate = try storage.text(for: document.blocks[next], book: book.id)
                         if !candidate.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                             seek(TextPosition(block: next)); return
                         }
-                        next += 1
+                        index = next + 1
                     }
                     seek(TextPosition(block: position.block, utf16Offset: length))
                 }
@@ -115,6 +139,7 @@ import MediaPlayer
                 } else if position.block > 0 {
                     var previous = position.block - 1
                     while previous >= 0 {
+                        if document.blocks[previous].imagePath != nil { previous -= 1; continue }
                         let previousText = try storage.text(for: document.blocks[previous], book: book.id)
                         if !previousText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                             let previousLength = previousText.utf16.count
@@ -136,19 +161,37 @@ import MediaPlayer
         seek(TextPosition(block: document.chapters[target].firstBlock))
     }
 
-    func preferencesChanged() {
-        if book != nil { seek(position) }
+    func updatePreferences(_ preferences: ReaderPreferences) {
+        guard let library else { return }
+        let previous = library.state.preferences
+        library.setPreferences(preferences)
+        let updated = library.state.preferences
+        guard book != nil, previous.voiceIdentifier != updated.voiceIdentifier || speechRate(previous) != speechRate(updated) else { return }
+        error = nil
+        seek(position)
     }
 
     func interruptionBegan() {
-        wasPlayingBeforeInterruption = status == .playing
-        if wasPlayingBeforeInterruption { pause(deactivate: false) }
+        guard status == .playing else { return }
+        // A system interruption can invalidate queued audio. Rebuild from the
+        // last confirmed position and ignore callbacks from those old buffers.
+        discardUtterance()
+        interruptedGeneration = generation
+        markPaused(deactivate: false)
     }
     func interruptionEnded(shouldResume: Bool) {
-        if wasPlayingBeforeInterruption && shouldResume { play() }
-        wasPlayingBeforeInterruption = false
+        let resume = shouldResume && status == .paused && interruptedGeneration == generation
+        interruptedGeneration = nil
+        if resume { play() }
     }
-    func headphonesDisconnected() { if status == .playing { pause() } }
+    func headphonesDisconnected() {
+        // The phone may already be paused by an interruption. Never let its
+        // end automatically route a private book to the speaker.
+        interruptedGeneration = nil
+        guard status == .playing || hasUtterance else { return }
+        discardUtterance()
+        markPaused(deactivate: true)
+    }
     func persist() {
         if let book { library?.updateListening(book.id, position: position) }
         lastSave = Date()
@@ -156,60 +199,91 @@ import MediaPlayer
 
     private func speakNext() throws {
         guard let document, let storage, let book else { return }
-        while position.block < document.blocks.count {
+        while let nextBlock = document.nextTextBlock(from: position.block) {
+            if nextBlock != position.block { position = TextPosition(block: nextBlock) }
             let block = document.blocks[position.block]
             let text = try storage.text(for: block, book: book.id)
-            let candidates = TextChunker.chunks(text, startUTF16: position.utf16Offset)
-            if let chunk = candidates.first(where: { !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) {
+            let preferences = library?.state.preferences ?? ReaderPreferences()
+            let candidates = speechChunks(text, preferences: preferences, start: position.utf16Offset)
+            if let current = candidates.firstIndex(where: { !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) {
+                let chunk = candidates[current]
+                generation += 1
                 let token = generation, blockIndex = position.block
-                let preferences = library?.state.preferences ?? ReaderPreferences()
                 provider.onEvent = { [weak self] event in
                     guard let self, self.generation == token, self.position.block == blockIndex else { return }
                     switch event {
+                    case .preparing(let value): self.preparing = value
+                    case .notice(let value): self.notice = value
+                    case .voice(let name):
+                        if self.activeVoiceName != name { self.activeVoiceName = name }
                     case .started: break
                     case .range(let start, _):
                         self.position.utf16Offset = min(block.utf16Count, chunk.startUTF16 + start)
                         if Date().timeIntervalSince(self.lastSave) >= 1 { self.persist() }
                     case .finished:
-                        self.hasUtterance = false
+                        self.hasUtterance = false; self.preparing = false
                         self.position.utf16Offset = chunk.endUTF16
                         self.persist()
                         if self.status == .playing {
                             do { try self.speakNext() } catch { self.fail(error) }
                         }
-                    case .cancelled: self.hasUtterance = false; self.status = .paused; self.persist(); self.updateNowPlaying()
+                    case .cancelled:
+                        self.discardUtterance()
+                        self.markPaused(deactivate: true)
                     case .failed(let message): self.fail(ReaderError.invalid(message))
                     }
                 }
                 hasUtterance = true
-                let stableID = "\(book.fingerprint):\(blockIndex):\(chunk.startUTF16):\(preferences.voiceIdentifier ?? "zh-CN"):\(preferences.speechRate)"
-                try provider.speak(SpeechRequest(stableID: stableID, chunk: chunk, voiceID: preferences.voiceIdentifier, rate: preferences.speechRate))
+                try provider.speak(request(chunk, block: blockIndex, book: book, preferences: preferences, context: text))
+                // A speculative read must never cancel valid foreground audio.
+                // A damaged block still reports an error when playback reaches it.
+                if let next = candidates.dropFirst(current + 1).first {
+                    provider.prefetch(request(next, block: blockIndex, book: book, preferences: preferences, context: text))
+                } else if let index = document.nextTextBlock(from: blockIndex + 1),
+                          let nextText = try? storage.text(for: document.blocks[index], book: book.id) {
+                    if let next = speechChunks(nextText, preferences: preferences, start: 0).first {
+                        provider.prefetch(request(next, block: index, book: book, preferences: preferences, context: nextText))
+                    }
+                }
                 updateNowPlaying(); return
             }
-            if position.block + 1 < document.blocks.count { position = TextPosition(block: position.block + 1) }
-            else {
-                position = TextPosition(block: position.block, utf16Offset: block.utf16Count)
-                status = .stopped; hasUtterance = false; persist()
-                if managesAudio { try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation) }
-                updateNowPlaying(); return
-            }
+            guard position.block + 1 < document.blocks.count else { break }
+            position = TextPosition(block: position.block + 1)
         }
+        if let last = document.blocks.last {
+            position = TextPosition(block: last.id, utf16Offset: last.utf16Count)
+        }
+        stop()
+    }
+
+    private func request(_ chunk: SpeechChunk, block: Int, book: BookRecord, preferences: ReaderPreferences, context: String) -> SpeechRequest {
+        let rate = speechRate(preferences)
+        let stableID = "\(book.fingerprint):\(block):\(chunk.startUTF16):\(preferences.voiceIdentifier ?? "zh-CN"):\(rate)"
+        return SpeechRequest(stableID: stableID, chunk: chunk, voiceID: preferences.voiceIdentifier, rate: rate, contextText: context)
+    }
+    private func speechRate(_ preferences: ReaderPreferences) -> Float {
+        preferences.voiceIdentifier == SuxinSpeechProvider.voiceID ? preferences.suxinRate : preferences.speechRate
+    }
+    private func speechChunks(_ text: String, preferences: ReaderPreferences, start: Int) -> [SpeechChunk] {
+        let model = preferences.voiceIdentifier == SuxinSpeechProvider.voiceID
+        return model ? SuxinSegmentation.windows(text, startUTF16: start)
+            : TextChunker.chunks(text, maximumUTF16: 280, startUTF16: start)
     }
 
     private func fail(_ error: Error) {
         self.error = error.localizedDescription
-        provider.cancel(); hasUtterance = false; status = .paused; persist(); updateNowPlaying()
-        if managesAudio { try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation) }
+        discardUtterance()
+        markPaused(deactivate: true)
     }
 
     private func updateNowPlaying() {
         guard managesAudio, let book else { return }
         var info: [String: Any] = [MPMediaItemPropertyTitle: book.title,
-                                  MPMediaItemPropertyArtist: book.author ?? "本机中文朗读",
+                                  MPMediaItemPropertyArtist: book.author ?? ReaderLocalization.text("朗读"),
                                   MPNowPlayingInfoPropertyPlaybackRate: status == .playing ? 1.0 : 0.0]
-        if let document, position.block < document.blocks.count {
+        if let document, document.blocks.indices.contains(position.block) {
             let chapter = document.blocks[position.block].chapter
-            if chapter < document.chapters.count { info[MPMediaItemPropertyAlbumTitle] = document.chapters[chapter].title }
+            if document.chapters.indices.contains(chapter) { info[MPMediaItemPropertyAlbumTitle] = document.chapters[chapter].title }
         }
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
     }

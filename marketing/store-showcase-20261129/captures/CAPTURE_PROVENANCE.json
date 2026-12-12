@@ -1,0 +1,134 @@
+{
+  "source": {
+    "reader_sha": "59e68cf42d7e0b42eb637e59cc6049281c24577d",
+    "configuration": "Release",
+    "run_id": 46228771605,
+    "tool_sha": "8d1cea52d0b690e564455d40232c5da8b63ba1a8",
+    "workflow_conclusion": "failure",
+    "evidence_scope": "Completed iPhone capture method only; later iPad method failed",
+    "later_device_failure": {
+      "status": "FAIL",
+      "stage": "ipad13m4-release-uitest",
+      "timeout": false,
+      "exit_code": 65,
+      "reader_sha": "59e68cf42d7e0b42eb637e59cc6049281c24577d",
+      "configuration": "Release",
+      "bounded_messages": [
+        {
+          "file": "StoreShowcaseCaptureTests.swift",
+          "line": 8,
+          "message": "-[EBookUITests.StoreShowcaseCaptureTests testCaptureSixAuthenticReleaseScenes] : XCTAssertTrue failed"
+        }
+      ],
+      "raw_logs_published": false,
+      "ui_trees_published": false
+    }
+  },
+  "devices": [
+    {
+      "device": "iPhone 16 Pro",
+      "configuration": "Release",
+      "ui_language": "zh-Hans",
+      "reader_sha": "59e68cf42d7e0b42eb637e59cc6049281c24577d",
+      "capture_is_unsigned_simulator_rebuild": true,
+      "shipping_sources_git_tree": "ec6fcef6f9466baf2bf3e25e92fc18bec3d6bb05",
+      "shipping_sources_unchanged": true,
+      "tool_sha": "8d1cea52d0b690e564455d40232c5da8b63ba1a8",
+      "runtime_version": "18.5",
+      "sdk": "18.5",
+      "xcode": "Xcode 16.4\nBuild version 16F6",
+      "test_count": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "screenshots": [
+        {
+          "file": "01-bookshelf.png",
+          "logical_name": "store-showcase-01-bookshelf",
+          "role": "core-scene",
+          "pixels": [
+            1206,
+            2622
+          ],
+          "bytes": 131034,
+          "sha256": "2caac9767eb5ea287790809fb7d10feddf6a7b2f7e461016610f57c9c0756587"
+        },
+        {
+          "file": "02-quiet-reading.png",
+          "logical_name": "store-showcase-02-quiet-reading",
+          "role": "core-scene",
+          "pixels": [
+            1206,
+            2622
+          ],
+          "bytes": 348269,
+          "sha256": "d1c6ffcb6a0217f5bf4c9d482e167bb76598c713cb7aafb9f0f50568a57362a0"
+        },
+        {
+          "file": "03-suxin-rate.png",
+          "logical_name": "store-showcase-03-suxin-rate",
+          "role": "core-scene",
+          "pixels": [
+            1206,
+            2622
+          ],
+          "bytes": 134277,
+          "sha256": "a5b9365d0bf82e9b768f066e5d915a708b7ace4a2f72025f06281409283110ea"
+        },
+        {
+          "file": "04-current-chapter.png",
+          "logical_name": "store-showcase-04-current-chapter",
+          "role": "core-scene",
+          "pixels": [
+            1206,
+            2622
+          ],
+          "bytes": 197531,
+          "sha256": "eacc51f821983720f0fb2123927d683940518af0d56ca144d7f1182a5409abe7"
+        },
+        {
+          "file": "05-reading-settings.png",
+          "logical_name": "store-showcase-05-reading-settings",
+          "role": "core-scene",
+          "pixels": [
+            1206,
+            2622
+          ],
+          "bytes": 135224,
+          "sha256": "13929623c21477d5424da6d37abd6d37becf0335319968d14eee260d34633bb1"
+        },
+        {
+          "file": "06-shelf-modes.png",
+          "logical_name": "store-showcase-06-shelf-modes",
+          "role": "core-scene",
+          "pixels": [
+            1206,
+            2622
+          ],
+          "bytes": 726085,
+          "sha256": "62d367f3757456101f1fcb73b9b4f43045ea7153ddb2d711fcebb302547e4da3"
+        },
+        {
+          "file": "07-speech-panel.png",
+          "logical_name": "store-showcase-07-speech-panel",
+          "role": "additional-playback-reference",
+          "pixels": [
+            1206,
+            2622
+          ],
+          "bytes": 310302,
+          "sha256": "2c9b64b0483768885d89369706822a3537e7760af86d50a6562adb0a5c6d81bf"
+        }
+      ],
+      "testability_enabled": true,
+      "debug_compilation_conditions": [],
+      "fixture_import": "User interface of the actual system Files picker from observed external LocalStorage",
+      "speech_synthesis_started": false,
+      "status_bar": {
+        "time": "9:41",
+        "wifi_bars": 3,
+        "battery_percent": 100
+      }
+    }
+  ]
+}

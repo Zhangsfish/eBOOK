@@ -1,0 +1,36 @@
+{
+  "localization_result": "PASS_ACTUAL_COMPILED_RESOURCES",
+  "development_language": "en",
+  "candidate_version": "1.0",
+  "candidate_build": "53.1",
+  "supported_languages": [
+    "en",
+    "zh-Hans"
+  ],
+  "localized_resources": [
+    {
+      "resource": "en.lproj/Localizable.strings",
+      "key_count": 183,
+      "compiled_sha256": "74c04ecf20289616a4520b94b550d09b90394911ef921ea0a1b695580d5893db",
+      "matches_source_values": true
+    },
+    {
+      "resource": "en.lproj/InfoPlist.strings",
+      "key_count": 2,
+      "compiled_sha256": "9a8239b5766c8d34ade95691061087f1f0424f49ffa7c9b3c90547553ccae615",
+      "matches_source_values": true
+    },
+    {
+      "resource": "zh-Hans.lproj/Localizable.strings",
+      "key_count": 183,
+      "compiled_sha256": "043d5e5f4676b2ceab6b1e45d7bd136aac411ad9994beab6febb55fdecb03ab4",
+      "matches_source_values": true
+    },
+    {
+      "resource": "zh-Hans.lproj/InfoPlist.strings",
+      "key_count": 2,
+      "compiled_sha256": "9a8239b5766c8d34ade95691061087f1f0424f49ffa7c9b3c90547553ccae615",
+      "matches_source_values": true
+    }
+  ]
+}

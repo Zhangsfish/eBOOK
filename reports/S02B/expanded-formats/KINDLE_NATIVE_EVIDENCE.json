@@ -1,0 +1,216 @@
+{
+  "source_sha": "f13754ce4cf2703f141851ef7566354a3b94fc17",
+  "run_url": "https://github.com/Zhangsfish/eBOOK/actions/runs/46274910864",
+  "results": [
+    {
+      "runtime": "18.5",
+      "artifact_id": 15316046679,
+      "artifact_sha256": "811805bc2a8fb80b19ef4477f2b062aa6a650e6d22332946a9e523b962501ae2",
+      "artifact_bytes": 31958,
+      "tests": {
+        "source_sha": "f13754ce4cf2703f141851ef7566354a3b94fc17",
+        "scope": "formats",
+        "xcode": "Xcode 16.4\nBuild version 16F6",
+        "simulator_runtime": "com.apple.CoreSimulator.SimRuntime.iOS-18-5",
+        "simulator_name": "iPhone 16 Pro",
+        "host_architecture": "arm64",
+        "host_cpu": "Apple M1 (Virtual)",
+        "host_logical_cpus": 3,
+        "actual_counts": {
+          "totalTestCount": 56,
+          "passedTests": 56,
+          "failedTests": 0,
+          "skippedTests": 0
+        },
+        "neural_audio_generation": false,
+        "metrics": [],
+        "physical_device": "NOT_RUN",
+        "status": "PASS_NATIVE_FORMAT_IMPORT",
+        "validation_errors": []
+      },
+      "exact_observed_method_count": 56,
+      "new_kindle_and_pdf_methods": {
+        "EBookTests.KindleBookImportTests testAZW3KF8PreservesOriginalChapters": "passed",
+        "EBookTests.KindleBookImportTests testComboMOBIPreservesAllOriginalText": "passed",
+        "EBookTests.KindleBookImportTests testLegacyAZWUsesSameMOBIBytesAndNormalImporter": "passed",
+        "EBookTests.KindleBookImportTests testMalformedAndTruncatedContainersLeaveNoPartialBooks": "passed",
+        "EBookTests.KindleBookImportTests testMOBI6PreservesOriginalChineseEnglishAndChapterNavigation": "passed",
+        "EBookTests.KindleBookImportTests testProtectedHeaderIsRejectedWithoutPartialBooks": "passed",
+        "EBookUITests.ReaderUITests testFilesPickerImportsKF8AndOpensReader": "passed",
+        "EBookUITests.ReaderUITests testFilesPickerImportsTextPDFAndOpensReader": "passed"
+      },
+      "archive": {
+        "source_sha": "f13754ce4cf2703f141851ef7566354a3b94fc17",
+        "archive": "PASS_UNSIGNED_RELEASE_ARM64",
+        "architecture": "arm64",
+        "bundle_id": "com.zhangsfish.ebook",
+        "version": "1.0",
+        "app_bytes": 93416653,
+        "unsigned_executable_sha256": "d2e696f43aaa7f7a4c70df85d7269478267e950dc176d835c31ab8cc6a4c21ed",
+        "privacy_manifest_sha256": "dba4ec9f8d57a60579b47d5e8badb824423d5436ae0f96679f5c337213a25106",
+        "privacy_required_reason_categories_verified": 3,
+        "privacy_required_reasons": {
+          "NSPrivacyAccessedAPICategoryFileTimestamp": [
+            "C617.1"
+          ],
+          "NSPrivacyAccessedAPICategoryUserDefaults": [
+            "CA92.1"
+          ],
+          "NSPrivacyAccessedAPICategorySystemBootTime": [
+            "35F9.1"
+          ]
+        },
+        "kindle_resources_verified": 3,
+        "kindle_decoder_sha256": "e2e187f9465b44e26c4af62f37e31aa8dd235f50c6187b946637ae570ee3bdee",
+        "resource_files_verified": 6,
+        "runtime_source_notice_files_verified": 2,
+        "model_sha256": "5dbe3500e7d36835e073dad4f3502a579ae497f62c0a6574c736345237e1e7aa",
+        "localization_result": "PASS_ACTUAL_COMPILED_RESOURCES",
+        "development_language": "en",
+        "candidate_version": "1.0",
+        "candidate_build": "54.0",
+        "supported_languages": [
+          "en",
+          "zh-Hans"
+        ],
+        "localized_resources": [
+          {
+            "resource": "en.lproj/Localizable.strings",
+            "key_count": 225,
+            "compiled_sha256": "d67869b0a642a2d21afaff83302d5e0110a8aa52f6cd7cd86493dcdd5deaefa5",
+            "matches_source_values": true
+          },
+          {
+            "resource": "en.lproj/InfoPlist.strings",
+            "key_count": 2,
+            "compiled_sha256": "9a8239b5766c8d34ade95691061087f1f0424f49ffa7c9b3c90547553ccae615",
+            "matches_source_values": true
+          },
+          {
+            "resource": "zh-Hans.lproj/Localizable.strings",
+            "key_count": 225,
+            "compiled_sha256": "4c3146505fa13d77e8574920e5263a1e423201dce38c06de2a96b29d45c2de23",
+            "matches_source_values": true
+          },
+          {
+            "resource": "zh-Hans.lproj/InfoPlist.strings",
+            "key_count": 2,
+            "compiled_sha256": "9a8239b5766c8d34ade95691061087f1f0424f49ffa7c9b3c90547553ccae615",
+            "matches_source_values": true
+          }
+        ],
+        "original_device_entry_executed": false,
+        "signing": "NOT_RUN",
+        "testflight": "NOT_RUN",
+        "physical_device": "NOT_RUN",
+        "distribution_clearance": "PENDING_INDEPENDENT_REVIEW",
+        "public_binary_artifact": false
+      }
+    },
+    {
+      "runtime": "26.5",
+      "artifact_id": 15316915035,
+      "artifact_sha256": "d9c918de4e4f008a2c5f2ae0305ab2e5f133f5d6bcc8383370f64f1b2dae8606",
+      "artifact_bytes": 37498,
+      "tests": {
+        "source_sha": "f13754ce4cf2703f141851ef7566354a3b94fc17",
+        "scope": "formats",
+        "xcode": "Xcode 26.6\nBuild version 17F113",
+        "simulator_runtime": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+        "simulator_name": "iPhone 17 Pro",
+        "host_architecture": "arm64",
+        "host_cpu": "Apple M1 (Virtual)",
+        "host_logical_cpus": 3,
+        "actual_counts": {
+          "totalTestCount": 56,
+          "passedTests": 56,
+          "failedTests": 0,
+          "skippedTests": 0
+        },
+        "neural_audio_generation": false,
+        "metrics": [],
+        "physical_device": "NOT_RUN",
+        "status": "PASS_NATIVE_FORMAT_IMPORT",
+        "validation_errors": []
+      },
+      "exact_observed_method_count": 56,
+      "new_kindle_and_pdf_methods": {
+        "EBookTests.KindleBookImportTests testAZW3KF8PreservesOriginalChapters": "passed",
+        "EBookTests.KindleBookImportTests testComboMOBIPreservesAllOriginalText": "passed",
+        "EBookTests.KindleBookImportTests testLegacyAZWUsesSameMOBIBytesAndNormalImporter": "passed",
+        "EBookTests.KindleBookImportTests testMalformedAndTruncatedContainersLeaveNoPartialBooks": "passed",
+        "EBookTests.KindleBookImportTests testMOBI6PreservesOriginalChineseEnglishAndChapterNavigation": "passed",
+        "EBookTests.KindleBookImportTests testProtectedHeaderIsRejectedWithoutPartialBooks": "passed",
+        "EBookUITests.ReaderUITests testFilesPickerImportsKF8AndOpensReader": "passed",
+        "EBookUITests.ReaderUITests testFilesPickerImportsTextPDFAndOpensReader": "passed"
+      },
+      "archive": {
+        "source_sha": "f13754ce4cf2703f141851ef7566354a3b94fc17",
+        "archive": "PASS_UNSIGNED_RELEASE_ARM64",
+        "architecture": "arm64",
+        "bundle_id": "com.zhangsfish.ebook",
+        "version": "1.0",
+        "app_bytes": 93396497,
+        "unsigned_executable_sha256": "0ca8acae3cac9d03a55d9a5f88a203dfc7a8c23cca8f8db6dd14e7474974496e",
+        "privacy_manifest_sha256": "dba4ec9f8d57a60579b47d5e8badb824423d5436ae0f96679f5c337213a25106",
+        "privacy_required_reason_categories_verified": 3,
+        "privacy_required_reasons": {
+          "NSPrivacyAccessedAPICategoryFileTimestamp": [
+            "C617.1"
+          ],
+          "NSPrivacyAccessedAPICategoryUserDefaults": [
+            "CA92.1"
+          ],
+          "NSPrivacyAccessedAPICategorySystemBootTime": [
+            "35F9.1"
+          ]
+        },
+        "kindle_resources_verified": 3,
+        "kindle_decoder_sha256": "e2e187f9465b44e26c4af62f37e31aa8dd235f50c6187b946637ae570ee3bdee",
+        "resource_files_verified": 6,
+        "runtime_source_notice_files_verified": 2,
+        "model_sha256": "5dbe3500e7d36835e073dad4f3502a579ae497f62c0a6574c736345237e1e7aa",
+        "localization_result": "PASS_ACTUAL_COMPILED_RESOURCES",
+        "development_language": "en",
+        "candidate_version": "1.0",
+        "candidate_build": "54.0",
+        "supported_languages": [
+          "en",
+          "zh-Hans"
+        ],
+        "localized_resources": [
+          {
+            "resource": "en.lproj/Localizable.strings",
+            "key_count": 225,
+            "compiled_sha256": "d67869b0a642a2d21afaff83302d5e0110a8aa52f6cd7cd86493dcdd5deaefa5",
+            "matches_source_values": true
+          },
+          {
+            "resource": "en.lproj/InfoPlist.strings",
+            "key_count": 2,
+            "compiled_sha256": "9a8239b5766c8d34ade95691061087f1f0424f49ffa7c9b3c90547553ccae615",
+            "matches_source_values": true
+          },
+          {
+            "resource": "zh-Hans.lproj/Localizable.strings",
+            "key_count": 225,
+            "compiled_sha256": "4c3146505fa13d77e8574920e5263a1e423201dce38c06de2a96b29d45c2de23",
+            "matches_source_values": true
+          },
+          {
+            "resource": "zh-Hans.lproj/InfoPlist.strings",
+            "key_count": 2,
+            "compiled_sha256": "9a8239b5766c8d34ade95691061087f1f0424f49ffa7c9b3c90547553ccae615",
+            "matches_source_values": true
+          }
+        ],
+        "original_device_entry_executed": false,
+        "signing": "NOT_RUN",
+        "testflight": "NOT_RUN",
+        "physical_device": "NOT_RUN",
+        "distribution_clearance": "PENDING_INDEPENDENT_REVIEW",
+        "public_binary_artifact": false
+      }
+    }
+  ]
+}

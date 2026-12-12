@@ -1,0 +1,12 @@
+{
+  "阅读进度": {"en": "Reading progress", "zh-Hans": "阅读进度"},
+  "书中插图": {"en": "Book illustration", "zh-Hans": "书中插图"},
+  "下一页": {"en": "Next page", "zh-Hans": "下一页"},
+  "上一页": {"en": "Previous page", "zh-Hans": "上一页"},
+  "此段内容无法读取。": {"en": "This passage couldn’t be read.", "zh-Hans": "此段内容无法读取。"},
+  "插图无法显示，尺寸过大或文件损坏。": {"en": "This illustration can’t be displayed. It may be too large or damaged.", "zh-Hans": "插图无法显示，尺寸过大或文件损坏。"},
+  "当前页面无法排版，请调整字号或阅读方式。": {"en": "This page couldn’t be laid out. Try a different text size or reading mode.", "zh-Hans": "当前页面无法排版，请调整字号或阅读方式。"},
+  "书中插图损坏或超过 40 MP / 16384 像素上限。": {"en": "The illustration is damaged or exceeds the 40 MP / 16384-pixel limit.", "zh-Hans": "书中插图损坏或超过 40 MP / 16384 像素上限。"},
+  "书中插图损坏或不受支持。": {"en": "The illustration is damaged or unsupported.", "zh-Hans": "书中插图损坏或不受支持。"},
+  "朗读提示": {"en": "Read Aloud", "zh-Hans": "朗读提示"}
+}

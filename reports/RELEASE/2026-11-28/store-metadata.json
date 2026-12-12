@@ -1,0 +1,32 @@
+{
+  "app_name": "eBOOK Reader Lab",
+  "store_version": "1.0",
+  "countries": [
+    "USA"
+  ],
+  "price": "FREE",
+  "release": "MANUAL_UNTIL_BOTH_REGIONS_ELIGIBLE",
+  "privacy_url": "https://zhangsfish.github.io/eBOOK/app/privacy.html",
+  "support_url": "https://zhangsfish.github.io/eBOOK/app/support.html",
+  "url_state": "PUBLISHED_HTTP_200",
+  "copyright": "2026 Shuo Zhang",
+  "zh-Hans": {
+    "subtitle": "导入电子书，安静阅读与听书",
+    "promotional_text": "把自己的 EPUB、TXT 放进书架，选择舒服的阅读方式，也可以让苏心陪你听一会儿。",
+    "description": "eBOOK Reader Lab 是一款专注阅读和听书的电子书工具。\n\n从“文件”导入自己的 EPUB 或 TXT，继续上次的位置。支持中文常见文本编码、章节目录、字号和行距调整。\n\n上下滚动或左右翻页，由你选择。左右翻页时，也可以轻点屏幕两侧。书架外观和书内阅读主题分别设置，适合不同时间的阅读习惯。\n\n需要时，轻点右下角的三个点，打开朗读、目录、字号和进度控制。苏心中文朗读在设备上运行，也可选择系统声音，支持调速和后台听书。\n\n无需注册，没有书城、广告或订阅。App 不提供书籍下载服务，书籍由你自行导入。",
+    "keywords": "电子书,阅读器,听书,朗读,中文,EPUB,TXT,本地,离线,目录,翻页,苏心"
+  },
+  "en-US": {
+    "subtitle": "Read and listen to your books",
+    "promotional_text": "A quiet place for your EPUB and TXT books, with flexible reading settings and on-device Mandarin speech.",
+    "description": "eBOOK Reader Lab is a focused reader for your own EPUB and TXT files.\n\nImport books from Files, browse chapters, and return to your saved reading position. Adjust font size, line spacing, and reading themes. Choose vertical scrolling or horizontal pages; horizontal reading also supports taps on the sides of the screen. Bookshelf appearance and reading themes are independent.\n\nTap the quiet corner menu when you need speech, chapters, typography, or progress controls. Listen with on-device Suxin Mandarin speech or available system voices, adjust playback speed, and keep listening in the background.\n\nNo account, advertisements, or subscriptions. This app does not offer a bookstore or book downloads. You provide the books you want to read.",
+    "keywords": "ebook,reader,epub,txt,books,mandarin,chinese,speech,offline,reading,tts"
+  },
+  "review_notes": "This app reads user-imported EPUB/TXT files locally. No account or login is required. Original, project-created EPUB and TXT samples are attached in eBOOK-original-review-samples.zip. Save one to Files, then tap + on the bookshelf to import it. In a book, tap the bottom-right ellipsis for speech, chapters, text settings and progress. Suxin Mandarin speech runs on-device; Apple system voices are also available. Background audio is used for user-started listening. There is no bookstore, content download service, public UGC feed, chat, advertising, in-app web browser or age-verification mechanism. Feedback email and the optional personal website open externally at the user's request.",
+  "target_countries": [
+    "CHN",
+    "USA"
+  ],
+  "china_status": "TEMPORARILY_EXCLUDED_FOR_US_REVIEW_PENDING_COMPLIANCE",
+  "app_review": "WAITING_FOR_REVIEW"
+}

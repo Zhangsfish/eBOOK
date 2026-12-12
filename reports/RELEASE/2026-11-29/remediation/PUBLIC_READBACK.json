@@ -1,0 +1,46 @@
+{
+  "checked_on": "2026-11-29",
+  "method": "Anonymous HTTPS; compare actual returned bytes with immutable Git blobs, avoiding Windows checkout line-ending differences",
+  "source_sha": "06c10399132e8bc82845345b22bc0e656baea417",
+  "pages": [
+    {
+      "url": "https://zhangsfish.github.io/eBOOK/app/privacy.html",
+      "http_status": 200,
+      "bytes": 3608,
+      "sha256": "d7f43410e51b15a40522e2ed910c739452c58e4487bb441f7a90bea031dd59b6",
+      "matches_committed_source": true,
+      "inaccurate_cache_instruction_removed_both_languages": true
+    },
+    {
+      "url": "https://zhangsfish.github.io/eBOOK/app/support.html",
+      "http_status": 200,
+      "bytes": 2816,
+      "sha256": "c97ae00aa6089ca763e346595e5b343b0e69307ac64b0f584cab70be5a3ab2ab",
+      "matches_committed_source": true
+    },
+    {
+      "url": "https://zhangsfish.github.io/eBOOK/app/open-source.html",
+      "http_status": 200,
+      "bytes": 2693,
+      "sha256": "d94efaeac607d827b70e372e9ce449d70cbf28c318233e982c1182eab8633707",
+      "matches_committed_source": true
+    },
+    {
+      "url": "https://zhangsfish.github.io/eBOOK/app/review/owner-trial-samples.zip",
+      "http_status": 200,
+      "bytes": 20502,
+      "sha256": "b8af35f0ef9e062afff29fe5e70980ae81a381531ab301e18c2bfc1e0b4e201e",
+      "matches_committed_source": true,
+      "zip_members": [
+        "README-en.txt",
+        "README-zh-Hans.txt",
+        "SAMPLES.json",
+        "samples/en/Letters by the Lighthouse.epub",
+        "samples/en/The Bookshop After Rain.txt",
+        "samples/zh-Hans/灯塔边的来信.epub",
+        "samples/zh-Hans/雨停后的书店.txt"
+      ],
+      "zip_crc": "PASS"
+    }
+  ]
+}

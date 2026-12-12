@@ -1,0 +1,130 @@
+{
+  "run_id": 46157221972,
+  "job_id": 141016432478,
+  "url": "https://github.com/Zhangsfish/eBOOK/actions/runs/46157221972",
+  "workflow_status": "completed",
+  "workflow_conclusion": "success",
+  "run_number": 56,
+  "run_attempt": 1,
+  "run_updated_at_utc": "2026-11-28T15:06:00Z",
+  "run_status_verified_at_utc": "2026-11-28T15:20:40.425559+00:00",
+  "status_source": "GitHub read-only run API; latest native job and all steps completed/success",
+  "result": {
+    "source_sha": "59e68cf42d7e0b42eb637e59cc6049281c24577d",
+    "scope": "licensing",
+    "xcode": "Xcode 16.4\nBuild version 16F6",
+    "simulator_runtime": "com.apple.CoreSimulator.SimRuntime.iOS-18-5",
+    "simulator_name": "iPhone 16 Pro",
+    "host_architecture": "arm64",
+    "host_cpu": "Apple M1 (Virtual)",
+    "host_logical_cpus": 3,
+    "actual_counts": {
+      "totalTestCount": 2,
+      "passedTests": 2,
+      "failedTests": 0,
+      "skippedTests": 0
+    },
+    "neural_audio_generation": false,
+    "metrics": [],
+    "physical_device": "NOT_RUN",
+    "status": "PASS_NATIVE_LICENSING_ONLY",
+    "validation_errors": []
+  },
+  "method_coverage": {
+    "scope": "licensing",
+    "expected_method_count": 2,
+    "expected_methods": [
+      "EBookUITests.LicenseUITests testBundledLicensesAndEigenSourceAreReadableFromEmptyShelf",
+      "EBookUITests.ReaderUITests testHTMLVoidEPUBImportsReadsAndRestoresChapterNavigation"
+    ],
+    "observed_method_states": {
+      "EBookUITests.LicenseUITests testBundledLicensesAndEigenSourceAreReadableFromEmptyShelf": "passed",
+      "EBookUITests.ReaderUITests testHTMLVoidEPUBImportsReadsAndRestoresChapterNavigation": "passed"
+    },
+    "missing_methods": [],
+    "unexpected_methods": [],
+    "unfinished_methods": [],
+    "xctest_summary_count": 2,
+    "errors": [],
+    "scope_note": "Host startup errors are summary records, never counted as executed methods."
+  },
+  "independent_artifact_crosscheck": {
+    "summary_counts_match": true,
+    "raw_test_log_method_states_match": true,
+    "raw_test_details_cases": [
+      {
+        "name": "testBundledLicensesAndEigenSourceAreReadableFromEmptyShelf()",
+        "result": "Passed"
+      },
+      {
+        "name": "testHTMLVoidEPUBImportsReadsAndRestoresChapterNavigation()",
+        "result": "Passed"
+      }
+    ],
+    "native_build_marker": "TEST BUILD SUCCEEDED",
+    "native_test_marker": "TEST EXECUTE SUCCEEDED"
+  },
+  "unsigned_archive": {
+    "source_sha": "59e68cf42d7e0b42eb637e59cc6049281c24577d",
+    "archive": "PASS_UNSIGNED_RELEASE_ARM64",
+    "architecture": "arm64",
+    "bundle_id": "com.zhangsfish.ebook",
+    "version": "0.1.0",
+    "app_bytes": 93223263,
+    "unsigned_executable_sha256": "4fba471c48e2ab07aed6c020ed29f89da783e1c1a8996e0b82022660f0964b25",
+    "resource_files_verified": 6,
+    "runtime_source_notice_files_verified": 2,
+    "model_sha256": "5dbe3500e7d36835e073dad4f3502a579ae497f62c0a6574c736345237e1e7aa",
+    "original_device_entry_executed": false,
+    "signing": "NOT_RUN",
+    "testflight": "NOT_RUN",
+    "physical_device": "NOT_RUN",
+    "distribution_clearance": "PENDING_INDEPENDENT_REVIEW",
+    "public_binary_artifact": false
+  },
+  "screenshots": [
+    {
+      "capture": "licensing-source-notice",
+      "width": 1206,
+      "height": 2622,
+      "mode": "RGB",
+      "sha256": "60514707580d7755f425e5769aff9e220b78b6149da7a7331dc2b99fde87b126",
+      "associated_with_failure": false
+    },
+    {
+      "capture": "licensing-local-notice-list",
+      "width": 1206,
+      "height": 2622,
+      "mode": "RGB",
+      "sha256": "0aeaec86f72556df65d4675e303c5cbc25f9b008a6bd857905583560b4b07929",
+      "associated_with_failure": false
+    },
+    {
+      "capture": "original-html-void-second-chapter",
+      "width": 1206,
+      "height": 2622,
+      "mode": "RGB",
+      "sha256": "0c70d909e018db0f61b8a42f370c13f2843f6d3946eb1e29831814d3658b0132",
+      "associated_with_failure": false
+    },
+    {
+      "capture": "original-html-void-reader",
+      "width": 1206,
+      "height": 2622,
+      "mode": "RGB",
+      "sha256": "a7c8ec640862a8fad93f9351f0bf25427dea7dc8f7e7f522ae0a98a715682ecf",
+      "associated_with_failure": false
+    }
+  ],
+  "raw_artifact_sha256": {
+    "s02b-result.json": "2ea8e607ba79a86c9ba32e97ddfc0cbf8585a7b419cd9abdd1e7c7c30c44ac97",
+    "s02b-method-coverage.json": "686d0a5b3d0610c5d2276c14e341df7bd373435bb9af5e2b872737d43e3e4abe",
+    "s02b-device-archive.json": "0368dc3d037af5b3993ba1f6baf75309027c9dcf6f6c73a8f388961621f6caf6",
+    "s02b-test-summary.json": "1f748cd2c2139d848ec01fac5449e912e5bcc1425eaf4cc88bf4abf5bb8d422d",
+    "s02b-test-details.json": "1e672b811fa67379c6fbec5ac6f9a3a5eea455460cb4540ebbb7a2aa719adc2a",
+    "s02b-build.log": "ac01a8344503c1e25ce6bfba2e368fc2cc13f213209a9b33582bd6a2fdbd1a60",
+    "s02b-test.log": "73d5cf9d19386fd32282ca33894f968e532ce7dbb41c15618da80d11efeb188f",
+    "s02b-runtime.json": "62457175835cfba13f8b39d7cacf107b4330d9b042bc0c4233574718d20ffa06"
+  },
+  "scope_limits": "Licensing and original EPUB import/read/chapter-navigation/relaunch only; no new neural synthesis, full regression, signing, upload, physical-device or public-release claim."
+}

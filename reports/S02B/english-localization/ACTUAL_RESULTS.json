@@ -1,0 +1,63 @@
+{
+  "run_url": "https://github.com/Zhangsfish/eBOOK/actions/runs/46233559212",
+  "app_source_sha": "c0c0a3aab58d0e7021b9a97a34c863ca9310ead9",
+  "sources_git_tree": "79ce063ad9452a2f815a5747ff000acffba6b229",
+  "candidate": "1.0(53.1)",
+  "status": "PASS_ACTUAL_FOCUSED_BILINGUAL_REGRESSION",
+  "results": [
+    {
+      "runtime": "18.5",
+      "tests": {
+        "totalTestCount": 21,
+        "passedTests": 21,
+        "failedTests": 0,
+        "skippedTests": 0
+      },
+      "xcode": "Xcode 16.4\nBuild version 16F6",
+      "device": "iPhone 16 Pro",
+      "unsigned_arm64_archive": "PASS",
+      "compiled_localizations": "PASS",
+      "unsigned_executable_sha256": "63d5404f447f5c65c7783351afa52da6d63676ebe2cbc192e0ea7f19b4c6aff1"
+    },
+    {
+      "runtime": "26.5",
+      "tests": {
+        "totalTestCount": 21,
+        "passedTests": 21,
+        "failedTests": 0,
+        "skippedTests": 0
+      },
+      "xcode": "Xcode 26.6\nBuild version 17F113",
+      "device": "iPhone 17 Pro",
+      "unsigned_arm64_archive": "PASS",
+      "compiled_localizations": "PASS",
+      "unsigned_executable_sha256": "687bf4ea670e398ba9bdef303665f5c0f444a736ba979732305a2861ae439380"
+    }
+  ],
+  "signing": "NOT_RUN",
+  "testflight": "NOT_RUN",
+  "physical_device": "NOT_RUN",
+  "english_release_capture": {
+    "run_url": "https://github.com/Zhangsfish/eBOOK/actions/runs/46233681449",
+    "reader_sha": "c0c0a3aab58d0e7021b9a97a34c863ca9310ead9",
+    "capture_tool_sha": "0ce04b15a5e82980bb241adbec94efc680a891f2",
+    "configuration": "Release",
+    "version": "1.0",
+    "build": "53.1",
+    "ui_language": "en",
+    "device": "iPhone 16 Pro",
+    "runtime": "18.5",
+    "counts": {
+      "test_count": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "png_count": 7,
+    "shipping_sources_unchanged": true,
+    "speech_synthesis_started": false
+  },
+  "artwork_validation": "PASS_FORMAT_LAYOUT_PIXEL_CHECKS",
+  "chinese_artwork_preserved": 13,
+  "zip_sha256": "8c2f72d873149422ebc00e1d621538957936c591c13b0a301bcbd2da9cbbfe05"
+}

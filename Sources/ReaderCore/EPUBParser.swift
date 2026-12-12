@@ -22,17 +22,36 @@ private final class XMLTree: NSObject, XMLParserDelegate {
 
     static func parse(_ data: Data) throws -> XMLNode {
         guard data.count <= 8 * 1024 * 1024 else { throw ReaderError.tooLarge("EPUB XML 文档过大。") }
-        // Disallow custom entity declarations, including UTF-16 encoded declarations.
-        let probe = String(data: data, encoding: .utf8)
-            ?? String(data: data, encoding: .utf16) ?? ""
-        guard !probe.uppercased().contains("<!ENTITY") else { throw ReaderError.unsupported("EPUB 不允许自定义 XML 实体。") }
+        // XML keywords are ASCII. Ignore encoding padding so declarations in
+        // UTF-16/32, with or without a BOM, cannot bypass the same policy.
+        let entityKeyword = Array("<!ENTITY".utf8)
+        var matched = 0
+        for byte in data where byte != 0 {
+            let upper = (97...122).contains(byte) ? byte - 32 : byte
+            matched = upper == entityKeyword[matched] ? matched + 1 : (upper == 60 ? 1 : 0)
+            if matched == entityKeyword.count { throw ReaderError.unsupported("EPUB 不允许自定义 XML 实体。") }
+        }
         let delegate = XMLTree(), parser = XMLParser(data: data)
         parser.shouldResolveExternalEntities = false
+        parser.externalEntityResolvingPolicy = .never
         parser.delegate = delegate
         guard parser.parse(), delegate.failure == nil, let root = delegate.root else {
             throw delegate.failure ?? ReaderError.invalid("EPUB XML/XHTML 格式损坏。")
         }
         return root
+    }
+    static func parseXHTML(_ data: Data) throws -> XMLNode {
+        do { return try parse(data) }
+        catch let error as ReaderError {
+            switch error {
+            case .invalid, .tooLarge:
+                // Strict XML remains the authority, including on the repaired
+                // document. Never retry forbidden entity declarations.
+                guard let repaired = XHTMLVoidRepair.repair(data) else { throw error }
+                return try parse(repaired)
+            default: throw error
+            }
+        }
     }
     func parser(_ parser: XMLParser, didStartElement elementName: String, namespaceURI: String?, qualifiedName qName: String?, attributes: [String: String]) {
         count += 1
@@ -69,11 +88,61 @@ enum EPUBParser {
     }
     private struct Navigation { let title: String; let path: String; let fragment: String?; let depth: Int }
 
+    /// Standalone XML-compatible HTML uses the same bounded tree as EPUB XHTML.
+    /// No URL is resolved and the markup is never sent to a browser engine.
+    static func parseStandaloneHTML(_ data: Data, builder: BookBuilder, fallbackTitle: String) throws -> BookDocument {
+        let root: XMLNode
+        do { root = try XMLTree.parseXHTML(data) }
+        catch { throw ReaderError.invalid("此 HTML 无法导入，请转为 EPUB 或 TXT。") }
+        guard root.name.lowercased() == "html",
+              let body = root.children.first(where: { $0.name.lowercased() == "body" }) else {
+            throw ReaderError.invalid("此 HTML 无法导入，请转为 EPUB 或 TXT。")
+        }
+        let title = root.children.first(where: { $0.name.lowercased() == "head" })?
+            .children.first(where: { $0.name.lowercased() == "title" }).map { clean($0.text) }
+        let headings = ["h1", "h2", "h3", "h4", "h5", "h6"]
+        let blockTags = Set(headings + ["p", "div", "section", "article", "li", "td", "th", "blockquote", "pre"])
+        let ignored = Set(["head", "script", "style", "iframe", "object", "svg", "audio", "video", "noscript", "template", "nav"])
+        var text = ""
+        var toc: [TOCEntry] = []
+        func flush() throws {
+            let paragraph = clean(text)
+            text = ""
+            guard !paragraph.isEmpty else { return }
+            if builder.chapters.isEmpty { try builder.beginChapter(ReaderLocalization.text("正文")) }
+            try builder.append(paragraph)
+        }
+        func walk(_ node: XMLNode) throws {
+            let tag = node.name.lowercased()
+            guard !ignored.contains(tag), node.attributes["hidden"] == nil else { return }
+            if tag == "br" || blockTags.contains(tag) { try flush() }
+            if let depth = headings.firstIndex(of: tag) {
+                let heading = String(clean(node.text).prefix(160))
+                if !heading.isEmpty {
+                    guard toc.count < 2_000 else { throw ReaderError.tooLarge("文档正文或章节超过解析上限。") }
+                    try builder.beginChapter(heading)
+                    toc.append(TOCEntry(id: toc.count, title: heading, block: builder.blocks.count, depth: depth))
+                }
+            }
+            for entry in node.content {
+                switch entry {
+                case .text(let value): text += value
+                case .node(let child): try walk(child)
+                }
+            }
+            if blockTags.contains(tag) { try flush() }
+        }
+        try walk(body)
+        try flush()
+        return try builder.finish(title: title.flatMap { $0.isEmpty ? nil : $0 } ?? fallbackTitle,
+                                  author: nil, encoding: nil, toc: toc, heuristic: false)
+    }
+
     static func parse(_ data: Data, builder: BookBuilder, fallbackTitle: String) throws -> BookDocument {
         let archive = try ZIPArchive(data: data)
         guard try archive.read("mimetype", maximum: 100) == Data("application/epub+zip".utf8) else { throw ReaderError.invalid("文件不是有效 EPUB。") }
         guard archive.entries["META-INF/encryption.xml"] == nil else {
-            throw ReaderError.unsupported("此 EPUB 声明了加密资源；S00 不支持加密书籍或 DRM。")
+            throw ReaderError.unsupported("这本 EPUB 含有加密内容，无法导入。")
         }
         let container = try XMLTree.parse(archive.read("META-INF/container.xml"))
         guard let rootfile = container.all("rootfile").first?.attributes["full-path"] else { throw ReaderError.invalid("EPUB 缺少根文档。") }
@@ -93,7 +162,7 @@ enum EPUBParser {
         }
         var navigation: [Navigation] = []
         if let nav = manifest.values.first(where: { $0.properties.contains("nav") }) {
-            let tree = try XMLTree.parse(archive.read(nav.path))
+            let tree = try XMLTree.parseXHTML(archive.read(nav.path))
             if let toc = tree.all("nav").first(where: { ($0.attributes["epub:type"] ?? $0.attributes["type"] ?? "").split(separator: " ").contains("toc") }) {
                 func visit(_ node: XMLNode, depth: Int) throws {
                     if node.name == "a", let href = node.attributes["href"] {
@@ -117,17 +186,37 @@ enum EPUBParser {
         }
         let references = spine.children.filter { $0.name == "itemref" && $0.attributes["linear"] != "no" }
         guard !references.isEmpty, references.count <= 2000 else { throw ReaderError.invalid("EPUB 阅读顺序为空或过长。") }
-        var locations: [String: Int] = [:]
-        for reference in references {
+        // The ZIP directory charges each resource once. A spine can reference
+        // the same resource many times, so budget the actual parse work too.
+        var remaining = ZIPArchive.maximumExpandedBytes
+        let items = try references.map { reference -> ManifestItem in
             guard let id = reference.attributes["idref"], let item = manifest[id], item.media == "application/xhtml+xml" else {
                 throw ReaderError.unsupported("EPUB spine 含有缺失或非 XHTML 章节。")
             }
-            let tree = try XMLTree.parse(archive.read(item.path))
+            guard let entry = archive.entries[item.path] else {
+                throw ReaderError.invalid(ReaderLocalization.format("EPUB 缺少资源：%@", String(item.path.prefix(120))))
+            }
+            guard entry.uncompressed <= remaining else { throw ReaderError.tooLarge("EPUB 解压资源总量超过 96 MiB。") }
+            remaining -= entry.uncompressed
+            return item
+        }
+        let navigationByPath = Dictionary(grouping: navigation, by: \.path)
+        var locations: [String: Int] = [:]
+        var imageCount = 0
+        for item in items {
+            let tree = try XMLTree.parseXHTML(archive.read(item.path))
             guard let body = tree.all("body").first else { throw ReaderError.invalid("EPUB XHTML 缺少 body。") }
-            let label = navigation.first(where: { $0.path == item.path })?.title
-                ?? tree.all("h1").first.map { clean($0.text) } ?? "第 \(builder.chapters.count + 1) 节"
+            let destinations = navigationByPath[item.path] ?? []
+            let label = destinations.first?.title
+                ?? tree.all("h1").first.map { clean($0.text) }
+                ?? ReaderLocalization.format("第 %d 节", builder.chapters.count + 1)
             try builder.beginChapter(label)
-            locations[item.path] = builder.blocks.count
+            let firstOccurrence = locations[item.path] == nil
+            if firstOccurrence { locations[item.path] = builder.blocks.count }
+            // Some exporters give each word an ID. Only actual navigation
+            // targets need a new block, otherwise one sentence becomes many
+            // rows and speech stops at each inline annotation.
+            var anchors = firstOccurrence ? Set(destinations.compactMap(\.fragment)) : []
             var pending = ""
             func flush() throws {
                 let paragraph = clean(pending)
@@ -138,7 +227,8 @@ enum EPUBParser {
                 if ["head", "script", "style", "iframe", "object", "svg", "audio", "video"].contains(node.name) { return }
                 let blockTag = ["p", "div", "section", "article", "h1", "h2", "h3", "h4", "h5", "h6", "li", "tr", "blockquote", "pre"].contains(node.name)
                 if blockTag { try flush() }
-                if let anchor = node.attributes["id"] {
+                if let anchor = node.attributes["id"] ?? node.attributes["xml:id"] ?? (node.name == "a" ? node.attributes["name"] : nil),
+                   anchors.remove(anchor) != nil {
                     try flush(); try builder.flush()
                     locations[item.path + "#" + anchor] = builder.blocks.count
                 }
@@ -148,9 +238,13 @@ enum EPUBParser {
                     let imagePath = try resolve(source, relativeTo: item.path)
                     let suffix = URL(fileURLWithPath: imagePath).pathExtension.lowercased()
                     if ["png", "jpg", "jpeg", "gif"].contains(suffix) {
-                        let bytes = try archive.read(imagePath, maximum: 8 * 1024 * 1024)
-                        try builder.appendImage(bytes, extension: suffix, description: node.attributes["alt"] ?? "书中插图")
-                    } else { try builder.append(node.attributes["alt"] ?? "[此插图格式暂不支持]") }
+                        imageCount += 1
+                        guard imageCount <= 100_000 else { throw ReaderError.tooLarge("EPUB XML 结构过于复杂。") }
+                        let description = node.attributes["alt"] ?? ReaderLocalization.text("书中插图")
+                        try builder.appendImage(extension: suffix, description: description, resource: imagePath) {
+                            try archive.read(imagePath, maximum: 8 * 1024 * 1024)
+                        }
+                    } else { try builder.append(node.attributes["alt"] ?? ReaderLocalization.text("[此插图格式暂不支持]")) }
                     return
                 }
                 for content in node.content {
@@ -184,7 +278,7 @@ enum EPUBParser {
         let path = String(href.split(separator: "#", maxSplits: 1, omittingEmptySubsequences: false)[0])
         guard let decoded = path.removingPercentEncoding, !decoded.contains(":"), !decoded.contains("\\"),
               !decoded.contains("\0"), !decoded.contains("?"), !decoded.hasPrefix("/") else {
-            throw ReaderError.unsupported("EPUB 含有外部或不安全的资源地址。")
+            throw ReaderError.unsupported("EPUB 中的资源地址无法读取。")
         }
         if decoded.isEmpty { return base }
         var components = base.split(separator: "/").dropLast().map(String.init)

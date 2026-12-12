@@ -10,6 +10,22 @@ ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "Tests" / "Fixtures"
 TEXT = "001晨光\r\n\r\n她说：‘今天读一段自己写的故事。’\r\n\r\n002小路\r\n\r\n雨停了，风吹过树梢。\r\n\r\n003归来\r\n\r\n他把书放回桌上，轻声说：‘明天再读。’\r\n\r\n4.第4章后记\r\n\r\n本测试文字为原创合成内容。\r\n"
 EXTRA = "补充字符：𠀀与😀。"
+SPEECH_MANDARIN_PARAGRAPHS = (
+    "清晨的风轻轻吹过窗边，桌上的书页安静地停在昨天读到的地方。",
+    "她把温热的茶放在手边，沿着熟悉的文字，继续听那个尚未结束的故事。",
+    "院子里的树影缓缓移动，远处传来鸟鸣，屋里的灯光温柔而明亮。",
+    "他合上笔记本，望向窗外的小路，想起朋友曾经说过的那些平常的话。",
+    "雨后的空气带着青草的气息，走廊尽头有人轻声交谈，又慢慢安静下来。",
+    "故事里的人没有急着出发，他们先把行李收好，再一起坐下来商量。",
+    "傍晚的云层渐渐散开，最后的阳光落在墙上，也照亮了桌边的一角。",
+    "这一段读完之后，她仍然没有起身，只是把杯子放稳，继续听下去。",
+)
+
+
+def speech_mandarin():
+    # Keep real playback active across slow simulator sheet/menu interactions.
+    # No six-digit record IDs: those correctly require the system-voice route.
+    return "第一章 清晨的书声\n\n" + ("\n\n".join(SPEECH_MANDARIN_PARAGRAPHS) + "\n\n") * 32
 
 
 def png():
@@ -58,9 +74,10 @@ def main():
         if name == 'utf16be': data = b'\xfe\xff' + data
         (FIXTURES / f'sample_{name}.txt').write_bytes(data)
     (FIXTURES / 'sample_gb18030.txt').write_bytes((TEXT + EXTRA).encode('gb18030'))
+    (FIXTURES / 'speech_mandarin.txt').write_bytes(speech_mandarin().encode('utf-8'))
     for name, options in [('synthetic', {}), ('synthetic_ncx', {'version': 2}), ('unsafe_path', {'traversal': True}), ('unsafe_entity', {'entity': True}), ('bad_spine', {'bad_spine': True})]:
         (FIXTURES / f'{name}.epub').write_bytes(epub(**options))
-    print('Generated 6 tiny original TXT and 5 EPUB fixtures.')
+    print('Generated 6 encoding TXT, 1 Mandarin speech TXT and 5 EPUB fixtures.')
 
 
 if __name__ == '__main__': main()

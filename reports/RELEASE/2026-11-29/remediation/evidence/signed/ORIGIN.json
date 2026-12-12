@@ -1,0 +1,27 @@
+{
+  "run_url": "https://github.com/Zhangsfish/lecture-asset/actions/runs/46254895528",
+  "app_source_sha": "06c10399132e8bc82845345b22bc0e656baea417",
+  "bridge_sha": "34a57fdf9a3e2a1234ae6f37a334e3168c4db0f6",
+  "artifact_id": 15308355076,
+  "artifact_zip_bytes": 4211,
+  "artifact_zip_sha256": "627b683879c32f8f1ab7b952184c4ac110cca2b97d6caae433282beee1670fbe",
+  "files": [
+    {
+      "name": "localization-archive.json",
+      "bytes": 1106,
+      "sha256": "3ab6dab4362df1c6c200742cdde14da536b0af0a818a71b3bc4a2ecce819058f"
+    },
+    {
+      "name": "sdk-archive.json",
+      "bytes": 4093,
+      "sha256": "c77bc98b67d4f4f86d4a556387b767fdf46ec2bf9f7c6c8d9ed7dd59ea37e92a"
+    },
+    {
+      "name": "sdk-signed-ipa.json",
+      "bytes": 4080,
+      "sha256": "b1f34b4b0a75804e06e3cecf953debc8ae7c5934b07c9b9395d4f0594c30b52f"
+    }
+  ],
+  "private_log_derived_utf8_local_only_sha256": "86cb6d7eb45f95fb8f773a62886e15b9a7682a47e227eb616f434c623b800d74",
+  "private_map_or_ipa_committed": false
+}

@@ -1,0 +1,4 @@
+# The upstream license hash is recorded against its original LF bytes.
+Kindle/LICENSE text eol=lf
+Kindle/KindleDecoder.js text eol=lf
+Kindle/NOTICE.md text eol=lf

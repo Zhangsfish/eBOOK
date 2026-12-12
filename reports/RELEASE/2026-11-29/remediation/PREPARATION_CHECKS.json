@@ -1,0 +1,13 @@
+{
+  "status": "PASS_LOCAL_PREPARATION_ONLY",
+  "python_ast": "PASS",
+  "workflow_syntax_and_exact_source_scope": "PASS",
+  "windows_no_ios_fabrication_guard": "PASS_ALL3_DEVICE_SCOPES",
+  "public_zip_matches_ignored_copy": "PASS",
+  "public_zip_bytes": 20502,
+  "public_zip_sha256": "b8af35f0ef9e062afff29fe5e70980ae81a381531ab301e18c2bfc1e0b4e201e",
+  "actual_new_ios_capture": "NOT_RUN",
+  "actual_phone": "NOT_RUN",
+  "public_https": "NOT_RUN_BY_WORKER",
+  "upload": "NOT_RUN"
+}

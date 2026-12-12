@@ -8,20 +8,60 @@ import Darwin
 struct ReaderJump: Equatable {
     var block: Int
     var fraction: Double = 0
+    var utf16Offset: Int? = nil
     var revision = UUID()
 }
 
 extension ReaderTheme {
     var background: UIColor {
         switch self {
-        case .light: return UIColor(red: 0.99, green: 0.99, blue: 0.97, alpha: 1)
-        case .warm: return UIColor(red: 0.96, green: 0.92, blue: 0.82, alpha: 1)
-        case .dark: return UIColor(red: 0.09, green: 0.11, blue: 0.13, alpha: 1)
+        case .light: return UIColor(red: 0.98, green: 0.98, blue: 0.97, alpha: 1)
+        case .warm: return UIColor(red: 0.965, green: 0.937, blue: 0.863, alpha: 1)
+        case .dark: return UIColor(red: 0.09, green: 0.114, blue: 0.11, alpha: 1)
         }
     }
     var foreground: UIColor {
-        self == .dark ? UIColor(red: 0.83, green: 0.84, blue: 0.82, alpha: 1)
-            : UIColor(red: 0.19, green: 0.21, blue: 0.20, alpha: 1)
+        self == .dark ? UIColor(red: 0.824, green: 0.851, blue: 0.831, alpha: 1)
+            : UIColor(red: 0.157, green: 0.196, blue: 0.184, alpha: 1)
+    }
+}
+
+/// Keep TextKit pagination, vertical line anchors and both renderers in sync.
+@MainActor enum ReaderTextLayout {
+    private static let margins: CGFloat = 48
+    private static let maxWidth: CGFloat = 700
+
+    static func width(in viewport: CGFloat) -> CGFloat { min(maxWidth, max(1, viewport - margins)) }
+
+    static func center(_ column: UIView, in parent: UIView, limitWidth: Bool) {
+        let width = column.widthAnchor.constraint(equalTo: parent.widthAnchor, constant: -margins)
+        width.priority = UILayoutPriority(999)
+        width.isActive = true
+        column.centerXAnchor.constraint(equalTo: parent.centerXAnchor).isActive = true
+        if limitWidth { column.widthAnchor.constraint(lessThanOrEqualToConstant: maxWidth).isActive = true }
+    }
+
+    static func text(_ value: String, preferences: ReaderPreferences, pageHeight: CGFloat? = nil) -> NSAttributedString {
+        let style = NSMutableParagraphStyle()
+        style.lineSpacing = preferences.lineSpacing
+        style.paragraphSpacing = 5
+        let metrics = UIFontMetrics(forTextStyle: .body)
+        let base = UIFont.systemFont(ofSize: preferences.fontSize)
+        let font: UIFont
+        if let pageHeight {
+            // A very short landscape page must still fit one whole Dynamic Type line.
+            let limit = max(14, floor((pageHeight - 16 - style.lineSpacing) / 1.35))
+            font = metrics.scaledFont(for: base, maximumPointSize: limit)
+        } else { font = metrics.scaledFont(for: base) }
+        return NSAttributedString(string: value, attributes: [
+            .font: font, .foregroundColor: preferences.theme.foreground, .paragraphStyle: style
+        ])
+    }
+}
+
+extension ReaderPreferences {
+    func differsInAppearance(from other: ReaderPreferences) -> Bool {
+        fontSize != other.fontSize || lineSpacing != other.lineSpacing || theme != other.theme
     }
 }
 
@@ -41,14 +81,10 @@ private final class BookCell: UITableViewCell {
         stack.addArrangedSubview(label); stack.addArrangedSubview(picture)
         stack.translatesAutoresizingMaskIntoConstraints = false
         contentView.addSubview(stack)
-        let pictureHeight = picture.heightAnchor.constraint(equalToConstant: 260)
-        pictureHeight.priority = .defaultHigh // UIStackView may collapse a hidden image to zero.
+        ReaderTextLayout.center(stack, in: contentView, limitWidth: reuseIdentifier == "block")
         NSLayoutConstraint.activate([
-            stack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 24),
-            stack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -24),
             stack.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 8),
-            stack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -8),
-            pictureHeight
+            stack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -8)
         ])
     }
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -56,13 +92,13 @@ private final class BookCell: UITableViewCell {
 }
 
 private final class BookTableView: UITableView {
-    var widthDidChange: (() -> Void)?
-    private var previousWidth: CGFloat = 0
+    var sizeDidChange: (() -> Void)?
+    private var previousSize = CGSize.zero
     override func layoutSubviews() {
-        let changed = abs(bounds.width - previousWidth) > 0.5
-        previousWidth = bounds.width
+        let changed = abs(bounds.width - previousSize.width) > 0.5 || abs(bounds.height - previousSize.height) > 0.5
+        previousSize = bounds.size
         super.layoutSubviews()
-        if changed { widthDidChange?() }
+        if changed { sizeDidChange?() }
     }
 }
 
@@ -82,6 +118,7 @@ struct ReaderTable: UIViewRepresentable {
     func makeUIView(context: Context) -> UITableView {
         let table = BookTableView(frame: .zero, style: .plain)
         table.register(BookCell.self, forCellReuseIdentifier: "block")
+        table.register(BookCell.self, forCellReuseIdentifier: "picture")
         table.dataSource = context.coordinator; table.delegate = context.coordinator
         table.separatorStyle = .none; table.rowHeight = UITableView.automaticDimension
         table.showsVerticalScrollIndicator = false // The footer reports whole-book progress.
@@ -91,24 +128,22 @@ struct ReaderTable: UIViewRepresentable {
         table.backgroundColor = preferences.theme.background
         context.coordinator.table = table
         context.coordinator.typeSize = dynamicType
-        table.widthDidChange = { [weak coordinator = context.coordinator] in coordinator?.widthChanged() }
+        table.sizeDidChange = { [weak coordinator = context.coordinator] in coordinator?.sizeChanged() }
         return table
     }
     func updateUIView(_ table: UITableView, context: Context) {
         let coordinator = context.coordinator
-        let changed = coordinator.parent.preferences != preferences || coordinator.typeSize != dynamicType
+        let changed = coordinator.parent.preferences.differsInAppearance(from: preferences) || coordinator.typeSize != dynamicType
+        var restore: ReadingAnchor? = changed ? coordinator.anchorBeforeLayout() : nil
         coordinator.parent = self
         table.backgroundColor = preferences.theme.background
-        var restore: ReadingAnchor?
         if changed {
-            let current = coordinator.anchor()
             coordinator.typeSize = dynamicType
             coordinator.reloadRows()
-            restore = current
         }
         if coordinator.lastJump != jump.revision {
             coordinator.lastJump = jump.revision
-            restore = ReadingAnchor(block: jump.block, fraction: jump.fraction)
+            restore = ReadingAnchor(block: jump.block, fraction: jump.fraction, utf16Offset: jump.utf16Offset)
         }
         if let restore {
             coordinator.requestRestore(restore)
@@ -116,7 +151,7 @@ struct ReaderTable: UIViewRepresentable {
     }
     static func dismantleUIView(_ uiView: UITableView, coordinator: Coordinator) { coordinator.report(force: true) }
 
-    final class Coordinator: NSObject, UITableViewDataSource, UITableViewDelegate {
+    @MainActor final class Coordinator: NSObject, UITableViewDataSource, UITableViewDelegate {
         var parent: ReaderTable
         weak var table: UITableView?
         var lastJump: UUID?
@@ -131,20 +166,17 @@ struct ReaderTable: UIViewRepresentable {
         private var lastKnownAnchor: ReadingAnchor?
         private var heightCache: [Int: CGFloat] = [:]
         private var heightWidth: CGFloat = 0
+        private var lineMaps: [Int: ReaderLineMap] = [:]
+        private let pictureBook: Bool
         init(_ parent: ReaderTable) {
             self.parent = parent
             window = ReadingWindow(total: parent.document.blocks.count)
+            pictureBook = parent.document.blocks.allSatisfy { $0.imagePath != nil }
         }
         func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int { window.count }
         private func attributedText(for block: BookBlock) throws -> NSAttributedString {
             let text = try parent.storage.text(for: block, book: parent.bookID)
-            let style = NSMutableParagraphStyle()
-            style.lineSpacing = parent.preferences.lineSpacing
-            style.paragraphSpacing = 5
-            let font = UIFontMetrics(forTextStyle: .body).scaledFont(for: UIFont.systemFont(ofSize: parent.preferences.fontSize))
-            return NSAttributedString(string: text, attributes: [
-                .font: font, .foregroundColor: parent.preferences.theme.foreground, .paragraphStyle: style
-            ])
+            return ReaderTextLayout.text(text, preferences: parent.preferences)
         }
         func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
             guard tableView.bounds.width > 48 else { return 520 }
@@ -152,18 +184,19 @@ struct ReaderTable: UIViewRepresentable {
             let block = parent.document.blocks[window.lowerBound + indexPath.row]
             if let height = heightCache[block.id] { return height }
             let height: CGFloat
-            if block.imagePath != nil { height = 276 }
+            if block.imagePath != nil { height = pictureBook ? max(276, tableView.bounds.height) : 276 }
             else {
                 let probe = UILabel(); probe.numberOfLines = 0
                 probe.attributedText = try? attributedText(for: block)
-                height = max(44, ceil(probe.sizeThatFits(CGSize(width: tableView.bounds.width - 48, height: .greatestFiniteMagnitude)).height) + 16)
+                let width = ReaderTextLayout.width(in: tableView.bounds.width)
+                height = max(44, ceil(probe.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude)).height) + 16)
             }
             heightCache[block.id] = height
             return height
         }
         func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-            let cell = tableView.dequeueReusableCell(withIdentifier: "block", for: indexPath) as! BookCell
             let block = parent.document.blocks[window.lowerBound + indexPath.row]
+            let cell = tableView.dequeueReusableCell(withIdentifier: block.imagePath == nil ? "block" : "picture", for: indexPath) as! BookCell
             cell.backgroundColor = parent.preferences.theme.background
             cell.label.textColor = parent.preferences.theme.foreground
             cell.label.accessibilityIdentifier = "reader.block.\(block.id)"
@@ -185,13 +218,13 @@ struct ReaderTable: UIViewRepresentable {
                             kCGImageSourceCreateThumbnailWithTransform: true
                           ] as CFDictionary) else { throw ReaderError.invalid("书中插图损坏或不受支持。") }
                     cell.picture.image = UIImage(cgImage: thumbnail)
-                    cell.picture.accessibilityLabel = block.imageDescription ?? "书中插图"
+                    cell.picture.accessibilityLabel = block.imageDescription ?? ReaderLocalization.text("书中插图")
                 } else {
                     cell.label.attributedText = try attributedText(for: block)
                 }
             } catch {
                 cell.label.isHidden = false; cell.picture.isHidden = true
-                cell.label.text = "此段内容无法读取。"
+                cell.label.text = ReaderLocalization.text("此段内容无法读取。")
                 DispatchQueue.main.async { self.parent.onError(error.localizedDescription) }
             }
             return cell
@@ -201,11 +234,29 @@ struct ReaderTable: UIViewRepresentable {
             let top = table.contentOffset.y + table.adjustedContentInset.top
             let visible = table.indexPathForRow(at: CGPoint(x: 30, y: top + 1)) ?? first
             let rect = table.rectForRow(at: visible)
-            return ReadingAnchor(block: window.lowerBound + visible.row, fraction: min(0.999, max(0, (top - rect.minY) / max(1, rect.height))))
+            let index = window.lowerBound + visible.row
+            let block = parent.document.blocks[index]
+            var offset: Int? = block.imagePath == nil ? nil : 0
+            if block.imagePath == nil {
+                if lineMaps[index] == nil, let text = try? attributedText(for: block) {
+                    lineMaps[index] = ReaderLineMap(text: text, width: ReaderTextLayout.width(in: table.bounds.width))
+                }
+                offset = lineMaps[index]?.offset(atY: max(0, top - rect.minY - 8))
+            }
+            var result = ReadingAnchor(block: index, fraction: min(0.999, max(0, (top - rect.minY) / max(1, rect.height))), utf16Offset: offset)
+            if window.upperBound == window.total, table.contentOffset.y + table.bounds.height >= table.contentSize.height - 0.5,
+               index > 0 || (offset ?? 0) > 0 {
+                result.endVisible = true
+            }
+            return result
+        }
+        func anchorBeforeLayout() -> ReadingAnchor {
+            pendingAnchor ?? lastKnownAnchor ?? ReadingAnchor(block: parent.jump.block, fraction: parent.jump.fraction, utf16Offset: parent.jump.utf16Offset)
         }
         func reloadRows() {
             restoring = true
             heightCache.removeAll()
+            lineMaps.removeAll()
             table?.reloadData(); table?.layoutIfNeeded()
             // Keep scroll reports suspended until the queued anchor restoration.
         }
@@ -217,11 +268,12 @@ struct ReaderTable: UIViewRepresentable {
                 self.restore(pending)
             }
         }
-        func widthChanged() {
-            let anchor = pendingAnchor ?? lastKnownAnchor ?? ReadingAnchor(block: parent.jump.block, fraction: parent.jump.fraction)
+        func sizeChanged() {
+            let anchor = anchorBeforeLayout(), token = restoreToken
             heightCache.removeAll()
+            lineMaps.removeAll()
             DispatchQueue.main.async { [weak self] in
-                guard let self else { return }
+                guard let self, self.restoreToken == token else { return }
                 self.reloadRows(); self.requestRestore(anchor)
             }
         }
@@ -230,18 +282,40 @@ struct ReaderTable: UIViewRepresentable {
             restoring = true
             let block = min(max(0, anchor.block), parent.document.blocks.count - 1)
             let nextWindow = ReadingWindow(total: parent.document.blocks.count, anchor: block)
-            if nextWindow != window { window = nextWindow; heightCache.removeAll(); table.reloadData() }
+            if nextWindow != window { window = nextWindow; heightCache.removeAll(); lineMaps.removeAll(); table.reloadData() }
             let path = IndexPath(row: block - window.lowerBound, section: 0)
-            table.scrollToRow(at: path, at: .top, animated: false)
             table.layoutIfNeeded()
+            // Twelve short chapter headings can fit in one screen. Leave enough
+            // room to reach the window shift, even on a tall iPad, so swiping
+            // can always advance without enlarging the live accessibility tree.
+            let shift = window.minimumScrollableRow
+            let rowY = table.rectForRow(at: IndexPath(row: shift, section: 0)).minY
             let rect = table.rectForRow(at: path)
-            let desired = rect.minY + min(0.999, max(0, anchor.fraction)) * rect.height - table.adjustedContentInset.top
+            var within = min(0.999, max(0, anchor.fraction)) * rect.height
+            if let offset = anchor.utf16Offset, parent.document.blocks[block].imagePath == nil,
+               let text = try? attributedText(for: parent.document.blocks[block]) {
+                let map = ReaderLineMap(text: text, width: ReaderTextLayout.width(in: table.bounds.width))
+                lineMaps[block] = map; within = offset > 0 ? 8 + map.y(for: offset) : 0
+            }
+            let desired = rect.minY + within - table.adjustedContentInset.top
+            // A last chapter can be much shorter than the screen. A direct
+            // seek must still place its first line at the top, or the next
+            // scroll report would overwrite it with the previous chapter.
+            let reachable = max(rowY, desired)
+            table.contentInset.bottom = max(40, ceil(reachable + table.bounds.height - table.contentSize.height) + 1)
             let maximum = max(-table.adjustedContentInset.top, table.contentSize.height - table.bounds.height + table.adjustedContentInset.bottom)
             table.setContentOffset(CGPoint(x: 0, y: min(maximum, max(-table.adjustedContentInset.top, desired))), animated: false)
+            table.layoutIfNeeded()
             hasRestored = true
             pendingAnchor = nil
             restoring = false
             report(force: true)
+            #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("--uitesting") {
+                let actual = self.anchor()
+                print("S02B_READER_RESTORE targetBlock=\(block) targetUTF16=\(anchor.utf16Offset ?? -1) actualBlock=\(actual.block) actualUTF16=\(actual.utf16Offset ?? -1) width=\(table.bounds.width) height=\(table.bounds.height) contentHeight=\(table.contentSize.height) offsetY=\(table.contentOffset.y) desiredY=\(desired)")
+            }
+            #endif
         }
         func report(force: Bool = false) {
             guard hasRestored, !restoring, pendingAnchor == nil, let table, table.indexPathsForVisibleRows?.isEmpty == false,
@@ -302,7 +376,7 @@ private enum RenderDiagnostics {
         history[name, default: []].append(sample)
         history[name] = Array(history[name, default: []].suffix(256))
         try? JSONEncoder().encode(history[name, default: []]).write(to: url, options: .atomic)
-        table.accessibilityValue = "visible=\(sample.visibleCells);maxText=\(sample.maximumTextUTF16);windowStart=\(window.lowerBound);peakRSS=\(sample.processPeakRSSBytes)"
+        table.accessibilityValue = "visible=\(sample.visibleCells);maxText=\(sample.maximumTextUTF16);windowStart=\(window.lowerBound);peakRSS=\(sample.processPeakRSSBytes);block=\(anchor.block);offset=\(anchor.utf16Offset ?? -1)"
     }
 }
 #endif
