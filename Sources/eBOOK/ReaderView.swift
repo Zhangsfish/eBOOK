@@ -14,6 +14,7 @@ struct ReaderView: View {
     @State private var showingTOC = false
     @State private var showingSettings = false
     @State private var showingSpeech = false
+    @State private var hasText = false
     @State private var showingControls = false
     @State private var showingVoiceSettings = false
     @State private var loadError: String?
@@ -77,7 +78,7 @@ struct ReaderView: View {
         .statusBarHidden(true)
         .preferredColorScheme(library.state.preferences.theme == .dark ? .dark : .light)
         .sheet(isPresented: $showingTOC) { toc }
-        .sheet(isPresented: $showingSettings) { ReaderSettings(library: library, speech: speech) }
+        .sheet(isPresented: $showingSettings) { ReaderSettings(library: library, speech: speech, hasText: hasText) }
         .sheet(isPresented: $showingSpeech) {
             if let document, let storage = library.storage {
                 NavigationStack {
@@ -115,6 +116,7 @@ struct ReaderView: View {
                 }
                 current = loaded.restoredAnchor(record.reading)
                 navigate(to: current)
+                hasText = loaded.nextTextBlock(from: 0) != nil
                 document = loaded
                 lastOpened = id.uuidString
             } catch { if !Task.isCancelled { loadError = error.localizedDescription } }
@@ -145,7 +147,7 @@ struct ReaderView: View {
                 Button { dismiss() } label: {
                     Image(systemName: "chevron.left").frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
                 }.accessibilityLabel("返回书架").accessibilityIdentifier("reader.back")
-                if library.record(bookID)?.format != "CBZ" {
+                if hasText {
                     Button {
                         showingControls = false; showingSpeech = true
                     } label: {
@@ -353,12 +355,14 @@ struct ReaderSettings: View {
     private let library: LibraryModel
     private let speech: SpeechController
     private let listeningOnly: Bool
+    private let hasText: Bool
     @Environment(\.dismiss) private var dismiss
     @State private var preferences: ReaderPreferences
     @State private var voiceChoices: [VoiceDescriptor] = []
     @State private var voiceNames: [String: String] = [:]
 
-    init(library: LibraryModel, speech: SpeechController, listeningOnly: Bool = false) {
+    init(library: LibraryModel, speech: SpeechController, listeningOnly: Bool = false, hasText: Bool = true) {
+        self.hasText = hasText
         self.listeningOnly = listeningOnly
         self.library = library
         self.speech = speech
@@ -380,28 +384,30 @@ struct ReaderSettings: View {
                         }.pickerStyle(.segmented).accessibilityIdentifier("settings.theme")
                     }
                 }
-                Section("朗读") {
-                    if preferences.voiceIdentifier == SuxinSpeechProvider.voiceID {
-                        LabeledContent("苏心语速", value: String(format: "%.2f×", preferences.suxinRate))
-                        Slider(value: Binding(get: { Double(preferences.suxinRate) }, set: {
-                            update(Float($0), at: \.suxinRate, affectsSpeech: true)
-                        }), in: 0.5...2, step: 0.05).accessibilityLabel("苏心朗读语速").accessibilityIdentifier("settings.suxinRate")
-                    } else {
-                        LabeledContent("语速", value: String(format: "%.2f", preferences.speechRate))
-                        Slider(value: Binding(get: { Double(preferences.speechRate) }, set: {
-                            update(Float($0), at: \.speechRate, affectsSpeech: true)
-                        }), in: 0.35...0.65, step: 0.025).accessibilityLabel("朗读语速").accessibilityIdentifier("settings.speechRate")
-                    }
-                    Picker("语音", selection: Binding(get: { preferences.voiceIdentifier ?? "" }, set: {
-                        update($0.isEmpty ? nil : $0, at: \.voiceIdentifier, affectsSpeech: true)
-                    })) {
-                        Text("默认语音").tag("")
-                        ForEach(voiceChoices) { Text(voiceNames[$0.id] ?? $0.name).tag($0.id) }
-                        if let selected = preferences.voiceIdentifier,
-                           !voiceChoices.contains(where: { $0.id == selected }) {
-                            Text("语音不可用").tag(selected)
+                if hasText {
+                    Section("朗读") {
+                        if preferences.voiceIdentifier == SuxinSpeechProvider.voiceID {
+                            LabeledContent("苏心语速", value: String(format: "%.2f×", preferences.suxinRate))
+                            Slider(value: Binding(get: { Double(preferences.suxinRate) }, set: {
+                                update(Float($0), at: \.suxinRate, affectsSpeech: true)
+                            }), in: 0.5...2, step: 0.05).accessibilityLabel("苏心朗读语速").accessibilityIdentifier("settings.suxinRate")
+                        } else {
+                            LabeledContent("语速", value: String(format: "%.2f", preferences.speechRate))
+                            Slider(value: Binding(get: { Double(preferences.speechRate) }, set: {
+                                update(Float($0), at: \.speechRate, affectsSpeech: true)
+                            }), in: 0.35...0.65, step: 0.025).accessibilityLabel("朗读语速").accessibilityIdentifier("settings.speechRate")
                         }
-                    }.accessibilityIdentifier("settings.voice")
+                        Picker("语音", selection: Binding(get: { preferences.voiceIdentifier ?? "" }, set: {
+                            update($0.isEmpty ? nil : $0, at: \.voiceIdentifier, affectsSpeech: true)
+                        })) {
+                            Text("默认语音").tag("")
+                            ForEach(voiceChoices) { Text(voiceNames[$0.id] ?? $0.name).tag($0.id) }
+                            if let selected = preferences.voiceIdentifier,
+                               !voiceChoices.contains(where: { $0.id == selected }) {
+                                Text("语音不可用").tag(selected)
+                            }
+                        }.accessibilityIdentifier("settings.voice")
+                    }
                 }
             }
             .scrollContentBackground(.hidden)

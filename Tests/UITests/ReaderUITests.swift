@@ -213,6 +213,8 @@ final class ReaderUITests: XCTestCase {
         assertImmersive(app)
         showControls(app)
         let anchor = app.staticTexts["reader.anchor"].label
+        XCTAssertEqual(app.staticTexts["reader.chapter"].label, "回声")
+        XCTAssertEqual(app.staticTexts["reader.progress"].label, "100%")
         hideControls(app)
         showControls(app)
         XCTAssertEqual(app.staticTexts["reader.anchor"].label, anchor)

@@ -74,6 +74,12 @@ public struct BookDocument: Codable, Sendable {
     public var totalUTF16: Int
     public var heuristicTOC: Bool
 
+    /// Skip consecutive illustrations without opening a text file for each one.
+    func nextTextBlock(from start: Int) -> Int? {
+        guard blocks.indices.contains(start) else { return nil }
+        return (start..<blocks.count).first { blocks[$0].imagePath == nil }
+    }
+
     public func clamped(_ position: TextPosition) -> TextPosition {
         guard !blocks.isEmpty else { return TextPosition() }
         let block = min(max(0, position.block), blocks.count - 1)

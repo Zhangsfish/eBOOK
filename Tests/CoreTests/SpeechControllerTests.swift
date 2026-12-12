@@ -214,6 +214,30 @@ import AVFoundation
         XCTAssertEqual(fake.requests.count, 1)
     }
 
+    func testSpeechSkipsImageRunsWithoutReadingTheirPlaceholderBytes() throws {
+        let (library, book, doc, storage) = try context(text: "风吹过树梢。")
+        var mixed = doc
+        var illustration = doc.blocks[0]
+        illustration.imagePath = "Images/0.png"
+        illustration.byteCount = -1 // Any attempt to read as text would throw.
+        mixed.blocks = Array(repeating: illustration, count: 1_024)
+        XCTAssertNil(mixed.nextTextBlock(from: 0))
+        var text = doc.blocks[0]
+        text.id = mixed.blocks.count
+        mixed.blocks.append(text)
+        XCTAssertEqual(mixed.nextTextBlock(from: 0), text.id)
+        let fake = FakeSpeechProvider()
+        let player = SpeechController(provider: fake, managesAudio: false)
+        player.attach(library); player.load(book, document: mixed, storage: storage)
+        player.play()
+        XCTAssertEqual(player.position.block, text.id)
+        XCTAssertNil(player.error)
+        XCTAssertEqual(fake.requests.first?.chunk.text, "风吹过树梢。")
+        player.skipParagraph(-1)
+        XCTAssertNil(player.error)
+        player.stop()
+    }
+
     func testEndOfBookReleasesAudioAndIgnoresLateEvents() throws {
         let (library, book, doc, storage) = try context(text: "溪水逐渐远去。")
         let fake = FakeSpeechProvider()

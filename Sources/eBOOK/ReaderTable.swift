@@ -290,7 +290,6 @@ struct ReaderTable: UIViewRepresentable {
             // can always advance without enlarging the live accessibility tree.
             let shift = window.minimumScrollableRow
             let rowY = table.rectForRow(at: IndexPath(row: shift, section: 0)).minY
-            table.contentInset.bottom = max(40, ceil(rowY + table.bounds.height - table.contentSize.height) + 1)
             let rect = table.rectForRow(at: path)
             var within = min(0.999, max(0, anchor.fraction)) * rect.height
             if let offset = anchor.utf16Offset, parent.document.blocks[block].imagePath == nil,
@@ -299,6 +298,11 @@ struct ReaderTable: UIViewRepresentable {
                 lineMaps[block] = map; within = offset > 0 ? 8 + map.y(for: offset) : 0
             }
             let desired = rect.minY + within - table.adjustedContentInset.top
+            // A last chapter can be much shorter than the screen. A direct
+            // seek must still place its first line at the top, or the next
+            // scroll report would overwrite it with the previous chapter.
+            let reachable = max(rowY, desired)
+            table.contentInset.bottom = max(40, ceil(reachable + table.bounds.height - table.contentSize.height) + 1)
             let maximum = max(-table.adjustedContentInset.top, table.contentSize.height - table.bounds.height + table.adjustedContentInset.bottom)
             table.setContentOffset(CGPoint(x: 0, y: min(maximum, max(-table.adjustedContentInset.top, desired))), animated: false)
             table.layoutIfNeeded()

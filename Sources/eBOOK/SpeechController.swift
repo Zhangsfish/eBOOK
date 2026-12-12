@@ -111,7 +111,8 @@ import MediaPlayer
     func skipParagraph(_ delta: Int) {
         guard let document, let storage, let book, document.blocks.indices.contains(position.block) else { return }
         do {
-            let text = try storage.text(for: document.blocks[position.block], book: book.id)
+            let currentBlock = document.blocks[position.block]
+            let text = currentBlock.imagePath == nil ? try storage.text(for: currentBlock, book: book.id) : ""
             let expression = try NSRegularExpression(pattern: "\\n{2,}")
             let length = text.utf16.count
             let starts = [0] + expression.matches(in: text, range: NSRange(location: 0, length: length))
@@ -120,13 +121,13 @@ import MediaPlayer
                 if let next = starts.first(where: { $0 > position.utf16Offset }) {
                     seek(TextPosition(block: position.block, utf16Offset: next))
                 } else {
-                    var next = position.block + 1
-                    while next < document.blocks.count {
+                    var index = position.block + 1
+                    while let next = document.nextTextBlock(from: index) {
                         let candidate = try storage.text(for: document.blocks[next], book: book.id)
                         if !candidate.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                             seek(TextPosition(block: next)); return
                         }
-                        next += 1
+                        index = next + 1
                     }
                     seek(TextPosition(block: position.block, utf16Offset: length))
                 }
@@ -138,6 +139,7 @@ import MediaPlayer
                 } else if position.block > 0 {
                     var previous = position.block - 1
                     while previous >= 0 {
+                        if document.blocks[previous].imagePath != nil { previous -= 1; continue }
                         let previousText = try storage.text(for: document.blocks[previous], book: book.id)
                         if !previousText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                             let previousLength = previousText.utf16.count
@@ -197,7 +199,8 @@ import MediaPlayer
 
     private func speakNext() throws {
         guard let document, let storage, let book else { return }
-        while position.block < document.blocks.count {
+        while let nextBlock = document.nextTextBlock(from: position.block) {
+            if nextBlock != position.block { position = TextPosition(block: nextBlock) }
             let block = document.blocks[position.block]
             let text = try storage.text(for: block, book: book.id)
             let preferences = library?.state.preferences ?? ReaderPreferences()
@@ -236,22 +239,21 @@ import MediaPlayer
                 // A damaged block still reports an error when playback reaches it.
                 if let next = candidates.dropFirst(current + 1).first {
                     provider.prefetch(request(next, block: blockIndex, book: book, preferences: preferences, context: text))
-                } else if blockIndex + 1 < document.blocks.count,
-                          let nextText = try? storage.text(for: document.blocks[blockIndex + 1], book: book.id) {
-                    let index = blockIndex + 1
+                } else if let index = document.nextTextBlock(from: blockIndex + 1),
+                          let nextText = try? storage.text(for: document.blocks[index], book: book.id) {
                     if let next = speechChunks(nextText, preferences: preferences, start: 0).first {
                         provider.prefetch(request(next, block: index, book: book, preferences: preferences, context: nextText))
                     }
                 }
                 updateNowPlaying(); return
             }
-            if position.block + 1 < document.blocks.count { position = TextPosition(block: position.block + 1) }
-            else {
-                position = TextPosition(block: position.block, utf16Offset: block.utf16Count)
-                stop()
-                return
-            }
+            guard position.block + 1 < document.blocks.count else { break }
+            position = TextPosition(block: position.block + 1)
         }
+        if let last = document.blocks.last {
+            position = TextPosition(block: last.id, utf16Offset: last.utf16Count)
+        }
+        stop()
     }
 
     private func request(_ chunk: SpeechChunk, block: Int, book: BookRecord, preferences: ReaderPreferences, context: String) -> SpeechRequest {
