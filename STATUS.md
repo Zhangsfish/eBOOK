@@ -1,5 +1,15 @@
 # Project Status
 
+## Reader 1.1 · December 13, 2026
+
+- **TESTFLIGHT_AVAILABLE / WAITING_OWNER_FEEDBACK**. The existing owner group
+  has **1.1 (67.1)**, built from `132049b1da5b526af13f57b887b25322826db67e`.
+  iOS 18.5 and 26.5 each passed 141/141. The signed SDK regression passed
+  111/111. Apple returned VALID, APP_STORE_ELIGIBLE and IN_BETA_TESTING.
+  [Review, evidence and remaining phone checks](reports/S02B/reader-1.1/DELIVERY.md).
+- No App Review submission or public release of 1.1. The existing 1.0
+  storefronts and open China mainland AIGC item are unchanged.
+
 ## Expanded imports branch
 
 - **APP_STORE_LIVE_US_AND_CN / CHINA_AIGC_OPEN**. The owner authorized manual

@@ -2,15 +2,24 @@
 
 A focused iOS ebook reader for user-imported EPUB/TXT books, with a calm, high-quality Mandarin text-to-speech experience.
 
-On the expanded import branch, the library's **+** button also accepts DRM-free
+The library's **+** button also accepts DRM-free
 MOBI, AZW and AZW3, text-layer PDF, FB2/FBZ, DOCX, ODT, RTF, compatible HTML/XHTML,
 Markdown and CBZ. PDF text
-reflows for reading and speech. CBZ displays image pages. This is a separate
-candidate from the TestFlight package below.
+reflows for reading and speech. CBZ displays image pages.
 [Format details](reports/S02B/expanded-formats/DELIVERY.md) ·
 [Kindle validation](reports/S02B/expanded-formats/KINDLE_DELIVERY.md).
 
-## Owner phone trial — TestFlight 1.0(53.1) available
+## Owner phone trial · TestFlight 1.1 (67.1)
+
+The existing owner group can update in place. The current build refreshes the
+bookshelf and listening panel, improves progress restoration and handles
+interruptions and illustrated EPUB files more reliably. It keeps the original
+Suxin voice and local books. Both full iPhone simulator runs passed 141/141,
+and the signed SDK regression passed 111/111.
+[1.1 changes, checks and phone trial](reports/S02B/reader-1.1/DELIVERY.md).
+The public version remains [1.0 (63.1)](reports/S02B/expanded-formats/SDK_RELEASE_REMEDIATION.md).
+
+## Earlier phone trial · TestFlight 1.0 (53.1)
 
 The native English/Simplified Chinese candidate is available in the existing
 owner internal group. Update in TestFlight without uninstalling to retain books.

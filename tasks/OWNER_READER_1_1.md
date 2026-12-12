@@ -1,4 +1,6 @@
-# Reader 1.1 · READY for implementation and owner TestFlight
+# Reader 1.1 · WAITING_OWNER_FEEDBACK
+
+[TestFlight 1.1 (67.1) verified](../reports/S02B/reader-1.1/DELIVERY.md).
 
 The owner requested a full visual and reliability review of the live iOS reader
 and an updated build on December 13. The starting point is 1.0 (63.1) on

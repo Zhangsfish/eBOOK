@@ -25,7 +25,8 @@ The product should feel quiet, legible, and dependable. Reading and listening ar
   PDF import uses the existing text layer and outline where available. Image-only
   PDFs are outside the import workflow. No OCR is included.
 - For TXT, support common Chinese ebook encodings: UTF-8, UTF-16, and GBK/GB18030.
-- Show title, author when available, and reading progress.
+- Show title, author when available, format, and reading progress. Use a local illustrated placeholder derived from the existing fingerprint. Highlight the last successfully opened book without duplicating its row. With five or more books, allow title/author search.
+- Let the mini-player reopen the playing book at its independent reading position.
 - Open, remove, and resume a book.
 - Store imported content locally and persist reading/listening positions.
 - Graceful handling of unsupported, encrypted, malformed, and oversized files.
@@ -43,13 +44,13 @@ The product should feel quiet, legible, and dependable. Reading and listening ar
 - The book theme remains adjustable inside reading settings, independently of bookshelf appearance.
 - Horizontal mode turns a viewport-sized native page with left/right swipes or single taps in the left/right thirds (previous/next). The middle stays available for text interaction. Vertical scrolling remains available. Mode/typography changes preserve the nearby source position.
 - Progress indicator and restore last reading position.
-- A quiet bottom-right ellipsis opens one bottom row of exit/speech/TOC/typography icons, with progress below. The slider has a small visible thumb and retains a full-height native touch/accessibility control; the ellipsis closes the controls.
+- A quiet bottom-right ellipsis opens one bottom row of exit/speech/TOC/typography icons, with progress below. Show the current chapter with the controls. The slider seeks within a block on release and has a small visible thumb and retains a full-height native touch/accessibility control; the ellipsis closes the controls.
 - Screen should remain readable with Dynamic Type and VoiceOver support.
 
 ### Listening
 - Play, pause, resume, seek, skip chapter, and playback speed.
 - Continue audio while the screen is locked / app is in background where iOS permits.
-- Respect audio-session interruptions and headphone controls.
+- Respect audio-session interruptions and headphone controls. Cancel automatic resume after route loss or intervening user actions. The player and reading settings both expose voice and speed for books with text.
 - Track listening position separately from reading position.
 - Speech should be chunked at paragraph/sentence boundaries, not sent as one enormous request.
 - First milestone may use Apple AVSpeechSynthesizer as a functional baseline. Design a provider abstraction so premium cloud voices can be added without rewriting the player.
