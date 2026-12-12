@@ -111,8 +111,8 @@ def main():
     common = ['xcodebuild', '-project', 'eBOOK.xcodeproj', '-scheme', 'eBOOK',
               '-destination', 'id=' + device['udid'], '-derivedDataPath', 'build/S02B-DerivedData',
               '-parallel-testing-enabled', 'NO', 'CODE_SIGNING_ALLOWED=NO']
-    candidate_build = {'localization': '53.1', 'formats': '54.0'}.get(args.scope)
-    candidate_settings = ['MARKETING_VERSION=1.0', 'CURRENT_PROJECT_VERSION=' + candidate_build] if candidate_build else []
+    candidate_build = f"{env.get('GITHUB_RUN_NUMBER', '1')}.{env.get('GITHUB_RUN_ATTEMPT', '1')}"
+    candidate_settings = ['MARKETING_VERSION=1.1', 'CURRENT_PROJECT_VERSION=' + candidate_build]
     common += candidate_settings
     def execute(argv, name, timeout):
         print('S02B_START', name, flush=True)
@@ -130,7 +130,7 @@ def main():
         app = build / 'S02B-DerivedData/Build/Products/Debug-iphonesimulator/eBOOK.app'
         if args.scope == 'localization':
             subprocess.run([sys.executable, 'scripts/verify_localization_bundle.py', '--app', str(app),
-                            '--expected-version', '1.0', '--expected-build', '53.1',
+                            '--expected-version', '1.1', '--expected-build', candidate_build,
                             '--output', 'build/s02b-localization-simulator.json'], cwd=ROOT, env=env, check=True)
         subprocess.run(['xcrun', 'simctl', 'install', device['udid'], str(app)], env=env, check=True)
         container = Path(output(['xcrun', 'simctl', 'get_app_container', device['udid'], 'com.zhangsfish.ebook', 'data']))
@@ -165,7 +165,7 @@ def main():
         command += ['-only-testing:EBookTests/' + cls for cls in sorted(FORMAT_CORE_CLASSES)]
         command += ['-only-testing:EBookUITests/ReaderUITests/' + name for name in sorted(FORMAT_UI_METHODS)]
     try:
-        code = execute(command + ['test-without-building'], 'test', 1500)
+        code = execute(command + ['test-without-building'], 'test', 3300 if args.scope == 'all' else 1500)
     except subprocess.TimeoutExpired:
         # Preserve partial observations as partial, never as an XCTest PASS or
         # a completed-suite count when xcodebuild did not close its result bundle.
@@ -220,7 +220,7 @@ def main():
     result['validation_errors'] = errors
     if errors: result['status'] = 'FAIL_INCOMPLETE_METHOD_OR_NEURAL_EVIDENCE'
     (build / 's02b-result.json').write_text(json.dumps(result, indent=2) + '\n')
-    if args.scope in ['all', 'picker', 'reading', 'epub', 'licensing', 'localization']:
+    if args.scope in ['all', 'picker', 'reading', 'epub', 'licensing', 'localization', 'formats']:
         # Only this isolated simulator's original synthetic-fixture UI is
         # captured. Never export App bundles, audio or imported user books.
         with (build / 's02b-screenshots-export.log').open('w') as log:
@@ -263,23 +263,14 @@ def main():
         if args.source_runtime:
             archive += ['LD_GENERATE_MAP_FILE=YES', f'LD_MAP_FILE_PATH={build / "source-runtime-link-map.txt"}']
         archive += ['archive']
-        # The existing device entry uses the historical 0.1.0 settings.
-        legacy_entry = sdk[0] >= 26 and not candidate_build and not args.source_runtime
-        if legacy_entry:
-            if execute(['bash', 'scripts/ci_device.sh'], 'device-entry', 900):
-                raise RuntimeError('Actual original device-package entry failed')
-            app = build / 'eBOOK-device.xcarchive/Products/Applications/eBOOK.app'
-            shutil.copyfile(build / 'device-preflight.json', build / 's02b-legacy-device-preflight.json')
-        else:
-            if execute(archive, 'device-archive', 900):
-                raise RuntimeError('Actual unsigned arm64 Release archive failed')
-            app = build / 'S02B-device.xcarchive/Products/Applications/eBOOK.app'
+        if execute(archive, 'device-archive', 900):
+            raise RuntimeError('Actual unsigned arm64 Release archive failed')
+        app = build / 'S02B-device.xcarchive/Products/Applications/eBOOK.app'
         sys.path.insert(0, str(ROOT / 'scripts'))
         from verify_release_bundle import validate_resources
         resources = validate_resources(app)
-        if candidate_build:
-            from verify_localization_bundle import validate_bundle
-            resources.update(validate_bundle(app, expected_version='1.0', expected_build=candidate_build))
+        from verify_localization_bundle import validate_bundle
+        resources.update(validate_bundle(app, expected_version='1.1', expected_build=candidate_build))
         info = plistlib.loads((app / 'Info.plist').read_bytes())
         archs = output(['lipo', '-archs', str(app / 'eBOOK')])
         if archs != 'arm64' or info['UIBackgroundModes'] != ['audio']:
@@ -288,7 +279,7 @@ def main():
                     'architecture': archs, 'bundle_id': info['CFBundleIdentifier'], 'version': info['CFBundleShortVersionString'],
                     'app_bytes': sum(path.stat().st_size for path in app.rglob('*') if path.is_file()),
                     'unsigned_executable_sha256': hashlib.sha256((app / 'eBOOK').read_bytes()).hexdigest(),
-                    **resources, 'original_device_entry_executed': legacy_entry,
+                    **resources, 'original_device_entry_executed': False,
                     'signing': 'NOT_RUN', 'testflight': 'NOT_RUN', 'physical_device': 'NOT_RUN',
                     'distribution_clearance': 'PENDING_INDEPENDENT_REVIEW', 'public_binary_artifact': False}
         (build / 's02b-device-archive.json').write_text(json.dumps(metadata, indent=2) + '\n')

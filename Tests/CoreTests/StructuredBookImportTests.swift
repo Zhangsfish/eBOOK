@@ -21,29 +21,6 @@ final class StructuredBookImportTests: XCTestCase {
     private func fb2(_ body: String, metadata: String = "") -> Data {
         Data("<?xml version=\"1.0\" encoding=\"UTF-8\"?><FictionBook xmlns=\"http://www.gribuser.ru/xml/fictionbook/2.0\"><description><title-info>\(metadata)</title-info></description><body>\(body)</body><body name=\"notes\"><section><p>NOTES_NOT_IMPORTED</p></section></body><binary id=\"cover\">BINARY_NOT_IMPORTED</binary></FictionBook>".utf8)
     }
-    private func zip(_ entries: [(String, Data)], badCRC: Bool = false) -> Data {
-        var data = Data(), directory = Data()
-        for (index, pair) in entries.enumerated() {
-            let (name, bytes) = pair, filename = Data(name.utf8), offset = UInt32(data.count)
-            let checksum = bytes.withUnsafeBytes { crc32(0, $0.bindMemory(to: Bytef.self).baseAddress, uInt(bytes.count)) }
-            let crc = UInt32(checksum) ^ (badCRC && index == 0 ? 1 : 0)
-            data.appendStructuredLE(UInt32(0x04034B50)); data.appendStructuredLE(UInt16(20))
-            for value in [UInt16(0), 0, 0, 0] { data.appendStructuredLE(value) }
-            data.appendStructuredLE(crc); data.appendStructuredLE(UInt32(bytes.count)); data.appendStructuredLE(UInt32(bytes.count))
-            data.appendStructuredLE(UInt16(filename.count)); data.appendStructuredLE(UInt16(0)); data.append(filename); data.append(bytes)
-            directory.appendStructuredLE(UInt32(0x02014B50)); directory.appendStructuredLE(UInt16(20)); directory.appendStructuredLE(UInt16(20))
-            for value in [UInt16(0), 0, 0, 0] { directory.appendStructuredLE(value) }
-            directory.appendStructuredLE(crc); directory.appendStructuredLE(UInt32(bytes.count)); directory.appendStructuredLE(UInt32(bytes.count))
-            directory.appendStructuredLE(UInt16(filename.count))
-            for value in [UInt16(0), 0, 0, 0] { directory.appendStructuredLE(value) }
-            directory.appendStructuredLE(UInt32(0)); directory.appendStructuredLE(offset); directory.append(filename)
-        }
-        let start = UInt32(data.count), count = UInt16(entries.count)
-        data.append(directory); data.appendStructuredLE(UInt32(0x06054B50))
-        data.appendStructuredLE(UInt16(0)); data.appendStructuredLE(UInt16(0)); data.appendStructuredLE(count); data.appendStructuredLE(count)
-        data.appendStructuredLE(UInt32(directory.count)); data.appendStructuredLE(start); data.appendStructuredLE(UInt16(0))
-        return data
-    }
     private let word = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
     private let office = "urn:oasis:names:tc:opendocument:xmlns:office:1.0"
     private let odtText = "urn:oasis:names:tc:opendocument:xmlns:text:1.0"
@@ -54,13 +31,13 @@ final class StructuredBookImportTests: XCTestCase {
         ]
         if let styles { entries.append(("word/styles.xml", Data("<w:styles xmlns:w=\"\(word)\">\(styles)</w:styles>".utf8))) }
         if let core { entries.append(("docProps/core.xml", Data("<cp:coreProperties xmlns:cp=\"http://schemas.openxmlformats.org/package/2006/metadata/core-properties\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\">\(core)</cp:coreProperties>".utf8))) }
-        return zip(entries + extra)
+        return Data.storedBookZIP(entries + extra)
     }
     private func odt(_ body: String, meta: String? = nil, extra: [(String, Data)] = []) -> Data {
         var entries = [("mimetype", Data("application/vnd.oasis.opendocument.text".utf8)),
                        ("content.xml", Data("<office:document-content xmlns:office=\"\(office)\" xmlns:text=\"\(odtText)\" xmlns:table=\"urn:oasis:names:tc:opendocument:xmlns:table:1.0\" xmlns:draw=\"urn:oasis:names:tc:opendocument:xmlns:drawing:1.0\"><office:body><office:text>\(body)</office:text></office:body></office:document-content>".utf8))]
         if let meta { entries.append(("meta.xml", Data("<office:document-meta xmlns:office=\"\(office)\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\"><office:meta>\(meta)</office:meta></office:document-meta>".utf8))) }
-        return zip(entries + extra)
+        return Data.storedBookZIP(entries + extra)
     }
 
     func testFB2MetadataNestedSectionsAndTextOnlyFlow() throws {
@@ -77,12 +54,12 @@ final class StructuredBookImportTests: XCTestCase {
 
     func testFBZSingleNestedFB2AndContainerRestrictions() throws {
         let source = fb2("<section><title><p>Morning</p></title><p>We opened the shutters.</p></section>")
-        let (document, text) = try parse(zip([("story/", Data()), ("story/original.FB2", source)]), format: "fbz")
+        let (document, text) = try parse(Data.storedBookZIP([("story/", Data()), ("story/original.FB2", source)]), format: "fbz")
         XCTAssertEqual(document.toc.map(\.title), ["Morning"]); XCTAssertTrue(text.contains("shutters"))
         for entries in [[("one.fb2", source), ("two.fb2", source)], [("one.fb2", source), ("extra.txt", Data("extra".utf8))], [("not-a-book.docx", source)], [("../escape.fb2", source)], [("same.fb2", source), ("same.fb2", source)]] {
-            XCTAssertThrowsError(try parse(zip(entries), format: "fbz"))
+            XCTAssertThrowsError(try parse(Data.storedBookZIP(entries), format: "fbz"))
         }
-        XCTAssertThrowsError(try parse(zip([("one.fb2", source)], badCRC: true), format: "fbz"))
+        XCTAssertThrowsError(try parse(Data.storedBookZIP([("one.fb2", source)], badCRC: true), format: "fbz"))
     }
 
     func testDOCXRunTextMetadataStyleInheritanceAndReachableTOC() throws {
@@ -109,7 +86,7 @@ final class StructuredBookImportTests: XCTestCase {
         let paragraph = "<w:p><w:r><w:t>Original.</w:t></w:r></w:p>"
         XCTAssertThrowsError(try parse(docx(paragraph, contentType: "application/vnd.ms-word.document.macroEnabled.main+xml"), format: "docx"))
         XCTAssertThrowsError(try parse(docx(paragraph, extra: [("word/vbaProject.bin", Data([1, 2, 3]))]), format: "docx"))
-        XCTAssertThrowsError(try parse(zip([("word/document.xml", Data("<document/>".utf8))]), format: "docx"))
+        XCTAssertThrowsError(try parse(Data.storedBookZIP([("word/document.xml", Data("<document/>".utf8))]), format: "docx"))
         XCTAssertThrowsError(try parse(Data("not a zip".utf8), format: "docx"))
     }
 
@@ -125,7 +102,7 @@ final class StructuredBookImportTests: XCTestCase {
     func testODTRejectsEncryptionWrongMimetypeAndSpaceExpansion() throws {
         let encrypted = Data("<manifest:manifest xmlns:manifest=\"urn:oasis:names:tc:opendocument:xmlns:manifest:1.0\"><manifest:encryption-data/></manifest:manifest>".utf8)
         XCTAssertThrowsError(try parse(odt("<text:p>Original.</text:p>", extra: [("META-INF/manifest.xml", encrypted)]), format: "odt"))
-        XCTAssertThrowsError(try parse(zip([("mimetype", Data("application/zip".utf8)), ("content.xml", Data("<root/>".utf8))]), format: "odt"))
+        XCTAssertThrowsError(try parse(Data.storedBookZIP([("mimetype", Data("application/zip".utf8)), ("content.xml", Data("<root/>".utf8))]), format: "odt"))
         XCTAssertThrowsError(try parse(odt("<text:p>A<text:s text:c=\"1025\"/>B</text:p>"), format: "odt"))
     }
 
@@ -170,6 +147,33 @@ final class StructuredBookImportTests: XCTestCase {
         }
         XCTAssertThrowsError(try parse(fb2("<p>Original.</p>"), format: "pdf"))
         XCTAssertEqual(StructuredBookParser.supportedFormats, Set(["fb2", "fbz", "docx", "odt"]))
+    }
+}
+
+// Minimal ZIP writer shared by the original EPUB and document regressions.
+extension Data {
+    static func storedBookZIP(_ entries: [(String, Data)], badCRC: Bool = false) -> Data {
+        var data = Data(), directory = Data()
+        for (index, pair) in entries.enumerated() {
+            let (name, bytes) = pair, filename = Data(name.utf8), offset = UInt32(data.count)
+            let checksum = bytes.withUnsafeBytes { crc32(0, $0.bindMemory(to: Bytef.self).baseAddress, uInt(bytes.count)) }
+            let crc = UInt32(checksum) ^ (badCRC && index == 0 ? 1 : 0)
+            data.appendStructuredLE(UInt32(0x04034B50)); data.appendStructuredLE(UInt16(20))
+            for value in [UInt16(0), 0, 0, 0] { data.appendStructuredLE(value) }
+            data.appendStructuredLE(crc); data.appendStructuredLE(UInt32(bytes.count)); data.appendStructuredLE(UInt32(bytes.count))
+            data.appendStructuredLE(UInt16(filename.count)); data.appendStructuredLE(UInt16(0)); data.append(filename); data.append(bytes)
+            directory.appendStructuredLE(UInt32(0x02014B50)); directory.appendStructuredLE(UInt16(20)); directory.appendStructuredLE(UInt16(20))
+            for value in [UInt16(0), 0, 0, 0] { directory.appendStructuredLE(value) }
+            directory.appendStructuredLE(crc); directory.appendStructuredLE(UInt32(bytes.count)); directory.appendStructuredLE(UInt32(bytes.count))
+            directory.appendStructuredLE(UInt16(filename.count))
+            for value in [UInt16(0), 0, 0, 0] { directory.appendStructuredLE(value) }
+            directory.appendStructuredLE(UInt32(0)); directory.appendStructuredLE(offset); directory.append(filename)
+        }
+        let start = UInt32(data.count), count = UInt16(entries.count)
+        data.append(directory); data.appendStructuredLE(UInt32(0x06054B50))
+        data.appendStructuredLE(UInt16(0)); data.appendStructuredLE(UInt16(0)); data.appendStructuredLE(count); data.appendStructuredLE(count)
+        data.appendStructuredLE(UInt32(directory.count)); data.appendStructuredLE(start); data.appendStructuredLE(UInt16(0))
+        return data
     }
 }
 

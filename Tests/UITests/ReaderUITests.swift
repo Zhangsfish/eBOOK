@@ -247,6 +247,37 @@ final class ReaderUITests: XCTestCase {
         XCTAssertTrue(app.buttons["library.book.合成的清晨"].waitForExistence(timeout: 10))
     }
 
+    func testRecentBookAndDirectVoiceSettingsKeepQuietReader() {
+        let app = launch("synthetic.epub")
+        open(app, title: "合成的清晨")
+        showControls(app)
+        XCTAssertTrue(app.staticTexts["reader.chapter"].waitForExistence(timeout: 10))
+        app.buttons["reader.speech"].tap()
+        let shortcut = app.buttons["speech.settings"]
+        XCTAssertTrue(shortcut.waitForExistence(timeout: 10))
+        if !shortcut.isHittable { app.buttons["speech.play"].swipeUp() }
+        shortcut.tap()
+        XCTAssertTrue(app.buttons["settings.voice"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.sliders["settings.font"].exists)
+        app.buttons["完成"].tap()
+        XCTAssertTrue(app.buttons["speech.dismiss"].waitForExistence(timeout: 10))
+        app.buttons["speech.dismiss"].tap()
+        assertImmersive(app)
+        showControls(app); app.buttons["reader.back"].tap()
+        let book = app.buttons["library.book.合成的清晨"]
+        XCTAssertTrue(book.waitForExistence(timeout: 10))
+        XCTAssertEqual(app.buttons.matching(identifier: "library.book.合成的清晨").count, 1)
+        XCTAssertTrue(book.label.contains("继续阅读"), book.label)
+        snapshot("recent-book", app)
+        app.terminate()
+        let restored = launch("synthetic.epub", reset: false)
+        let recent = restored.buttons["library.book.合成的清晨"]
+        XCTAssertTrue(recent.waitForExistence(timeout: 20))
+        XCTAssertTrue(recent.label.contains("继续阅读"), recent.label)
+        recent.tap()
+        assertImmersive(restored)
+    }
+
     func testSystemDocumentPickerPresentsAndCanCancel() throws {
         let app = launch("sample_utf8.txt")
         let button = app.buttons["library.import"].firstMatch

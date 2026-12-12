@@ -22,7 +22,7 @@ import MediaPlayer
     private var hasUtterance = false
     private var generation = 0
     private var lastSave = Date.distantPast
-    private var wasPlayingBeforeInterruption = false
+    private var interruptedGeneration: Int?
     private let managesAudio: Bool
     private var observers: [NSObjectProtocol] = []
     private var commands: [(MPRemoteCommand, Any)] = []
@@ -44,7 +44,8 @@ import MediaPlayer
     }
 
     func play() {
-        guard let document, book != nil else { return }
+        guard status != .playing, book != nil, let document, let last = document.blocks.last else { return }
+        interruptedGeneration = nil
         do {
             if managesAudio {
                 let session = AVAudioSession.sharedInstance()
@@ -54,7 +55,7 @@ import MediaPlayer
             status = .playing
             if hasUtterance { try provider.resume() }
             else {
-                if position.block == document.blocks.count - 1, position.utf16Offset >= document.blocks.last!.utf16Count {
+                if position.block == document.blocks.count - 1, position.utf16Offset >= last.utf16Count {
                     position = TextPosition()
                 }
                 try speakNext()
@@ -63,15 +64,30 @@ import MediaPlayer
         } catch { fail(error) }
     }
 
-    func pause(deactivate: Bool = true) {
-        guard book != nil else { return }
-        provider.pause(); status = .paused; persist(); updateNowPlaying()
+    func pause() {
+        // A lock-screen pause during a call supersedes the system's later resume hint.
+        interruptedGeneration = nil
+        guard status == .playing else { return }
+        provider.pause()
+        markPaused(deactivate: true)
+    }
+
+    private func markPaused(deactivate: Bool) {
+        status = .paused; persist(); updateNowPlaying()
         if managesAudio && deactivate { try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation) }
     }
 
-    func stop() {
-        persist(); generation += 1; provider.cancel(); hasUtterance = false; status = .stopped; preparing = false; notice = nil
+    private func discardUtterance() {
+        generation += 1
+        interruptedGeneration = nil
+        provider.cancel()
+        hasUtterance = false; preparing = false; notice = nil
         activeVoiceName = nil
+    }
+
+    func stop() {
+        discardUtterance()
+        status = .stopped; persist()
         if managesAudio { try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation) }
         updateNowPlaying()
     }
@@ -84,8 +100,7 @@ import MediaPlayer
     func seek(_ target: TextPosition) {
         guard let document else { return }
         let shouldPlay = status == .playing
-        generation += 1; provider.cancel(); hasUtterance = false; preparing = false; notice = nil
-        activeVoiceName = nil
+        discardUtterance()
         position = document.clamped(target); persist()
         if shouldPlay {
             do { try speakNext() } catch { fail(error) }
@@ -155,14 +170,26 @@ import MediaPlayer
     }
 
     func interruptionBegan() {
-        wasPlayingBeforeInterruption = status == .playing
-        if wasPlayingBeforeInterruption { pause(deactivate: false) }
+        guard status == .playing else { return }
+        // A system interruption can invalidate queued audio. Rebuild from the
+        // last confirmed position and ignore callbacks from those old buffers.
+        discardUtterance()
+        interruptedGeneration = generation
+        markPaused(deactivate: false)
     }
     func interruptionEnded(shouldResume: Bool) {
-        if wasPlayingBeforeInterruption && shouldResume { play() }
-        wasPlayingBeforeInterruption = false
+        let resume = shouldResume && status == .paused && interruptedGeneration == generation
+        interruptedGeneration = nil
+        if resume { play() }
     }
-    func headphonesDisconnected() { if status == .playing { pause() } }
+    func headphonesDisconnected() {
+        // The phone may already be paused by an interruption. Never let its
+        // end automatically route a private book to the speaker.
+        interruptedGeneration = nil
+        guard status == .playing || hasUtterance else { return }
+        discardUtterance()
+        markPaused(deactivate: true)
+    }
     func persist() {
         if let book { library?.updateListening(book.id, position: position) }
         lastSave = Date()
@@ -175,7 +202,8 @@ import MediaPlayer
             let text = try storage.text(for: block, book: book.id)
             let preferences = library?.state.preferences ?? ReaderPreferences()
             let candidates = speechChunks(text, preferences: preferences, start: position.utf16Offset)
-            if let chunk = candidates.first(where: { !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) {
+            if let current = candidates.firstIndex(where: { !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) {
+                let chunk = candidates[current]
                 generation += 1
                 let token = generation, blockIndex = position.block
                 provider.onEvent = { [weak self] event in
@@ -197,20 +225,20 @@ import MediaPlayer
                             do { try self.speakNext() } catch { self.fail(error) }
                         }
                     case .cancelled:
-                        self.hasUtterance = false; self.status = .paused; self.preparing = false
-                        self.activeVoiceName = nil; self.persist(); self.updateNowPlaying()
+                        self.discardUtterance()
+                        self.markPaused(deactivate: true)
                     case .failed(let message): self.fail(ReaderError.invalid(message))
                     }
                 }
                 hasUtterance = true
                 try provider.speak(request(chunk, block: blockIndex, book: book, preferences: preferences, context: text))
-                // Read at most the next non-empty bounded block/chunk. Only a
-                // single lookahead hint is retained by the local provider.
-                if let next = candidates.dropFirst().first {
+                // A speculative read must never cancel valid foreground audio.
+                // A damaged block still reports an error when playback reaches it.
+                if let next = candidates.dropFirst(current + 1).first {
                     provider.prefetch(request(next, block: blockIndex, book: book, preferences: preferences, context: text))
-                } else if blockIndex + 1 < document.blocks.count {
+                } else if blockIndex + 1 < document.blocks.count,
+                          let nextText = try? storage.text(for: document.blocks[blockIndex + 1], book: book.id) {
                     let index = blockIndex + 1
-                    let nextText = try storage.text(for: document.blocks[index], book: book.id)
                     if let next = speechChunks(nextText, preferences: preferences, start: 0).first {
                         provider.prefetch(request(next, block: index, book: book, preferences: preferences, context: nextText))
                     }
@@ -220,10 +248,8 @@ import MediaPlayer
             if position.block + 1 < document.blocks.count { position = TextPosition(block: position.block + 1) }
             else {
                 position = TextPosition(block: position.block, utf16Offset: block.utf16Count)
-                status = .stopped; hasUtterance = false; persist()
-                notice = nil; activeVoiceName = nil
-                if managesAudio { try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation) }
-                updateNowPlaying(); return
+                stop()
+                return
             }
         }
     }
@@ -244,9 +270,8 @@ import MediaPlayer
 
     private func fail(_ error: Error) {
         self.error = error.localizedDescription
-        generation += 1; notice = nil; activeVoiceName = nil
-        provider.cancel(); hasUtterance = false; status = .paused; preparing = false; persist(); updateNowPlaying()
-        if managesAudio { try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation) }
+        discardUtterance()
+        markPaused(deactivate: true)
     }
 
     private func updateNowPlaying() {
@@ -254,9 +279,9 @@ import MediaPlayer
         var info: [String: Any] = [MPMediaItemPropertyTitle: book.title,
                                   MPMediaItemPropertyArtist: book.author ?? ReaderLocalization.text("朗读"),
                                   MPNowPlayingInfoPropertyPlaybackRate: status == .playing ? 1.0 : 0.0]
-        if let document, position.block < document.blocks.count {
+        if let document, document.blocks.indices.contains(position.block) {
             let chapter = document.blocks[position.block].chapter
-            if chapter < document.chapters.count { info[MPMediaItemPropertyAlbumTitle] = document.chapters[chapter].title }
+            if document.chapters.indices.contains(chapter) { info[MPMediaItemPropertyAlbumTitle] = document.chapters[chapter].title }
         }
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
     }

@@ -25,7 +25,7 @@ struct ReaderTutorialView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 20) {
-                    Text(titles[page]).font(.title2.bold()).multilineTextAlignment(.center)
+                    Text(titles[page]).font(.system(.title2, design: .serif, weight: .bold)).multilineTextAlignment(.center)
                         .accessibilityIdentifier("tutorial.title")
                     GeometryReader { geometry in
                         Group {
@@ -47,13 +47,14 @@ struct ReaderTutorialView: View {
                         .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 8) {
                         ForEach(titles.indices, id: \.self) { index in
-                            Capsule().fill(index == page ? Color.brown : Color.secondary.opacity(0.2))
+                            Capsule().fill(index == page ? ReaderPalette.accent : Color.secondary.opacity(0.2))
                                 .frame(width: index == page ? 20 : 6, height: 6)
                         }
                     }.accessibilityElement(children: .ignore).accessibilityLabel("\(page + 1) / \(titles.count)")
                         .accessibilityIdentifier("tutorial.page")
                 }.padding(24)
             }
+            .background(ReaderPalette.paper.ignoresSafeArea())
             .safeAreaInset(edge: .bottom) {
                 HStack(spacing: 16) {
                     if page > 0 {
@@ -71,7 +72,7 @@ struct ReaderTutorialView: View {
                     Button("跳过") { dismiss() }.accessibilityIdentifier("tutorial.skip")
                 }
             }
-        }.tint(.brown)
+        }.tint(ReaderPalette.accent)
     }
 }
 
@@ -95,7 +96,7 @@ private struct ReaderTutorialPlayback: View {
 private struct ReaderTutorialArtwork: View {
     let page: Int
     let time: Double
-    private let ink = Color.brown
+    private let ink = Color(red: 0.10, green: 0.31, blue: 0.27)
     private let paper = Color(red: 0.96, green: 0.93, blue: 0.83)
 
     private func phase(_ start: Double, _ end: Double) -> CGFloat {
@@ -116,7 +117,7 @@ private struct ReaderTutorialArtwork: View {
                 default: listening
                 }
             }.frame(width: 190, height: 288)
-        }.frame(width: 320, height: 350).foregroundStyle(ink).allowsHitTesting(false)
+        }.frame(width: 320, height: 350).dynamicTypeSize(...DynamicTypeSize.large).foregroundStyle(ink).allowsHitTesting(false)
     }
 
     private var importing: some View {
@@ -127,7 +128,7 @@ private struct ReaderTutorialArtwork: View {
                     .scaleEffect(1 + 0.18 * sin(Double(phase(0.2, 0.8)) * .pi))
             }
             HStack(spacing: 14) {
-                Image(systemName: "book.closed.fill").font(.system(size: 34)).foregroundStyle(ink)
+                ShelfArtwork(seed: 0).frame(width: 32)
                 VStack(alignment: .leading, spacing: 8) {
                     Text("清晨随笔").font(.headline)
                     Text("开始阅读").font(.caption).foregroundStyle(.secondary)

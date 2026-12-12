@@ -17,6 +17,75 @@ final class EPUBCompatibilityTests: XCTestCase {
         let document = try storage.document(for: record.id)
         return (document, try document.blocks.map { try storage.text(for: $0, book: record.id) }.joined())
     }
+
+    // Repackage the repository's tiny original EPUB3 with one changed XHTML
+    // resource. Its existing TOC points at #start, #dialogue and chapter two.
+    private func makeBook(body: String, firstChapterCopies: Int = 1) throws -> URL {
+        let archive = try ZIPArchive(data: Data(contentsOf: fixture("synthetic.epub")))
+        var entries: [(String, Data)] = []
+        for entry in archive.entries.values.sorted(by: { $0.localOffset < $1.localOffset }) {
+            var bytes = try archive.read(entry.name)
+            if entry.name == "OPS/Text/one.xhtml" {
+                bytes = Data("<html><body>\(body)</body></html>".utf8)
+            } else if entry.name == "OPS/book.opf" {
+                let item = #"<itemref idref="c1"/>"#
+                let opf = String(decoding: bytes, as: UTF8.self)
+                XCTAssertTrue(opf.contains(item))
+                bytes = Data(opf.replacingOccurrences(of: item, with: String(repeating: item, count: firstChapterCopies)).utf8)
+            }
+            entries.append((entry.name, bytes))
+        }
+        let url = temporary.appendingPathComponent("Original.epub")
+        try Data.storedBookZIP(entries).write(to: url)
+        return url
+    }
+
+    func testInlineIDsKeepWholeSentencesAndOnlyRealTOCTargetsStartBlocks() throws {
+        let body = """
+        <p id="start">窗外<span id="token1">有</span><span id="token2">风</span>。</p>
+        <p><a name="dialogue"/><span id="token3">灯火</span>映在水面上。</p>
+        """
+        let storage = try BookStorage(root: temporary.appendingPathComponent("Library"))
+        let record = try BookImporter.importFile(makeBook(body: body, firstChapterCopies: 2), storage: storage)
+        let document = try storage.document(for: record.id)
+        XCTAssertEqual(document.chapters.count, 3)
+        XCTAssertEqual(document.toc.map(\.block), [0, 1, 3])
+        let text = try document.blocks.map { try storage.text(for: $0, book: record.id) }
+        XCTAssertEqual(Array(text.prefix(3)), ["窗外有风。", "灯火映在水面上。", "窗外有风。\n\n灯火映在水面上。"])
+    }
+
+    func testRepeatedImagesShareStorageWithoutLosingOrderOrAccessibilityLabels() throws {
+        let body = """
+        <p id="start">晨光。</p><img src="../Images/dot.png" alt="清晨的灯"/>
+        <p id="dialogue">入夜。</p><img src="../Images/./%64ot.png" alt="傍晚的灯"/>
+        """
+        let storage = try BookStorage(root: temporary.appendingPathComponent("Library"))
+        let record = try BookImporter.importFile(makeBook(body: body), storage: storage)
+        let document = try storage.document(for: record.id)
+        let images = document.blocks.filter { $0.imagePath != nil }
+        XCTAssertEqual(images.map(\.id), [1, 3])
+        XCTAssertEqual(images.compactMap(\.imageDescription), ["清晨的灯", "傍晚的灯"])
+        XCTAssertEqual(Set(images.compactMap(\.imagePath)).count, 1)
+        let directory = storage.directory(for: record.id).appendingPathComponent("Images")
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: directory.path).count, 1)
+    }
+
+    func testRepeatedSpineCannotMultiplyTheArchiveBudgetOrLeaveAPartialImport() throws {
+        // 1,999 references fit the item count limit but exceed 96 MiB of
+        // logical XHTML. No large file or full expansion is needed.
+        let url = try makeBook(body: "<p>晨光。</p>" + String(repeating: " ", count: 52 * 1024),
+                               firstChapterCopies: 1_999)
+        let storage = try BookStorage(root: temporary.appendingPathComponent("Library"))
+        XCTAssertThrowsError(try BookImporter.importFile(url, storage: storage)) { error in
+            guard let reader = error as? ReaderError, case .tooLarge = reader else {
+                return XCTFail("Expected the uncompressed resource limit")
+            }
+        }
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: storage.root.path), ["Books"])
+        let books = storage.root.appendingPathComponent("Books")
+        XCTAssertTrue(try FileManager.default.contentsOfDirectory(atPath: books.path).isEmpty)
+    }
+
     func testBareHTMLVoidElementsPreserveEveryChapterTextImageAndTOC() throws {
         let (document, text) = try imported("compat_void.epub")
         XCTAssertEqual(document.title, "合成的清晨"); XCTAssertEqual(document.author, "测试作者")

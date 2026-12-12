@@ -36,13 +36,39 @@ public struct BookStorage: Sendable {
         guard FileManager.default.fileExists(atPath: url.path) else { return LibraryState() }
         var state = try JSONDecoder().decode(LibraryState.self, from: Data(contentsOf: url))
         state.preferences.validate()
+        for index in state.books.indices {
+            state.books[index].readingProgress = min(1, max(0, state.books[index].readingProgress))
+        }
         return state
     }
     public func saveLibrary(_ state: LibraryState) throws {
         try JSONEncoder().encode(state).write(to: root.appendingPathComponent("library.json"), options: .atomic)
     }
     public func document(for id: UUID) throws -> BookDocument {
-        try JSONDecoder().decode(BookDocument.self, from: Data(contentsOf: directory(for: id).appendingPathComponent("index.json")))
+        let url = directory(for: id).appendingPathComponent("index.json")
+        let document = try JSONDecoder().decode(BookDocument.self, from: Data(contentsOf: url))
+        // Both TextKit and the speech player index directly into this structure.
+        // Reject inconsistent local metadata before either can use an invalid range.
+        let invalid = ReaderError.invalid("正文索引损坏。")
+        var bytes: UInt64 = 0, units = 0
+        for (index, block) in document.blocks.enumerated() {
+            guard block.id == index, block.textStart == units, block.byteOffset == bytes,
+                  (1...BookBuilder.maximumBlockUTF16).contains(block.utf16Count),
+                  (0...BookBuilder.maximumBlockUTF16 * 4).contains(block.byteCount),
+                  block.chapter >= 0, block.chapter < max(1, document.chapters.count) else { throw invalid }
+            if let path = block.imagePath {
+                let parts = path.split(separator: "/", omittingEmptySubsequences: false)
+                guard block.byteCount == 0, block.utf16Count == 1,
+                      parts.count == 2, parts[0] == "Images", !parts[1].isEmpty,
+                      parts[1] != ".", parts[1] != ".." else { throw invalid }
+            } else if block.byteCount == 0 { throw invalid }
+            bytes += UInt64(block.byteCount)
+            units += block.utf16Count
+        }
+        guard units > 0, document.totalUTF16 == units,
+              document.chapters.allSatisfy({ document.blocks.indices.contains($0.firstBlock) }),
+              document.toc.allSatisfy({ document.blocks.indices.contains($0.block) }) else { throw invalid }
+        return document
     }
     public func text(for block: BookBlock, book id: UUID) throws -> String {
         guard block.byteCount >= 0, block.byteCount <= BookBuilder.maximumBlockUTF16 * 4 else {
@@ -52,7 +78,8 @@ public struct BookStorage: Sendable {
         defer { try? handle.close() }
         try handle.seek(toOffset: block.byteOffset)
         let data = try handle.read(upToCount: block.byteCount) ?? Data()
-        guard data.count == block.byteCount, let text = String(data: data, encoding: .utf8) else {
+        guard data.count == block.byteCount, let text = String(data: data, encoding: .utf8),
+              block.imagePath != nil || text.utf16.count == block.utf16Count else {
             throw ReaderError.invalid("正文文件损坏，请重新导入。")
         }
         return text
@@ -85,6 +112,7 @@ final class BookBuilder {
     private var byteOffset: UInt64 = 0
     private var textStart = 0
     private var chapterIndex = 0
+    private var storedImages: [String: String] = [:]
 
     init(directory: URL) throws {
         self.directory = directory
@@ -120,11 +148,20 @@ final class BookBuilder {
         byteOffset += UInt64(data.count); textStart += pending.utf16.count
         pending = ""
     }
-    func appendImage(_ data: Data, extension suffix: String, description: String) throws {
+    func appendImage(extension suffix: String, description: String, resource: String? = nil,
+                     load: () throws -> Data) throws {
         try flush()
-        let path = "Images/\(blocks.count).\(suffix)"
-        try FileManager.default.createDirectory(at: directory.appendingPathComponent("Images"), withIntermediateDirectories: true)
-        try data.write(to: directory.appendingPathComponent(path))
+        // Repeated EPUB decorations keep their individual reading positions and
+        // alt text. Store only one CRC-checked file per resolved archive path.
+        let path: String
+        if let resource, let existing = storedImages[resource] {
+            path = existing
+        } else {
+            path = "Images/\(blocks.count).\(suffix)"
+            try FileManager.default.createDirectory(at: directory.appendingPathComponent("Images"), withIntermediateDirectories: true)
+            try load().write(to: directory.appendingPathComponent(path))
+            if let resource { storedImages[resource] = path }
+        }
         blocks.append(BookBlock(id: blocks.count, byteOffset: byteOffset, byteCount: 0,
                                 utf16Count: 1, textStart: textStart, chapter: chapterIndex,
                                 imagePath: path, imageDescription: description))

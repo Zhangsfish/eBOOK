@@ -186,18 +186,37 @@ enum EPUBParser {
         }
         let references = spine.children.filter { $0.name == "itemref" && $0.attributes["linear"] != "no" }
         guard !references.isEmpty, references.count <= 2000 else { throw ReaderError.invalid("EPUB 阅读顺序为空或过长。") }
-        var locations: [String: Int] = [:]
-        for reference in references {
+        // The ZIP directory charges each resource once. A spine can reference
+        // the same resource many times, so budget the actual parse work too.
+        var remaining = ZIPArchive.maximumExpandedBytes
+        let items = try references.map { reference -> ManifestItem in
             guard let id = reference.attributes["idref"], let item = manifest[id], item.media == "application/xhtml+xml" else {
                 throw ReaderError.unsupported("EPUB spine 含有缺失或非 XHTML 章节。")
             }
+            guard let entry = archive.entries[item.path] else {
+                throw ReaderError.invalid(ReaderLocalization.format("EPUB 缺少资源：%@", String(item.path.prefix(120))))
+            }
+            guard entry.uncompressed <= remaining else { throw ReaderError.tooLarge("EPUB 解压资源总量超过 96 MiB。") }
+            remaining -= entry.uncompressed
+            return item
+        }
+        let navigationByPath = Dictionary(grouping: navigation, by: \.path)
+        var locations: [String: Int] = [:]
+        var imageCount = 0
+        for item in items {
             let tree = try XMLTree.parseXHTML(archive.read(item.path))
             guard let body = tree.all("body").first else { throw ReaderError.invalid("EPUB XHTML 缺少 body。") }
-            let label = navigation.first(where: { $0.path == item.path })?.title
+            let destinations = navigationByPath[item.path] ?? []
+            let label = destinations.first?.title
                 ?? tree.all("h1").first.map { clean($0.text) }
                 ?? ReaderLocalization.format("第 %d 节", builder.chapters.count + 1)
             try builder.beginChapter(label)
-            locations[item.path] = builder.blocks.count
+            let firstOccurrence = locations[item.path] == nil
+            if firstOccurrence { locations[item.path] = builder.blocks.count }
+            // Some exporters give each word an ID. Only actual navigation
+            // targets need a new block, otherwise one sentence becomes many
+            // rows and speech stops at each inline annotation.
+            var anchors = firstOccurrence ? Set(destinations.compactMap(\.fragment)) : []
             var pending = ""
             func flush() throws {
                 let paragraph = clean(pending)
@@ -208,7 +227,8 @@ enum EPUBParser {
                 if ["head", "script", "style", "iframe", "object", "svg", "audio", "video"].contains(node.name) { return }
                 let blockTag = ["p", "div", "section", "article", "h1", "h2", "h3", "h4", "h5", "h6", "li", "tr", "blockquote", "pre"].contains(node.name)
                 if blockTag { try flush() }
-                if let anchor = node.attributes["id"] {
+                if let anchor = node.attributes["id"] ?? node.attributes["xml:id"] ?? (node.name == "a" ? node.attributes["name"] : nil),
+                   anchors.remove(anchor) != nil {
                     try flush(); try builder.flush()
                     locations[item.path + "#" + anchor] = builder.blocks.count
                 }
@@ -218,9 +238,12 @@ enum EPUBParser {
                     let imagePath = try resolve(source, relativeTo: item.path)
                     let suffix = URL(fileURLWithPath: imagePath).pathExtension.lowercased()
                     if ["png", "jpg", "jpeg", "gif"].contains(suffix) {
-                        let bytes = try archive.read(imagePath, maximum: 8 * 1024 * 1024)
-                        try builder.appendImage(bytes, extension: suffix,
-                                                description: node.attributes["alt"] ?? ReaderLocalization.text("书中插图"))
+                        imageCount += 1
+                        guard imageCount <= 100_000 else { throw ReaderError.tooLarge("EPUB XML 结构过于复杂。") }
+                        let description = node.attributes["alt"] ?? ReaderLocalization.text("书中插图")
+                        try builder.appendImage(extension: suffix, description: description, resource: imagePath) {
+                            try archive.read(imagePath, maximum: 8 * 1024 * 1024)
+                        }
                     } else { try builder.append(node.attributes["alt"] ?? ReaderLocalization.text("[此插图格式暂不支持]")) }
                     return
                 }

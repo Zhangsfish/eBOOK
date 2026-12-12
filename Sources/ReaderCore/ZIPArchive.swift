@@ -3,6 +3,7 @@ import zlib
 
 /// Read-only, bounded EPUB container reader. Never extracts archive paths.
 struct ZIPArchive {
+    static let maximumExpandedBytes = 96 * 1024 * 1024
     struct Entry {
         let name: String
         let flags: UInt16
@@ -50,7 +51,7 @@ struct ZIPArchive {
             guard try data.u16(cursor + 34) == 0, uncompressed <= 16 * 1024 * 1024,
                   compressed < Int(UInt32.max), uncompressed < Int(UInt32.max) else { throw ReaderError.tooLarge("EPUB 单个资源过大或使用 ZIP64。") }
             total += UInt64(uncompressed)
-            guard total <= 96 * 1024 * 1024 else { throw ReaderError.tooLarge("EPUB 解压资源总量超过 96 MiB。") }
+            guard total <= Self.maximumExpandedBytes else { throw ReaderError.tooLarge("EPUB 解压资源总量超过 96 MiB。") }
             let local = Int(try data.u32(cursor + 42))
             guard local >= 0, local + 30 <= central else { throw ReaderError.invalid("EPUB ZIP 文件偏移无效。") }
             items[name] = Entry(name: name, flags: flags, method: method, checksum: try data.u32(cursor + 16),

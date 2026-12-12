@@ -115,6 +115,28 @@ private final class OutputProbe: @unchecked Sendable {
         await fulfillment(of: [unsupported], timeout: 30)
         provider.cancel()
     }
+    func testPausingWhileRoutingDefersSystemSpeechUntilResumeAndHonorsCancel() async throws {
+        let apple = RecordingSystemSpeech()
+        let model = SuxinSpeechProvider(cacheRoot: temporary.appendingPathComponent("deferred"))
+        let router = LocalSpeechProvider(apple: apple, suxin: model)
+        defer { router.cancel() }
+
+        for cancel in [true, false] {
+            let routed = expectation(description: "Actual frontend has resolved the English span")
+            router.onEvent = { event in
+                if event == .preparing(false) { routed.fulfill() }
+                if case .failed(let message) = event { XCTFail(message) }
+            }
+            try router.speak(request(cancel ? "Listen" : "Play"))
+            router.pause()
+            await fulfillment(of: [routed], timeout: 30)
+            router.onEvent = nil
+            XCTAssertTrue(apple.requests.isEmpty, "A pause during routing must precede any system utterance")
+            if cancel { router.cancel() }
+            try router.resume()
+            XCTAssertEqual(apple.requests.map(\.chunk.text), cancel ? [] : ["Play"])
+        }
+    }
     func testMixedEnglishUsesAppleOnlyForEnglishBetweenRealSuxinAudio() async throws {
         try activateAudio()
         let apple = RecordingSystemSpeech()

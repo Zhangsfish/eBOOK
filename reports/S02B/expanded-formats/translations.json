@@ -166,5 +166,21 @@
   "Kindle 电子书格式损坏，无法导入。": {
     "en": "The Kindle book is damaged and could not be imported.",
     "zh-Hans": "Kindle 电子书格式损坏，无法导入。"
+  },
+  "继续阅读": {
+    "en": "Continue Reading",
+    "zh-Hans": "继续阅读"
+  },
+  "书名或作者": {
+    "en": "Title or author",
+    "zh-Hans": "书名或作者"
+  },
+  "未找到章节": {
+    "en": "No chapters found",
+    "zh-Hans": "未找到章节"
+  },
+  "语音与语速": {
+    "en": "Voice and Speed",
+    "zh-Hans": "语音与语速"
   }
 }

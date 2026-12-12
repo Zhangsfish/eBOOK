@@ -88,19 +88,24 @@ import SwiftUI
 
     func updateReading(_ id: UUID, anchor: ReadingAnchor, progress: Double) {
         guard let index = state.books.firstIndex(where: { $0.id == id }) else { return }
-        state.books[index].reading = anchor
-        state.books[index].readingProgress = progress
+        var book = state.books[index]
+        guard book.reading != anchor || book.readingProgress != progress else { return }
+        book.reading = anchor
+        book.readingProgress = progress
+        state.books[index] = book
         persist()
     }
 
     func updateListening(_ id: UUID, position: TextPosition) {
-        guard let index = state.books.firstIndex(where: { $0.id == id }) else { return }
+        guard let index = state.books.firstIndex(where: { $0.id == id }),
+              state.books[index].listening != position else { return }
         state.books[index].listening = position
         persist()
     }
 
     func setPreferences(_ preferences: ReaderPreferences) {
         var validated = preferences; validated.validate()
+        guard validated != state.preferences else { return }
         state.preferences = validated
         persist()
     }

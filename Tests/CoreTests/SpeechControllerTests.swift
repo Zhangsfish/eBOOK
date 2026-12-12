@@ -133,6 +133,102 @@ import AVFoundation
         XCTAssertEqual(controller.status, .paused)
     }
 
+    func testInterruptionCannotResumeOnSpeakerOrOverrideNewUserIntent() throws {
+        let (library, book, doc, storage) = try context()
+        let fake = FakeSpeechProvider()
+        let player = SpeechController(provider: fake, managesAudio: false)
+        player.attach(library); player.load(book, document: doc, storage: storage)
+
+        player.play(); player.interruptionBegan()
+        player.headphonesDisconnected()
+        player.interruptionEnded(shouldResume: true)
+        XCTAssertEqual(player.status, .paused)
+        XCTAssertEqual(fake.requests.count, 1)
+
+        player.play(); player.interruptionBegan()
+        player.pause() // A remote pause while the call is in progress.
+        player.interruptionEnded(shouldResume: true)
+        XCTAssertEqual(player.status, .paused)
+
+        player.play(); player.interruptionBegan()
+        player.skipChapter(1)
+        player.interruptionEnded(shouldResume: true)
+        XCTAssertEqual(player.status, .paused)
+        XCTAssertEqual(player.position.block, doc.chapters[1].firstBlock)
+
+        let otherURL = root.appendingPathComponent("other.txt")
+        try Data("另一册书。".utf8).write(to: otherURL)
+        let other = try BookImporter.importFile(otherURL, storage: storage)
+        player.play(); player.interruptionBegan()
+        player.clearBook()
+        player.load(other, document: try storage.document(for: other.id), storage: storage)
+        player.interruptionEnded(shouldResume: true)
+        XCTAssertEqual(player.book?.id, other.id)
+        XCTAssertEqual(player.status, .paused)
+        XCTAssertEqual(fake.requests.count, 4)
+        XCTAssertEqual(fake.resumes, 0)
+    }
+
+    func testInterruptionRebuildsOnlyOnceFromLastConfirmedListeningPosition() throws {
+        let (library, book, doc, storage) = try context()
+        let fake = FakeSpeechProvider()
+        let player = SpeechController(provider: fake, managesAudio: false)
+        player.attach(library); player.load(book, document: doc, storage: storage)
+        player.play()
+        fake.onEvent?(.range(startUTF16: 3, length: 1))
+        let live = player.position
+        let old = fake.onEvent
+        player.interruptionBegan()
+        old?(.range(startUTF16: 5, length: 1)); old?(.finished); old?(.failed("stale"))
+        XCTAssertNil(player.error)
+        XCTAssertEqual(player.position, live)
+        XCTAssertEqual(try storage.loadLibrary().books[0].listening, live)
+        player.interruptionEnded(shouldResume: true)
+        player.interruptionEnded(shouldResume: true)
+        player.play() // A second play command must not resume an already active provider.
+        XCTAssertEqual(player.status, .playing)
+        XCTAssertEqual(fake.requests.count, 2)
+        XCTAssertEqual(fake.requests.last?.chunk.startUTF16, live.utf16Offset)
+        XCTAssertEqual(fake.resumes, 0)
+    }
+
+    func testUnreadableLookaheadFailsOnlyWhenPlaybackReachesThatBlock() throws {
+        let (library, book, doc, storage) = try context(text: "第一章 黎明\n第二章 夜色")
+        var damaged = doc
+        XCTAssertEqual(damaged.blocks.count, 2)
+        damaged.blocks[1].byteCount = -1
+        var preferences = library.state.preferences
+        preferences.voiceIdentifier = SuxinSpeechProvider.voiceID
+        library.setPreferences(preferences)
+        let fake = FakeSpeechProvider()
+        let player = SpeechController(provider: fake, managesAudio: false)
+        player.attach(library); player.load(book, document: damaged, storage: storage)
+        player.play()
+        XCTAssertEqual(player.status, .playing)
+        XCTAssertNil(player.error)
+        XCTAssertEqual(fake.requests.first?.chunk.text, "第一章 黎明")
+        fake.onEvent?(.finished)
+        XCTAssertEqual(player.status, .paused)
+        XCTAssertNotNil(player.error)
+        XCTAssertEqual(player.position, TextPosition(block: 1))
+        XCTAssertEqual(fake.requests.count, 1)
+    }
+
+    func testEndOfBookReleasesAudioAndIgnoresLateEvents() throws {
+        let (library, book, doc, storage) = try context(text: "溪水逐渐远去。")
+        let fake = FakeSpeechProvider()
+        let player = SpeechController(provider: fake, managesAudio: false)
+        player.attach(library); player.load(book, document: doc, storage: storage)
+        player.play()
+        let old = fake.onEvent, before = fake.cancellations
+        old?(.finished)
+        XCTAssertEqual(fake.cancellations, before + 1)
+        old?(.range(startUTF16: 1, length: 0)); old?(.cancelled)
+        XCTAssertEqual(player.status, .stopped)
+        XCTAssertEqual(player.position.utf16Offset, doc.blocks[0].utf16Count)
+        XCTAssertEqual(try storage.loadLibrary().books[0].listening, player.position)
+    }
+
     func testFailureAndRateChangeDoNotDiscardSavedListeningPosition() throws {
         let (library, book, doc, storage) = try context()
         let fake = FakeSpeechProvider()

@@ -97,7 +97,7 @@ def generate(source_runtime=False):
     base = {'TARGETED_DEVICE_FAMILY': '1,2', 'PRODUCT_NAME': '$(TARGET_NAME)', 'CODE_SIGN_STYLE': 'Automatic'}
     app_config = configurations('app', {**base, 'PRODUCT_BUNDLE_IDENTIFIER': 'com.zhangsfish.ebook', 'PRODUCT_MODULE_NAME': 'EBook',
         'INFOPLIST_FILE': 'Sources/eBOOK/Info.plist', 'GENERATE_INFOPLIST_FILE': 'NO',
-        'MARKETING_VERSION': '0.1.0', 'CURRENT_PROJECT_VERSION': '1',
+        'MARKETING_VERSION': '1.1', 'CURRENT_PROJECT_VERSION': '1',
         'ASSETCATALOG_COMPILER_APPICON_NAME': 'AppIcon',
         'SWIFT_OBJC_BRIDGING_HEADER': 'Sources/NativeSupport/EBookBridge.h',
         'HEADER_SEARCH_PATHS': ['$(inherited)', '$(SDKROOT)/usr/include/libxml2'],

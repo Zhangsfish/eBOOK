@@ -81,6 +81,7 @@
 "书中插图" = "Book illustration";
 "书中插图损坏或不受支持。" = "The illustration is damaged or unsupported.";
 "书中插图损坏或超过 40 MP / 16384 像素上限。" = "The illustration is damaged or exceeds the 40 MP / 16384-pixel limit.";
+"书名或作者" = "Title or author";
 "书架" = "Library";
 "书架外观" = "Library Appearance";
 "书架存储无法访问：%@" = "Could not access library storage: %@";
@@ -169,6 +170,7 @@
 "朗读提示" = "Read Aloud";
 "朗读语速" = "Speaking speed";
 "未找到可用的系统语音，请在 iOS 设置的辅助功能→朗读内容中下载。" = "No system voice is available. Download a voice in iOS Settings > Accessibility.";
+"未找到章节" = "No chapters found";
 "未播放" = "Not playing";
 "本段使用系统语音" = "Using a system voice for this passage";
 "查找章节" = "Find a chapter";
@@ -197,6 +199,7 @@
 "第 %d 节" = "Section %d";
 "第 %d 页" = "Page %d";
 "继续朗读" = "Resume listening";
+"继续阅读" = "Continue Reading";
 "翻页方式" = "Reading Mode";
 "联系我" = "Get in touch";
 "苏心" = "Suxin (Chinese)";
@@ -212,6 +215,7 @@
 "语速" = "Speed";
 "语音" = "Voice";
 "语音不可用" = "Voice unavailable";
+"语音与语速" = "Voice and Speed";
 "请选择非空的普通文件。" = "Choose a non-empty file.";
 "读累了，就听一会儿" = "Rest your eyes and listen";
 "跟随系统" = "System";

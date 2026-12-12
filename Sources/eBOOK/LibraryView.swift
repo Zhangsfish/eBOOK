@@ -5,6 +5,8 @@ import UIKit
 struct LibraryView: View {
     @EnvironmentObject private var library: LibraryModel
     @EnvironmentObject private var speech: SpeechController
+    @AppStorage("ebook.lastOpenedBook") private var lastOpened = ""
+    @State private var query = ""
     @State private var importing = false
     @State private var path: [UUID] = []
     @State private var removing: BookRecord?
@@ -18,32 +20,28 @@ struct LibraryView: View {
             Group {
                 if library.state.books.isEmpty {
                     ContentUnavailableView {
-                        Label("把好书留在手边", systemImage: "books.vertical")
+                        ZStack {
+                            ShelfArtwork(seed: 1).frame(width: 66).rotationEffect(.degrees(-14)).offset(x: -44)
+                            ShelfArtwork(seed: 2).frame(width: 66).rotationEffect(.degrees(14))
+                                .offset(x: 44)
+                            ShelfArtwork(seed: 0).frame(width: 73).offset(y: -6)
+                        }
+                        .padding(.bottom, 20)
+                        Text("把好书留在手边").font(.system(.title2, design: .serif, weight: .semibold))
                     } description: {
                         Text("从“文件”导入书籍。")
-                    } actions: { importButton }
+                    } actions: {
+                        importButton.buttonStyle(.borderedProminent).buttonBorderShape(.capsule)
+                            .controlSize(.large)
+                    }
+                } else if library.state.books.count > 4 {
+                    books.searchable(text: $query, prompt: "书名或作者")
                 } else {
-                    List {
-                        ForEach(library.state.books) { book in
-                            NavigationLink(value: book.id) {
-                                HStack(spacing: 16) {
-                                    Image(systemName: "book.closed.fill").font(.title).foregroundStyle(.brown)
-                                        .frame(width: 44, height: 62).background(.brown.opacity(0.09), in: RoundedRectangle(cornerRadius: 8))
-                                    VStack(alignment: .leading, spacing: 7) {
-                                        Text(book.title).font(.headline).lineLimit(2)
-                                        Text(book.author ?? book.format).font(.subheadline).foregroundStyle(.secondary)
-                                        ProgressView(value: book.readingProgress).tint(.brown)
-                                        Text(ReaderLocalization.format("已读 %d%%", Int(book.readingProgress * 100))).font(.caption).foregroundStyle(.secondary)
-                                    }
-                                }.padding(.vertical, 7)
-                            }.accessibilityIdentifier("library.book.\(book.title)")
-                                .listRowBackground(Color(shelfBackground))
-                                .swipeActions { Button("移除", role: .destructive) { removing = book } }
-                        }
-                    }.listStyle(.plain).scrollContentBackground(.hidden)
+                    books
                 }
             }
-            .background(Color(shelfBackground))
+            .onChange(of: library.state.books.count) { _, _ in query = "" }
+            .background(shelfBackground.ignoresSafeArea())
             .navigationDestination(for: UUID.self) { ReaderView(bookID: $0) }
             .navigationTitle("书架")
             .toolbar {
@@ -85,16 +83,22 @@ struct LibraryView: View {
             .safeAreaInset(edge: .bottom) {
                 if let book = speech.book {
                     HStack {
-                        VStack(alignment: .leading) {
-                            Text(book.title).font(.subheadline).lineLimit(1)
-                            Text(speech.status.title).font(.caption).foregroundStyle(.secondary)
-                        }
-                        Spacer()
+                        Button { path.append(book.id) } label: {
+                            HStack(spacing: 12) {
+                                ShelfArtwork(book: book).frame(width: 30)
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(book.title).font(.subheadline.weight(.semibold)).lineLimit(1)
+                                    Text(speech.status.title).font(.caption).foregroundStyle(.secondary)
+                                }
+                                Spacer(minLength: 0)
+                            }.contentShape(Rectangle())
+                        }.buttonStyle(.plain).accessibilityIdentifier("library.playingBook")
                         Button { speech.status == .playing ? speech.pause() : speech.play() } label: {
                             Image(systemName: speech.status == .playing ? "pause.fill" : "play.fill").frame(width: 44, height: 44)
                         }.accessibilityLabel(ReaderLocalization.text(speech.status == .playing ? "暂停朗读" : "继续朗读"))
                         Button { speech.clearBook() } label: { Image(systemName: "xmark").frame(width: 44, height: 44) }.accessibilityLabel("关闭播放器")
-                    }.padding(.horizontal).background(.regularMaterial)
+                    }.padding(.horizontal).padding(.vertical, 7)
+                        .background(.regularMaterial).overlay(alignment: .top) { Divider() }
                 }
             }
             .overlay {
@@ -134,7 +138,7 @@ struct LibraryView: View {
                 }
             } message: { Text("同时移除阅读和听书进度。") }
         }
-        .tint(.brown)
+        .tint(ReaderPalette.accent)
         // The navigation destination explicitly uses the READER theme. Shelf
         // appearance controls only the root; neither preference overwrites the other.
         .preferredColorScheme(path.isEmpty ? shelfScheme : (library.state.preferences.theme == .dark ? .dark : .light))
@@ -146,14 +150,40 @@ struct LibraryView: View {
         case .light, .warm: return .light
         }
     }
-    private var shelfBackground: UIColor {
-        switch library.state.preferences.shelfAppearance {
-        case .system: return .systemBackground
-        case .light: return ReaderTheme.light.background
-        case .warm: return ReaderTheme.warm.background
-        case .dark: return ReaderTheme.dark.background
-        }
+    private var shelfBackground: Color {
+        library.state.preferences.shelfAppearance == .warm ? Color(ReaderTheme.warm.background) : ReaderPalette.paper
     }
+
+    private var books: some View {
+        let search = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let all = library.state.books
+        let recent = search.isEmpty ? all.first(where: { $0.id.uuidString == lastOpened }) : nil
+        let others = all.filter { book in
+            book.id != recent?.id && (search.isEmpty || book.title.localizedStandardContains(search)
+                || book.author?.localizedStandardContains(search) == true)
+        }
+        return List {
+            if let recent { row(recent, recent: true) }
+            ForEach(others) { book in row(book, recent: false) }
+        }
+        .overlay {
+            if recent == nil && others.isEmpty { ContentUnavailableView.search(text: search) }
+        }
+        .listStyle(.plain).scrollContentBackground(.hidden)
+    }
+
+    private func row(_ book: BookRecord, recent: Bool) -> some View {
+        NavigationLink(value: book.id) {
+            ShelfBookRow(book: book, recent: recent)
+        }
+        .accessibilityLabel([recent ? ReaderLocalization.text("继续阅读") : nil, book.title, book.author, book.format]
+            .compactMap { $0 }.joined(separator: ", "))
+        .accessibilityValue(ReaderLocalization.format("已读 %d%%", Int(min(1, max(0, book.readingProgress)) * 100)))
+        .accessibilityIdentifier("library.book.\(book.title)")
+        .listRowBackground(recent ? ReaderPalette.accent.opacity(0.07) : Color.clear)
+        .swipeActions { Button("移除", role: .destructive) { removing = book } }
+    }
+
     private func setMode(_ mode: ReadingMode) {
         var value = library.state.preferences; value.readingMode = mode; library.setPreferences(value)
     }

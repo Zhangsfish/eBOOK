@@ -37,7 +37,7 @@ enum ComicBookParser {
             guard totalPixels <= maximumTotalPixels else { throw ReaderError.tooLarge("CBZ 图片总量超过限制。") }
             let label = ReaderLocalization.format("第 %d 页", index + 1)
             try builder.beginChapter(label)
-            try builder.appendImage(bytes, extension: suffix, description: label)
+            try builder.appendImage(extension: suffix, description: label) { bytes }
         }
         let toc = builder.chapters.enumerated().map {
             TOCEntry(id: $0.offset, title: $0.element.title, block: $0.element.firstBlock)

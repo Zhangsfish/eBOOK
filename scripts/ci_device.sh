@@ -26,7 +26,7 @@ from verify_release_bundle import validate_resources
 app = Path('build/eBOOK-device.xcarchive/Products/Applications/eBOOK.app')
 info = plistlib.loads((app / 'Info.plist').read_bytes())
 assert info['CFBundleIdentifier'] == 'com.zhangsfish.ebook'
-assert info['CFBundleShortVersionString'] == '0.1.0'
+assert info['CFBundleShortVersionString'] == '1.1'
 assert info['CFBundleVersion']
 assert info['DTPlatformName'] == 'iphoneos'
 assert info['MinimumOSVersion'] == '17.0'

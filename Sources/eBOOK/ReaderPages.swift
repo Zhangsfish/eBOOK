@@ -28,6 +28,12 @@ struct ReaderPageSlice {
     let text: NSAttributedString
     let image: UIImage?
     let imageDescription: String?
+
+    func anchor(in document: BookDocument) -> ReadingAnchor {
+        var result = document.readingAnchor(at: start)
+        if end.block >= document.blocks.count, start != TextPosition() { result.endVisible = true }
+        return result
+    }
 }
 
 /// Demand-driven, viewport-sized layout. At most four source blocks are offered
@@ -99,6 +105,15 @@ struct ReaderPageSlice {
         pictures.setObject(image, forKey: name, cost: thumbnail.width * thumbnail.height * 4)
         return image
     }
+    /// A slider seek to 100% needs the final non-empty page. A forward page
+    /// turn at the same boundary must still return nil.
+    func landingPage(at requested: TextPosition) throws -> ReaderPageSlice? {
+        if requested.block == document.blocks.count - 1, let last = document.blocks.last,
+           requested.utf16Offset >= last.utf16Count {
+            return try previous(before: TextPosition(block: document.blocks.count))
+        }
+        return try page(at: requested)
+    }
     func page(at requested: TextPosition, stoppingAt stop: TextPosition? = nil) throws -> ReaderPageSlice? {
         guard let start = try normalized(requested), stop.map({ before(start, $0) }) ?? true else { return nil }
         let block = document.blocks[start.block]
@@ -122,12 +137,9 @@ struct ReaderPageSlice {
             if let stop, blockIndex - 1 == stop.block { break }
         }
         maximumSourceBlocksObserved = max(maximumSourceBlocksObserved, spans.count)
-        let paragraph = NSMutableParagraphStyle(); paragraph.lineSpacing = preferences.lineSpacing; paragraph.paragraphSpacing = 5
-        let font = UIFontMetrics(forTextStyle: .body).scaledFont(for: .systemFont(ofSize: preferences.fontSize))
-        let attributed = NSAttributedString(string: source, attributes: [.font: font,
-            .foregroundColor: preferences.theme.foreground, .paragraphStyle: paragraph])
+        let attributed = ReaderTextLayout.text(source, preferences: preferences, pageHeight: size.height)
         let textStorage = NSTextStorage(attributedString: attributed), manager = NSLayoutManager()
-        let container = NSTextContainer(size: CGSize(width: max(1, size.width - 48), height: max(1, size.height - 16)))
+        let container = NSTextContainer(size: CGSize(width: ReaderTextLayout.width(in: size.width), height: max(1, size.height - 16)))
         container.lineFragmentPadding = 0
         textStorage.addLayoutManager(manager); manager.addTextContainer(container); manager.ensureLayout(for: container)
         var visible = 0
@@ -136,6 +148,9 @@ struct ReaderPageSlice {
                 let chars = manager.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil)
                 visible = max(visible, chars.location + chars.length)
             }
+        }
+        if visible > 0, visible < attributed.length {
+            visible = (source as NSString).rangeOfComposedCharacterSequence(at: visible).location
         }
         if visible == 0, !source.isEmpty { visible = (source as NSString).rangeOfComposedCharacterSequence(at: 0).length }
         visible = min(visible, attributed.length)
@@ -203,9 +218,9 @@ private final class ReaderPageContent: UIViewController, UIGestureRecognizerDele
         content.accessibilityCustomActions = [
             UIAccessibilityCustomAction(name: ReaderLocalization.text("下一页")) { [weak self] _ in self?.onTurn?(true) ?? false },
             UIAccessibilityCustomAction(name: ReaderLocalization.text("上一页")) { [weak self] _ in self?.onTurn?(false) ?? false }]
-        NSLayoutConstraint.activate([content.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 24),
-            content.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -24),
-            content.topAnchor.constraint(equalTo: root.topAnchor, constant: 8), content.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -8)])
+        ReaderTextLayout.center(content, in: root, limitWidth: page.image == nil)
+        NSLayoutConstraint.activate([content.topAnchor.constraint(equalTo: root.topAnchor, constant: 8),
+            content.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -8)])
         // Side taps share the paginator's existing next/previous path. Keep the
         // middle free, and let double-tap/long-press text selection take priority.
         let doubleTap = UITapGestureRecognizer(target: nil, action: nil)
@@ -265,13 +280,13 @@ struct ReaderPages: UIViewControllerRepresentable {
     func updateUIViewController(_ pager: UIPageViewController, context: Context) {
         guard !document.blocks.isEmpty else { return }
         let c = context.coordinator
-        let changed = c.parent.preferences != preferences || c.typeSize != typeSize
+        let changed = c.parent.preferences.differsInAppearance(from: preferences) || c.typeSize != typeSize
         c.parent = self; c.typeSize = typeSize
         if c.lastJump != jump.revision {
             c.lastJump = jump.revision
-            let block = min(max(0, jump.block), document.blocks.count - 1)
-            c.position = TextPosition(block: block, utf16Offset: jump.utf16Offset ?? Int(Double(document.blocks[block].utf16Count) * jump.fraction))
-            c.scheduleLayout()
+            let anchor = document.restoredAnchor(ReadingAnchor(block: jump.block, fraction: jump.fraction, utf16Offset: jump.utf16Offset))
+            let offset = anchor.utf16Offset ?? Int(Double(document.blocks[anchor.block].utf16Count) * anchor.fraction)
+            c.scheduleLayout(to: TextPosition(block: anchor.block, utf16Offset: offset))
         } else if changed { c.scheduleLayout() }
     }
     @MainActor final class Coordinator: NSObject, UIPageViewControllerDataSource, UIPageViewControllerDelegate {
@@ -280,16 +295,24 @@ struct ReaderPages: UIViewControllerRepresentable {
         var engine: ReaderPaginator?, position = TextPosition(), lastJump: UUID?, typeSize: DynamicTypeSize?
         private var layoutToken = UUID()
         private var isTransitioning = false
+        private var pendingJump: TextPosition?
+        private var layoutAfterTransition = false
         init(_ parent: ReaderPages) { self.parent = parent }
-        func scheduleLayout() {
+        func scheduleLayout(to target: TextPosition? = nil) {
+            if let target { pendingJump = target }
             let token = UUID(); layoutToken = token
             DispatchQueue.main.async { [weak self] in
                 guard let self, self.layoutToken == token, let pager = self.pager,
                       pager.view.bounds.width > 64, pager.view.bounds.height > 56 else { return }
+                // UIPageViewController must finish its interactive transition
+                // before a rotation, reflow or direct seek replaces its pages.
+                if self.isTransitioning { self.layoutAfterTransition = true; return }
                 do {
                     self.engine = ReaderPaginator(document: self.parent.document, storage: self.parent.storage,
                         bookID: self.parent.bookID, preferences: self.parent.preferences, size: pager.view.bounds.size)
-                    if let page = try self.engine?.page(at: self.position) {
+                    let target = self.pendingJump ?? self.position
+                    self.pendingJump = nil
+                    if let page = try self.engine?.landingPage(at: target) {
                         if let content = self.content(page) { pager.setViewControllers([content], direction: .forward, animated: false) }
                         self.report(page)
                     }
@@ -317,6 +340,7 @@ struct ReaderPages: UIViewControllerRepresentable {
                                 previousViewControllers: [UIViewController], transitionCompleted completed: Bool) {
             isTransitioning = false
             if completed, let page = (pageViewController.viewControllers?.first as? ReaderPageContent)?.page { report(page) }
+            if layoutAfterTransition { layoutAfterTransition = false; scheduleLayout() }
         }
         func turn(forward: Bool) -> Bool {
             guard !isTransitioning, let pager, let current = pager.viewControllers?.first else { return false }
@@ -331,8 +355,7 @@ struct ReaderPages: UIViewControllerRepresentable {
                 pager?.view.accessibilityValue = "block=\(position.block);offset=\(position.utf16Offset);visibleUTF16=\(page.text.length);sourceBlocks=\(engine?.maximumSourceBlocksObserved ?? 0)"
             }
             #endif
-            let count = parent.document.blocks[position.block].utf16Count
-            parent.onPosition(ReadingAnchor(block: position.block, fraction: Double(position.utf16Offset) / Double(max(1, count)), utf16Offset: position.utf16Offset))
+            parent.onPosition(page.anchor(in: parent.document))
         }
     }
 }

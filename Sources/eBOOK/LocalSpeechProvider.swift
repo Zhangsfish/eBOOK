@@ -10,6 +10,7 @@ import Foundation
     private var generation = 0
     private var paused = false
     private var planning: Task<Void, Never>?
+    private var deferredStart: (source: SpeechProvider, request: SpeechRequest, whole: SpeechRequest?, part: SpeechChunk?)?
     private var remaining: ArraySlice<SuxinRoutingPart> = []
     private var lookahead: SpeechRequest?
     init(apple: SpeechProvider? = nil, suxin: SuxinSpeechProvider? = nil) {
@@ -18,7 +19,7 @@ import Foundation
     func speak(_ request: SpeechRequest) throws {
         generation += 1
         planning?.cancel(); planning = nil
-        remaining = []; lookahead = nil
+        remaining = []; lookahead = nil; deferredStart = nil
         paused = false
         onEvent?(.notice(nil))
         guard request.voiceID == SuxinSpeechProvider.voiceID else {
@@ -73,6 +74,13 @@ import Foundation
     private func start(_ source: SpeechProvider, request: SpeechRequest, whole: SpeechRequest? = nil,
                        part: SpeechChunk? = nil) throws {
         generation += 1
+        // Routing and voice transitions can finish after the user pauses.
+        // Do not submit even a short utterance until playback is requested.
+        if paused {
+            deferredStart = (source, request, whole, part)
+            onEvent?(.preparing(false))
+            return
+        }
         let token = generation
         if active !== source {
             active?.cancel()
@@ -112,17 +120,21 @@ import Foundation
         }
         try source.speak(request)
         if usesSuxin, let lookahead { suxin.prefetch(lookahead) }
-        if paused { source.pause() }
     }
     func pause() { paused = true; active?.pause() }
     func resume() throws {
-        if planning == nil { try active?.resume() }
         paused = false
+        if let pending = deferredStart {
+            deferredStart = nil
+            try start(pending.source, request: pending.request, whole: pending.whole, part: pending.part)
+        } else if planning == nil {
+            try active?.resume()
+        }
     }
     func cancel() {
         generation += 1
         planning?.cancel(); planning = nil
-        remaining = []; lookahead = nil
+        remaining = []; lookahead = nil; deferredStart = nil
         active?.cancel(); active = nil
     }
     func prefetch(_ request: SpeechRequest) {

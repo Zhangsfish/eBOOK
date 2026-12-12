@@ -29,6 +29,9 @@ public struct ReadingAnchor: Codable, Equatable, Sendable {
     public var block: Int
     public var fraction: Double
     public var utf16Offset: Int?
+    /// End-of-book visibility is separate from the first visible character.
+    /// Optional so older saved anchors decode without a migration.
+    public var endVisible: Bool?
     public init(block: Int = 0, fraction: Double = 0, utf16Offset: Int? = nil) {
         self.block = block; self.fraction = fraction; self.utf16Offset = utf16Offset
     }
@@ -94,16 +97,54 @@ public struct BookDocument: Codable, Sendable {
         return min(1, max(0, (Double(item.textStart) + Double(item.utf16Count) * min(1, max(0, fraction))) / Double(totalUTF16)))
     }
 
-    public func block(atProgress progress: Double) -> Int {
-        guard !blocks.isEmpty else { return 0 }
-        let target = Int(Double(totalUTF16) * min(1, max(0, progress)))
+    public func progress(at anchor: ReadingAnchor) -> Double {
+        guard totalUTF16 > 0, blocks.indices.contains(anchor.block) else { return 0 }
+        if anchor.endVisible == true { return 1 }
+        guard let offset = anchor.utf16Offset else { return progress(block: anchor.block, fraction: anchor.fraction) }
+        let block = blocks[anchor.block]
+        return Double(block.textStart + min(block.utf16Count, max(0, offset))) / Double(totalUTF16)
+    }
+
+    public func restoredAnchor(_ saved: ReadingAnchor) -> ReadingAnchor {
+        guard !blocks.isEmpty else { return ReadingAnchor() }
+        let block = min(max(0, saved.block), blocks.count - 1)
+        let fraction = saved.fraction.isFinite ? min(1, max(0, saved.fraction)) : 0
+        // Legacy vertical fractions are physical row positions, not exact text offsets.
+        let offset = saved.utf16Offset.map { min(blocks[block].utf16Count, max(0, $0)) }
+        var restored = ReadingAnchor(block: block, fraction: fraction, utf16Offset: offset)
+        restored.endVisible = saved.endVisible
+        return restored
+    }
+
+    public func readingAnchor(at position: TextPosition) -> ReadingAnchor {
+        guard !blocks.isEmpty else { return ReadingAnchor() }
+        let point = clamped(position)
+        let length = blocks[point.block].utf16Count
+        if point.utf16Offset == length, point.block + 1 < blocks.count {
+            return ReadingAnchor(block: point.block + 1, utf16Offset: 0)
+        }
+        return ReadingAnchor(block: point.block, fraction: Double(point.utf16Offset) / Double(max(1, length)),
+                             utf16Offset: point.utf16Offset)
+    }
+
+    /// Seek to the requested source character, even in a one-block book.
+    /// Layout resolves the exact composed character or line at this offset.
+    public func readingAnchor(atProgress progress: Double) -> ReadingAnchor {
+        guard !blocks.isEmpty, totalUTF16 > 0 else { return ReadingAnchor() }
+        let value = progress.isFinite ? min(1, max(0, progress)) : 0
+        // A round trip through Double must not send a chapter boundary back one character.
+        let scaled = (Double(totalUTF16) * value).nextUp
+        let target = scaled >= Double(totalUTF16) ? totalUTF16 : Int(scaled)
         var low = 0, high = blocks.count
         while low < high {
             let mid = (low + high) / 2
             if blocks[mid].textStart <= target { low = mid + 1 } else { high = mid }
         }
-        return max(0, low - 1)
+        let block = max(0, low - 1)
+        return readingAnchor(at: TextPosition(block: block, utf16Offset: target - blocks[block].textStart))
     }
+
+    public func block(atProgress progress: Double) -> Int { readingAnchor(atProgress: progress).block }
 }
 
 public struct BookRecord: Codable, Identifiable, Sendable {
